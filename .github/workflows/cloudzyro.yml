@@ -1,0 +1,29 @@
+name: Build for Cloudzyro
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3.0'
+      - run: bundle install
+      - run: |
+          echo "url: https://coral-meadowlark-51.cloudzyro.app" > /tmp/cz.yml
+          bundle exec jekyll build --config _config.yml,/tmp/cz.yml --baseurl ""
+          rm -f _site/package.json _site/package-lock.json
+      - name: Publish _site to the cloudzyro branch
+        run: |
+          cd _site
+          git init -q -b cloudzyro
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Build from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" cloudzyro
