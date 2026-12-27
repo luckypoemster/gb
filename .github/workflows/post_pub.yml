@@ -2,6 +2,7 @@ name: Post Publish
 
 permissions:
   contents: write
+  actions: write
 
 on:
   issues:
@@ -13,16 +14,31 @@ jobs:
     name: Post Publish
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.1.1
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Issue To Post
         env:
           ISSUE_DATA: ${{ toJson(github.event.issue) }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
         run: |
-          npm install
-          node .github/workflows/post_pub/issue_to_post.js "${ISSUE_DATA}"
+          npm ci
+          node .github/workflows/post_pub/issue_to_post.js "$ISSUE_DATA"
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add .
-          git commit -m "Publish ${{github.event.issue.title}}"
-          git push origin HEAD
+          git add -A _posts
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "Publish $ISSUE_TITLE"
+          for i in 1 2 3; do
+            git push origin HEAD:master && exit 0
+            git pull --rebase origin master
+          done
+          exit 1
+      # A push made by this workflow does not start other workflows, so start the site build here
+      - name: Build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run cloudzyro.yml --ref master

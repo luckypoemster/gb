@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: cloudzyro
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -16,6 +19,8 @@ jobs:
       - run: bundle install
       - run: |
           echo "url: https://coral-meadowlark-51.cloudzyro.app" > /tmp/cz.yml
+          # post times are China time; without this a new post counts as "future" on the UTC runner and is skipped
+          echo "future: true" >> /tmp/cz.yml
           bundle exec jekyll build --config _config.yml,/tmp/cz.yml --baseurl ""
           rm -f _site/package.json _site/package-lock.json
       - name: Publish _site to the cloudzyro branch
