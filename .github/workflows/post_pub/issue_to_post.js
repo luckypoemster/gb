@@ -4,6 +4,11 @@ const fs = require("fs")
 const path = require("path")
 
 const issue = JSON.parse(process.argv[2])
+// Only the milestone named exactly "publish" publishes. Any other one does nothing.
+if (issue.milestone?.title !== "publish") {
+  console.log(`Skipped: milestone is not "publish"`)
+  process.exit(0)
+}
 const parsed = matter(issue.body || "", {})
 const data = { ...parsed.data }
 const content = parsed.content
@@ -60,3 +65,5 @@ if (others.some((p) => p.file === filename)) filename = filename.replace(/\.md$/
 posts.filter(isSame).forEach((p) => fs.unlinkSync(p.file))
 fs.writeFileSync(filename, matter.stringify(content, data), "utf-8")
 console.log(`Published to file ${filename}`)
+// Tells the workflow it may build the site
+if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "published=true\n")
