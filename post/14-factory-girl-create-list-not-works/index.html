@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FactoryGirl 中 create_list 未生效</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">FactoryGirl 中 create_list 未生效</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2015-10-29 00:00:00 +0000">2015年10月29日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在 <a href="http://rspec.info/">RSpec</a> 中使用 <a href="https://github.com/thoughtbot/factory_girl">FactoryGirl</a> 的 <code class="language-plaintext highlighter-rouge">create_list</code> 批量生成记录时，经常出现记录并未创建的问题。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>let(:posts) { create_list(:post, 3) }
+
+it 'returns post list' do
+  get '/api/v1/posts'
+  expect(json.size).to eq 3 # Fail: expect 3, got 0
+end
+</code></pre></div></div>
+
+<p>这里期望是返回长度 3 的，结果返回了 0，本来以为是 FactoryGirl 的 Bug，
+并且在官方的 Repo 里面也找到了同样的 <a href="https://github.com/thoughtbot/factory_girl/issues/766">Issue</a>，
+但今天仔细查过 RSpec 的文档之后才发现，是自己的用法有错误。</p>
+
+<blockquote>
+  <p>Note that let is lazy-evaluated: <strong>it is not evaluated until the first time
+the method it defines is invoked</strong>. You can use let! to force the method’s
+invocation before each example.</p>
+
+  <p><a href="https://www.relishapp.com/rspec/rspec-core/v/2-5/docs/helper-methods/let-and-let">https://www.relishapp.com/rspec/rspec-core/v/2-5/docs/helper-methods/let-and-let</a></p>
+</blockquote>
+
+<p>也就是说，如果在 <code class="language-plaintext highlighter-rouge">let</code> 的 block 中使用 <code class="language-plaintext highlighter-rouge">create_list</code>，除非变量被引用到，
+否则 block 的内容并不会被执行，比如上面的例子，在 Example 中并没有引用到 <code class="language-plaintext highlighter-rouge">posts</code>，
+返回的结果自然是 0。</p>
+
+<p>要让 <code class="language-plaintext highlighter-rouge">let</code> 的 block 在定义时就被执行，需要使用 <code class="language-plaintext highlighter-rouge">let!</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>let!(:posts) { create_list(:post, 3) }
+</code></pre></div></div>
+
+<p>使用时一定要谨慎，切记切记。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+          <a href="#rspec" class="tag">RSpec</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/14-factory-girl-create-list-not-works/';
+  this.page.identifier = '/post/14-factory-girl-create-list-not-works/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>缺省语义文件导致润乾报表 Web 应用启动报错</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">缺省语义文件导致润乾报表 Web 应用启动报错</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2010-11-23 00:00:00 +0000">2010年11月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在布署的润乾web发布包启动时，总是报个 <strong>InputStream cannot be null</strong> 异常，但这个异常不影响报表的运行，
+即便如此，每次启动时看着一堆stacktrace还是感觉很不舒服。</p>
+
+<p>Stack Trace 详情：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2010-11-23 15:25:25] runqianReportLogger : [DEBUG]  - : InputStream cannot be null
+错误来源：InputStream cannot be null
+: InputStream cannot be null
+错误来源：InputStream cannot be null
+ at com.runqian.report4.semantics.SemanticsManager.readXMLStream(Unknown Source:174)
+ at com.runqian.report4.view.ReportServlet.loadConfig(Unknown Source:364)
+ at com.runqian.report4.view.ReportServlet.loadConfig(Unknown Source:95)
+ at com.runqian.report4.view.ReportServlet.init(Unknown Source:83)
+ (...)
+Caused by: java.lang.IllegalArgumentException: InputStream cannot be null
+ at javax.xml.parsers.DocumentBuilder.parse(DocumentBuilder.java:94)
+ at com.runqian.report4.semantics.SemanticsManager.readXMLStream(Unknown Source:171)
+ ... 30 more
+DEBUG [main] (Unknown Source:22) - : InputStream cannot be null
+错误来源：InputStream cannot be null
+: InputStream cannot be null
+错误来源：InputStream cannot be null
+ at com.runqian.report4.semantics.SemanticsManager.readXMLStream(Unknown Source:174)
+ at com.runqian.report4.view.ReportServlet.loadConfig(Unknown Source:364)
+ at com.runqian.report4.view.ReportServlet.loadConfig(Unknown Source:95)
+ at com.runqian.report4.view.ReportServlet.init(Unknown Source:83)
+ (...)
+Caused by: java.lang.IllegalArgumentException: InputStream cannot be null
+ at javax.xml.parsers.DocumentBuilder.parse(DocumentBuilder.java:94)
+ at com.runqian.report4.semantics.SemanticsManager.readXMLStream(Unknown Source:171)
+ ... 30 more
+</code></pre></div></div>
+
+<p>错误很明显，缺少语义层文件</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>错误来源：InputStream cannot be null
+ at com.runqian.report4.semantics.SemanticsManager.readXMLStream(Unknown Source:174)
+</code></pre></div></div>
+
+<p>找到了错误，解决方法就很简单了，指定正确的语义层文件即可。</p>
+
+<p>打开 <code class="language-plaintext highlighter-rouge">WEB-INF</code> 下面的 <code class="language-plaintext highlighter-rouge">reportConfig.xml</code> 查找以下XML片断：</p>
+
+<p>在发布报表时，如果没有选择主义层文件，润乾会自动为你生成一个 <code class="language-plaintext highlighter-rouge">/WEB-INF/demo.xml</code> 的默认值，
+而这个文件根本不存在，所以才会报 <strong>InputStream cannot be null</strong> 的异常。
+如果应用中没有用到语义层文件， 重新设置正确的文件路径，如果没有用到，将此段代码注释或删除即可。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;config&gt;
+   &lt;name&gt;semanticsFile&lt;/name&gt;
+   &lt;value&gt;/WEB-INF/demo.xml&lt;/value&gt;
+&lt;/config&gt;
+</code></pre></div></div>
+
+<p>重启应用，异常排除，控制台又干净了~</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#java" class="tag">Java</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/39-renqian-semantics-exception/';
+  this.page.identifier = '/post/39-renqian-semantics-exception/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chrome 划词翻译扩展 TransIt V1.2 发布</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Chrome 划词翻译扩展 TransIt V1.2 发布</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-05-30 00:00:00 +0000">2014年05月30日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>非常荣幸的宣布，TransIt 又升级了一个版本，这是自<a href="https://groups.google.com/forum/#!topic/xian-gdg/Lf-dbAEA81Y">开源</a>以来的第一个版本。
+也算是对即将到来的双节的一个献礼，感谢大家对 TransIt 的支持，我们会一如继往的改进这个产品。</p>
+
+<p>这个版本版本包括下面的更新：</p>
+
+<h2 id="页面划词翻译结果支持在选中的文本附近显示">页面划词翻译结果支持在选中的文本附近显示</h2>
+
+<p>TransIt 的页面划词翻译现在支持两种显示方式了：<strong>窗口右侧显示</strong>和<strong>就近显示</strong>，
+可以同时照顾到大屏幕和小屏幕的用户了，大家选择自己喜欢的方式就好了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/862d78eb-846e-4492-9652-af761e4d11f3" alt="设置页面" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/614c4d84-862c-472e-b8de-4c34fdf62196" alt="就近显示" /></p>
+
+<h2 id="支持在框架页面内划词">支持在框架页面内划词</h2>
+
+<p>之前的 TransIt 对框架页内的内容无能为力，现在这个问题也已经解决了。
+可以畅快的在框架页面内划词翻译了，由于框架页面类型的限制，划词翻译的显示方式并不能完全兼顾。</p>
+
+<ul>
+  <li>对于顶层是 <a href="http://htmlcss.wikia.com/wiki/Frameset">FrameSet</a> 的页面，只能使用<strong>就近显示</strong></li>
+  <li>普通页面内嵌框架页面，可以切换使用<strong>就近显示</strong>和<strong>窗口右侧显示</strong></li>
+</ul>
+
+<p>下面是在 <a href="http://runjs.cn/code">RunJS</a> 上的效果</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/1a70ab9c-5cde-4f20-8bad-c5f428158c81" alt="边缘显示" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/289134e5-a720-4f1b-873a-a6c0437f2259" alt="就近显示" /></p>
+
+<h2 id="支持-tuborlinks-技术的网站">支持 Tuborlinks 技术的网站</h2>
+
+<p>对于使用了 <a href="https://github.com/rails/turbolinks">Turbolinks</a> 技术的网站，网站在跳页时，会忽略掉划词脚本的加载，
+导致跳页后划词脚本就失效了，现在 TransIt 也能搞定这种网站了。</p>
+
+<p>下面是 <a href="https://ruby-china.org/">Ruby China</a> 上的效果</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/38ba59f7-b916-404d-bb1d-5af73f0f87ff" alt="RubyChina" /></p>
+
+<h2 id="遵循有道-api-的调用规则增加-logo去除缓存">遵循有道 API 的调用规则，增加 Logo，去除缓存</h2>
+
+<p>TransIt 使用了<a href="http://fanyi.youdao.com/openapi?path=data-mode">有道翻译API</a>来提供翻译服务，之前没有细心阅读其<a href="http://www.youdao.com/help/fanyiapi/privacy/">使用条款</a>，
+擅自在扩展里面对已经翻译的词进行缓存，以加快查过的词的翻译速度，这显示违反了条款。</p>
+
+<p>所以这一版本， TransIt 去除了缓存的功能，其实有道的速度已经很快了，所以影响也不是很大。</p>
+
+<p>此外，有道要求使用其 API，需要在适当的地方进行<a href="http://www.youdao.com/help/fanyiapi/brand/">品牌露出</a>，
+所以目前在扩展弹出窗口中，也加入了有道的 Logo。</p>
+
+<hr />
+
+<p>TransIt 以 MIT 协议开源在 <a href="https://github.com/GDG-Xian/crx-transit">https://github.com/GDG-Xian/crx-transit</a></p>
+
+<p>欢迎喜欢或者不喜欢 TransIt 的朋友<a href="https://github.com/GDG-Xian/crx-transit/issues">提出意见或者建议</a>，
+同时也欢迎热爱 Chrome 扩展开发的朋友 Fork 或者提交 PR.</p>
+
+<p><a href="https://chrome.google.com/webstore/detail/transit/pfjipfdmbpbkcadkdpmacdcefoohagdc?utm_source=chrome-ntp-icon">前往 Webstore 安装 TransIt</a></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/182-transit-v1-2-released/';
+  this.page.identifier = '/post/182-transit-v1-2-released/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

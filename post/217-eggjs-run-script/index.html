@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Egg.js 通过命令行脚本执行应用方法</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Egg.js 通过命令行脚本执行应用方法</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2019-05-08 00:00:00 +0000">2019年05月08日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>Rails 有 rake tasks 可以非常方便的在命令行执行一些应用的功能，但 eggjs 没有这样的机制，这在日常和应用打交道的时候，十分麻烦。比如：</p>
+
+<ul>
+  <li>
+    <p>手动清除指定资源的缓存</p>
+  </li>
+  <li>
+    <p>执行一个数据更新脚本</p>
+  </li>
+  <li>
+    <p>打印队列中等待重试的任务</p>
+  </li>
+</ul>
+
+<p>如果不能通过通过命令行触发这些操作，那么你就得提供一个 api 让维护人员来调用，实现起来相对比较复杂。</p>
+
+<p>那么 Egg.js 有没有类似的机制可以在普通 Node.js 脚本中调用应用实例中的方法呢？几经探索，在一个 Egg.js 的第三方库中找到了<a href="https://github.com/Xuhao/egg-console/blob/develop/src/index.js">类似的实现</a>。</p>
+
+<p>参考这个实现，我写了一个简单的 Node.js 脚本。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">{</span> <span class="nx">Application</span> <span class="p">}</span> <span class="o">=</span> <span class="nf">require</span><span class="p">(</span><span class="dl">'</span><span class="s1">egg</span><span class="dl">'</span><span class="p">)</span>
+
+<span class="kd">const</span> <span class="nx">app</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Application</span><span class="p">({</span>
+  <span class="na">baseDir</span><span class="p">:</span> <span class="nx">process</span><span class="p">.</span><span class="nf">cwd</span><span class="p">()</span>
+<span class="p">})</span>
+
+<span class="kd">const</span> <span class="nx">ctx</span> <span class="o">=</span> <span class="nx">app</span><span class="p">.</span><span class="nf">createAnonymousContext</span><span class="p">()</span>
+<span class="nx">ctx</span><span class="p">.</span><span class="nx">model</span><span class="p">.</span><span class="nx">User</span><span class="p">.</span><span class="nf">findAll</span><span class="p">({</span>
+  <span class="na">where</span><span class="p">:</span> <span class="p">{</span>
+    <span class="na">signin_retries_count</span><span class="p">:</span> <span class="p">{</span>
+      <span class="p">[</span><span class="nx">ctx</span><span class="p">.</span><span class="nx">model</span><span class="p">.</span><span class="nx">Op</span><span class="p">.</span><span class="nx">gt</span><span class="p">]:</span> <span class="mi">5</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+<span class="p">}).</span><span class="nf">then</span><span class="p">(</span><span class="nx">users</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="k">for </span><span class="p">(</span><span class="kd">let</span> <span class="nx">user</span> <span class="k">of</span> <span class="nx">users</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">nickname</span><span class="p">)</span>
+  <span class="p">}</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p>这里有一个想不通的地方，egg-console 的实现中，应用方法是在一个 ready 的回调中执行的。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">app</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Application</span><span class="p">({</span>
+  <span class="na">baseDir</span><span class="p">:</span> <span class="nx">process</span><span class="p">.</span><span class="nf">cwd</span><span class="p">(),</span>
+<span class="p">})</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nf">ready</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">r</span> <span class="o">=</span> <span class="nx">repl</span><span class="p">.</span><span class="nf">start</span><span class="p">(</span><span class="dl">'</span><span class="s1">&gt; </span><span class="dl">'</span><span class="p">)</span>
+  <span class="nx">r</span><span class="p">.</span><span class="nx">context</span><span class="p">.</span><span class="nx">app</span> <span class="o">=</span> <span class="nx">app</span>
+  <span class="nx">r</span><span class="p">.</span><span class="nx">context</span><span class="p">.</span><span class="nx">ctx</span> <span class="o">=</span> <span class="nx">app</span><span class="p">.</span><span class="nf">createAnonymousContext</span><span class="p">()</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p>但我实现使用时，这个 ready 方法的回调一直无法执行，并且日志中有这样的记录。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2019-05-01 22:28:10,985 WARN 69545 [egg:core:ready_timeout] 10 seconds later node_modules/egg-watcher/lib/init.js:15:14 was still unable to finish.
+</code></pre></div></div>
+
+<p>看日志，应该是和 egg-watcher 这人组件有关系，egg-console 的实现中，有移除 egg-watcher 这个插件的操作，不过我觉得加上这个步骤，脚本变得有些复杂，所以没有加入。具体便不再深入研究了。</p>
+
+<h2 id="参考资料">参考资料</h2>
+
+<ul>
+  <li>
+    <p><a href="https://github.com/eggjs/egg/issues/2064">可否支持类似于rails console那样的功能</a></p>
+  </li>
+  <li>
+    <p><a href="https://github.com/Xuhao/egg-console/blob/develop/src/index.js">Xuhao/egg-console</a></p>
+  </li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#node-js" class="tag">Node.js</a>
+        
+          <a href="#egg-js" class="tag">Egg.js</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/217-eggjs-run-script/';
+  this.page.identifier = '/post/217-eggjs-run-script/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

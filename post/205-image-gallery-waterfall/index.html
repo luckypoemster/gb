@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>图片型瀑布流实现</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">图片型瀑布流实现</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2018-04-22 00:00:00 +0000">2018年04月22日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>瀑布流已经是一种大家熟知的布局方式了，最著名的当属 <a href="https://www.pinterest.com">Pinterest</a> 网站了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e33580c2-1130-4684-a9b9-347f647acee7" alt="image" /></p>
+
+<p>开源社区中也有非常棒的实现瀑布流工具：<a href="https://masonry.desandro.com/">Masonry</a> （砖石结构，非常贴切的一个名字），我自己也在建设瀑布流类的网站 <a href="http://pigtails.info/]">Awesome Pigtails</a>，在具体实现时也遇到了一些问题，主要是内容都是图片，图片的尺寸又都不统一，在动态加载时，无法准确计算卡片的尺寸导致布局混乱。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/af96bbee-d138-4a65-accf-63159f54b28b" alt="image" /></p>
+
+<p>我尝试过两种方法，imageloaded 和固定图片宽高比，最终解决了这个问题。</p>
+
+<h2 id="imagesloaded">Imagesloaded</h2>
+
+<p><a href="https://github.com/desandro/imagesloaded">imagesloaded</a> 提供图片加载回调的 js 库，使用起来也非常简单。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">initMasonry</span><span class="p">(</span> <span class="nf">$</span><span class="p">(</span><span class="dl">'</span><span class="s1">.grid</span><span class="dl">'</span><span class="p">)</span> <span class="p">);</span>
+<span class="nf">initMasonry</span><span class="p">(</span> <span class="nf">$</span><span class="p">(</span><span class="dl">'</span><span class="s1">.grid-footer</span><span class="dl">'</span><span class="p">)</span> <span class="p">);</span>
+<span class="nf">initMasonry</span><span class="p">(</span> <span class="nf">$</span><span class="p">(</span><span class="dl">'</span><span class="s1">.grid-hp</span><span class="dl">'</span><span class="p">)</span> <span class="p">);</span>
+
+<span class="kd">function</span> <span class="nf">initMasonry</span><span class="p">(</span> <span class="nx">$grid</span> <span class="p">)</span> <span class="p">{</span>
+  <span class="kd">var</span> <span class="nx">$grid</span> <span class="o">=</span> <span class="nx">$grid</span><span class="p">.</span><span class="nf">masonry</span><span class="p">({</span>
+    <span class="c1">// options</span>
+  <span class="p">});</span>
+
+  <span class="c1">// layout images after they are loaded</span>
+  <span class="nx">$grid</span><span class="p">.</span><span class="nf">imagesLoaded</span><span class="p">(</span> <span class="kd">function</span><span class="p">()</span> <span class="p">{</span>
+    <span class="nx">$grid</span><span class="p">.</span><span class="nf">masonry</span><span class="p">(</span><span class="dl">'</span><span class="s1">layout</span><span class="dl">'</span><span class="p">);</span>
+  <span class="p">});</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>这种方式实现起来非常简单，图片加载后，会自动触发 masonry 重算布局，但在图片加载完成之前，布局依然会有混乱，即使可以设置每个图片加载后都触发一次重算，但效果也并不理想。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">imgLoad</span><span class="p">.</span><span class="nf">on</span><span class="p">(</span> <span class="dl">'</span><span class="s1">progress</span><span class="dl">'</span><span class="p">,</span> <span class="kd">function</span><span class="p">(</span> <span class="nx">instance</span><span class="p">,</span> <span class="nx">image</span> <span class="p">)</span> <span class="p">{</span>
+  <span class="kd">var</span> <span class="nx">result</span> <span class="o">=</span> <span class="nx">image</span><span class="p">.</span><span class="nx">isLoaded</span> <span class="p">?</span> <span class="dl">'</span><span class="s1">loaded</span><span class="dl">'</span> <span class="p">:</span> <span class="dl">'</span><span class="s1">broken</span><span class="dl">'</span><span class="p">;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span> <span class="dl">'</span><span class="s1">image is </span><span class="dl">'</span> <span class="o">+</span> <span class="nx">result</span> <span class="o">+</span> <span class="dl">'</span><span class="s1"> for </span><span class="dl">'</span> <span class="o">+</span> <span class="nx">image</span><span class="p">.</span><span class="nx">img</span><span class="p">.</span><span class="nx">src</span> <span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p><strong>参考资料：</strong></p>
+
+<ul>
+  <li><a href="https://github.com/desandro/imagesloaded/issues/262">Multiple masonry layouts on one page </a></li>
+  <li><a href="https://github.com/desandro/imagesloaded#progress">ImagesloadedEvents ‘progress’</a></li>
+</ul>
+
+<h2 id="固定图片宽高比">固定图片宽高比</h2>
+
+<p>既然 imagesloaded 有一些小缺陷，于是我就想到了固定宽高比，如果初始时就知道图片的尺寸 ，在页面元素上做上限制，这样 masonry 就不用等图片加载了才进行重算，初始时就可以直接进行自动布局了。</p>
+
+<p>固定宽高比有很多种方式，<a href="https://css-tricks.com/aspect-ratio-boxes/">这篇文章</a>里面有非常全面的总结，我使用了 <strong>The Math of Any Possible Aspect Ratio</strong> 这种方法。</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"post col-md-3 col-sm-4 col-xs-6 col-xxs-12"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;a</span> <span class="na">class=</span><span class="s">"thumbnail"</span> <span class="na">href=</span><span class="s">"/posts/298"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"thumb"</span> <span class="na">style=</span><span class="s">"background-image: url(https://i.imgur.com/lQFH36M.jpg);padding-top: calc(1200 / 949 * 100%);"</span><span class="nt">&gt;&lt;/div&gt;</span>
+    <span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"caption"</span><span class="nt">&gt;</span>イラストリアス。アンケ投票ありがとうございました！<span class="nt">&lt;/div&gt;</span>
+  <span class="nt">&lt;/a&gt;</span>
+<span class="nt">&lt;/div&gt;</span>
+</code></pre></div></div>
+
+<p>使用 <code class="language-plaintext highlighter-rouge">padding-top</code> 为改变容器的高度</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">padding-top</span><span class="o">:</span> <span class="nt">calc</span><span class="o">(</span><span class="nt">height</span> <span class="o">/</span> <span class="nt">width</span> <span class="o">*</span> <span class="err">100</span><span class="o">%</span>
+</code></pre></div></div>
+
+<p>使用 <code class="language-plaintext highlighter-rouge">background-image</code> 来替代 <code class="language-plaintext highlighter-rouge">img</code> 标签显示图片，并设置 <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/background-size">background-size 为 contain</a></p>
+
+<div class="language-scss highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.post</span> <span class="p">{</span>
+  <span class="nc">.thumbnail</span> <span class="p">{</span>
+    <span class="nc">.thumb</span> <span class="p">{</span>
+      <span class="nl">width</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+      <span class="nl">height</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+      <span class="nl">background-size</span><span class="p">:</span> <span class="n">contain</span><span class="p">;</span>
+      <span class="nl">background-repeat</span><span class="p">:</span> <span class="nb">no-repeat</span><span class="p">;</span>
+      <span class="nl">background-position</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+      <span class="nl">background-color</span><span class="p">:</span> <span class="mh">#eeeeee</span><span class="p">;</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>这样卡片的元素可以动态的根据卡片的宽度动态的设置卡片的高度，无需等等图片加载就可以完成瀑布流布局计算 。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">$</span><span class="p">(</span><span class="err">‘</span><span class="p">.</span><span class="nx">posts</span><span class="err">’</span><span class="p">).</span><span class="nf">masonry</span><span class="p">({</span> <span class="na">itemSelector</span><span class="p">:</span> <span class="dl">'</span><span class="s1">.post</span><span class="dl">'</span><span class="err"> </span><span class="p">})</span>
+</code></pre></div></div>
+
+<p>当然，这种方法也有一些麻烦的地方，就是你需要提前知道图片的尺寸并持久化在数据库中，但为了更好的体验，我认为是值得的。</p>
+
+<p><strong>参考资料：</strong></p>
+
+<ul>
+  <li><a href="https://css-tricks.com/aspect-ratio-boxes/">Aspect Ratio Boxes</a></li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+          <a href="#css" class="tag">CSS</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/205-image-gallery-waterfall/';
+  this.page.identifier = '/post/205-image-gallery-waterfall/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

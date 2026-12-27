@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>十字绣计划之图片转换色块图</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">十字绣计划之图片转换色块图</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-06-07 00:00:00 +0000">2011年06月07日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>继之前的 <a href="http://www.g2w.me/2011/05/cross-stitch-convert-image-to-html-table/">十字绣计划 之 图片转换HTML色块表</a> 作了一些改进，将生成HTML转变成生成图片形式的色块表，应该说，已经基本
+能将一个图片转换成一张非常粗糙的图谱了（其实还不算是）。</p>
+
+<p>转换前</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/771e819d-f8ed-42bf-832a-dbb2011e10d0" alt="image" /></p>
+
+<p>转换后</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/717f26d1-e791-46b7-9e0c-277768dfb175" alt="image" /></p>
+
+<p>很粗糙，而且还面临很多问题：</p>
+
+<ul>
+  <li><strong>杂色的规整</strong><br />
+虽然并不是颜色越少越好，但颜色太多太杂还是不利于绣的，得不停的换线，虽然 DMC 绣有 500 多种颜色，但其实我觉得将颜色
+规整到 256 色就可以满足普通需求了。求大家指定相关方法。</li>
+  <li><strong>颜色到线号的匹配</strong><br />
+观察了老婆的十字绣图谱，上面每种颜色都有对应一个单独的符号，然后在每格中<a href="http://img08.taobaocdn.com/imgextra/i8/31133170/T2aWNaXnlXXXXXXXXX_!!31133170.jpg">标注该格颜色的符号</a>，以便于辅助区分同
+色系不同颜色。从颜色到线号的匹配我有一张<a href="http://www.meilaodiy.com/10xiu/xianse/dmc-rgb.htm">DMC线的对照表</a>，DMC的绣线在淘宝上还是相对好买的，至于标注符号，借助 
+PIL，应该也不是什么难事。在图谱侧面还需要有一个颜色的索引，方便买线。</li>
+  <li><strong>线量的计算</strong><br />
+一根绣线能绣多少格其实是一定的，可以以一个合适的值作为粒度，根据图谱上图片的色块数量算出需要各种颜色绣线需要的量来
+（其实挺鸡肋的一个功能，但既然能做，还是考虑做一下的），这个我觉得也不是难点。<br />
+其实看一个，最难的地方，还是对颜色的去杂色和颜色规整处理，当然，选图这种事，可以交给用户自己去做，这块功能就可以不
+需要考虑太多了。</li>
+</ul>
+
+<p>下面是借助PIL库将图片转图谱（只是色格表，没有标符号和线号）的代码：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># coding: utf-8
+"""
+将图片转换成颜色块
+"""
+import Image
+import ImageDraw
+import os
+
+def convert(imgfile, pw=10, ph=10):
+    img = Image.open(imgfile)
+    pix = img.load()
+    im_out = Image.new("RGBA", (img.size[0] * pw, img.size[1] * ph) )
+    draw = ImageDraw.Draw(im_out)
+    for h in range(img.size[1]):
+        for w in range(img.size[0]):
+            draw.rectangle([w*pw, h*ph, w*pw+pw, h*ph+ph], fill=pix[w, h], outline=(255,255,255))
+    del draw
+    print 'done'
+    im_out.save(os.path.splitext(imgfile)[0] + '.png', "PNG")
+if __name__ == '__main__':
+    convert(r'100_0546.jpg', pw=20, ph=20)&lt;/pre&gt;
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#image-processing" class="tag">Image Processing</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/70-cross-stitch-convert-image-to-pattern-image/';
+  this.page.identifier = '/post/70-cross-stitch-convert-image-to-pattern-image/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

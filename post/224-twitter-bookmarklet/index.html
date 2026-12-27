@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>一个分享网页到 Twitter 的 Bookmarklet</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">一个分享网页到 Twitter 的 Bookmarklet</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2020-02-06 00:00:00 +0000">2020年02月06日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="https://en.wikipedia.org/wiki/Bookmarklet">Bookmarklet</a> 是什么东西就不多作解释了，我之前用的一个分享页面到 twitter 的 bookmarklet 非常不好用，提取选中文本和解析网页标题时灵时不灵，Google 试用了一圈，也没有找到合适的，本来不是个什么复杂的东西，干脆自己写一个算了。</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">(</span><span class="kd">function</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">var</span> <span class="nx">url</span> <span class="o">=</span> <span class="nb">window</span><span class="p">.</span><span class="nx">location</span><span class="p">.</span><span class="nf">toString</span><span class="p">();</span>
+  <span class="kd">var</span> <span class="nx">text</span> <span class="o">=</span> <span class="p">(</span><span class="nb">window</span><span class="p">.</span><span class="nf">getSelection</span><span class="p">().</span><span class="nf">toString</span><span class="p">()</span> <span class="o">||</span> <span class="nb">document</span><span class="p">.</span><span class="nx">title</span> <span class="o">||</span> <span class="dl">''</span><span class="p">).</span><span class="nf">replace</span><span class="p">(</span><span class="sr">/</span><span class="se">(</span><span class="sr">^</span><span class="se">\s</span><span class="sr">+|</span><span class="se">\s</span><span class="sr">+$</span><span class="se">)</span><span class="sr">/g</span><span class="p">,</span> <span class="dl">''</span><span class="p">);</span>
+  <span class="kd">var</span> <span class="nx">tweetUrl</span> <span class="o">=</span> <span class="dl">'</span><span class="s1">https://twitter.com/intent/tweet</span><span class="dl">'</span><span class="p">;</span>
+  <span class="kd">var</span> <span class="nx">searchParams</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">URLSearchParams</span><span class="p">();</span>
+  <span class="kd">var</span> <span class="nx">left</span> <span class="o">=</span> <span class="nx">screen</span><span class="p">.</span><span class="nx">width</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">700</span> <span class="o">/</span> <span class="mi">2</span><span class="p">;</span>
+
+  <span class="nx">searchParams</span><span class="p">.</span><span class="nf">set</span><span class="p">(</span><span class="dl">'</span><span class="s1">url</span><span class="dl">'</span><span class="p">,</span> <span class="nx">url</span><span class="p">);</span>
+  <span class="nx">searchParams</span><span class="p">.</span><span class="nf">set</span><span class="p">(</span><span class="dl">'</span><span class="s1">status</span><span class="dl">'</span><span class="p">,</span> <span class="nx">text</span> <span class="o">+</span> <span class="dl">'</span><span class="se">\n</span><span class="dl">'</span> <span class="o">+</span> <span class="nx">url</span><span class="p">);</span>
+  <span class="nb">window</span><span class="p">.</span><span class="nf">open</span><span class="p">(</span><span class="nx">tweetUrl</span> <span class="o">+</span> <span class="dl">'</span><span class="s1">?</span><span class="dl">'</span> <span class="o">+</span> <span class="nx">searchParams</span><span class="p">.</span><span class="nf">toString</span><span class="p">(),</span> <span class="dl">'</span><span class="s1">_blank</span><span class="dl">'</span><span class="p">,</span> <span class="dl">'</span><span class="s1">chrome,centerscreen,width=700,height=260,top=100,left=</span><span class="dl">'</span> <span class="o">+</span> <span class="nx">left</span><span class="p">);</span>
+<span class="p">})();</span>
+</code></pre></div></div>
+
+<p>压缩转译成 bookmarklet 就是</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>javascript:(function()%20{var%20url%20=%20window.location.toString();var%20text%20=%20(window.getSelection().toString()%20%7C%7C%20document.title%20%7C%7C%20%27%27).replace(/(%5E%5Cs%2B%7C%5Cs%2B%24)/g%2C%20%27%27);var%20tweetUrl%20=%20%27https%3A//twitter.com/intent/tweet%27;var%20searchParams%20=%20new%20URLSearchParams();var%20left%20=%20screen.width%20/%202%20-%20700%20/%202;searchParams.set(%27url%27%2C%20url);searchParams.set(%27status%27%2C%20text%20%2B%20%27%5Cn%27%20%2B%20url);window.open(tweetUrl%20%2B%20%27?%27%20%2B%20searchParams.toString()%2C%20%27_blank%27%2C%20%27chrome%2Ccenterscreen%2Cwidth=700%2Cheight=260%2Ctop=100%2Cleft=%27%20%2B%20left);})();
+</code></pre></div></div>
+
+<p>它支持下面的一些特性：</p>
+
+<ul>
+  <li>
+    <p>如果不选中文本，点击书签会分享 <strong>网页标题+网址</strong></p>
+  </li>
+  <li>
+    <p>如果选中的文本，点击书签会分享 <strong>选中的文字+网址</strong></p>
+  </li>
+  <li>
+    <p>打开的弹出窗口会居中显示</p>
+  </li>
+</ul>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/10d3ecb3-fc15-4569-a7f3-519be2f82c0d" alt="image" /></p>
+
+<p>Github 上不能发带有可执行代码的链接，你可以访问这个 Codepen 来试用。 https://codepen.io/greatghoul/pen/qpWMjR</p>
+
+<hr />
+
+<p>如果你也想尝试尝试写个 Bookmarklet，推荐一些工具。</p>
+
+<ul>
+  <li>
+    <p><a href="https://chrome.google.com/webstore/detail/bookmarklet-ide/peebnjhlifoemfpcffdlbcdppmikglek/reviews">Bookmarklet IDE</a> 一个 Chrome 扩展，界面巨丑，交互难受，但还算合用。</p>
+  </li>
+  <li>
+    <p><a href="https://packagecontrol.io/packages/Make%20Bookmarklet">Make Bookmarklet</a> 一个 Sublime Text 的插件，写好 js 后运行插件的命令，会生成 bookmarklet 内容到文件第一行注释里面。</p>
+  </li>
+  <li>
+    <p><a href="http://bookmarklets.org/maker/">Bookmarklet Maker</a> 一个在线的 bookmarklet 编辑器，实时转译，还支持引入 jQuery</p>
+  </li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/224-twitter-bookmarklet/';
+  this.page.identifier = '/post/224-twitter-bookmarklet/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

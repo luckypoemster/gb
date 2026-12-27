@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PIL对图像进行局部高斯模糊</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">PIL对图像进行局部高斯模糊</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-09-21 00:00:00 +0000">2012年09月21日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>逛 ChinxUnix 时遇到这样一个<a href="http://bbs.chinaunix.net/thread-3771095-1-1.html">求助帖子</a>：</p>
+
+<blockquote>
+  <p>RT，想问一下如何将一个图片的某个区域进行高斯模糊而不是整张图片模糊？</p>
+</blockquote>
+
+<p>从一篇文章中看到，<code class="language-plaintext highlighter-rouge">PIL 1.1.5</code> 已经内置了高斯模糊，但是并没有在文档中提及，而且PIL的高斯模糊中 radius 是硬编码，
+虽然构造方法中有传入 radius 参数，但压根就没有用到 （<a href="http://aaronfay.ca/content/post/python-pil-and-gaussian-blur/">看这里</a>），所以需要自己进行改造，当然，知道了原因，
+修改起来自然非常简单了。</p>
+
+<p>结合帖子中的需求，对局部进行高斯模糊，所以还需要结合使用 <a href="http://www.pythonware.com/library/pil/handbook/image.htm#Image.crop">crop</a> 和 <a href="http://www.pythonware.com/library/pil/handbook/image.htm#Image.paste">paste</a> 方法实现局部使用滤镜。</p>
+
+<p>代码如下：</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#-*- coding: utf-8 -*-
+</span>
+<span class="kn">from</span> <span class="n">PIL</span> <span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">ImageFilter</span>
+
+<span class="k">class</span> <span class="nc">MyGaussianBlur</span><span class="p">(</span><span class="n">ImageFilter</span><span class="p">.</span><span class="n">Filter</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="sh">"</span><span class="s">GaussianBlur</span><span class="sh">"</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">radius</span> <span class="o">=</span> <span class="n">radius</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">bounds</span> <span class="o">=</span> <span class="n">bounds</span>
+
+    <span class="k">def</span> <span class="nf">filter</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">image</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">self</span><span class="p">.</span><span class="n">bounds</span><span class="p">:</span>
+            <span class="n">clips</span> <span class="o">=</span> <span class="n">image</span><span class="p">.</span><span class="nf">crop</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">bounds</span><span class="p">).</span><span class="nf">gaussian_blur</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">radius</span><span class="p">)</span>
+            <span class="n">image</span><span class="p">.</span><span class="nf">paste</span><span class="p">(</span><span class="n">clips</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">bounds</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">image</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">image</span><span class="p">.</span><span class="nf">gaussian_blur</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">radius</span><span class="p">)</span>
+
+<span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="mi">280</span><span class="p">,</span> <span class="mi">230</span><span class="p">)</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nf">open</span><span class="p">(</span><span class="sh">'</span><span class="s">source.jpg</span><span class="sh">'</span><span class="p">)</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="p">.</span><span class="nf">filter</span><span class="p">(</span><span class="nc">MyGaussianBlur</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">29</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">))</span>
+<span class="n">image</span><span class="p">.</span><span class="nf">show</span><span class="p">()</span>
+
+</code></pre></div></div>
+<p>可以看下效果：</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/96293c8f-97e9-4655-a79e-a4b951958b82" alt="妹子原图" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/cb076f61-03df-4354-8720-84b3645c1a82" alt="局部高斯模糊效果" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#image-processing" class="tag">Image Processing</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/136-pil-gaussian-blur/';
+  this.page.identifier = '/post/136-pil-gaussian-blur/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>润乾报表使用心得</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">润乾报表使用心得</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-01-10 00:00:00 +0000">2011年01月10日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>因为项目的需要，使用过不少报表软件，包括<a href="http://www.finereport.com/">帆软</a>、<a href="http://www.runqian.com.cn/">润乾</a>、<a href="http://www.fcsoft.com.cn/">e表</a>、甚至还有中创的 InforReport ，个人感觉，其实帆软无论从功能还是易用性上来说，都是上品，润乾并没有广告中那样牛逼。e表相对比较便宜，但是对于一般的报表应用来说，已经十分出色了，至于 InforReport，虽然很烂，但是报表生成向导很不错。</p>
+
+<p>经常说 <strong>南帆软北润乾</strong>，其实就如 <strong>南慕容(润乾)北乔风(帆软)</strong> 一般，个人理解，欢迎吐水。不过我们不得不佩服推广的重要性，润乾在这方面相当成功。</p>
+
+<p>虽然不喜欢，对软件的偏见不能带到工作中，润乾还是得用，以下是对润乾报表使用的一些零散的经验，以后会经常补充和整理。</p>
+
+<ol>
+  <li><strong>生成连续的日期序列：</strong> 在做一些日期相关的统计时，可能会需要展示X月X日前后多少天的记录。这时可以设置一个不可见的
+扩展格如 <code class="language-plaintext highlighter-rouge">C2</code>，值为 <code class="language-plaintext highlighter-rouge">=to(m, n)</code> ，然后在要展示日期的的扩展格如 <code class="language-plaintext highlighter-rouge">C3</code> 中利用 <code class="language-plaintext highlighter-rouge">relDate</code> 函数生成连续日期 
+<code class="language-plaintext highlighter-rouge">=relDate(now(), C2)</code></li>
+  <li><strong>数据量太大造成 cell num exceeds limit 异常：</strong> 在 <code class="language-plaintext highlighter-rouge">reportconfig.xml</code> 中的 <code class="language-plaintext highlighter-rouge">maxCellNum</code> 值调大一些。</li>
+  <li><strong>设置只在纵向分页：</strong> 修改展现报表的 JSP 页面，如 <code class="language-plaintext highlighter-rouge">showReport.jsp</code> 设置 <code class="language-plaintext highlighter-rouge">&lt;report:html /&gt;</code>; 标签的 <code class="language-plaintext highlighter-rouge">width</code> 属性为
+<code class="language-plaintext highlighter-rouge">-1</code> ，并在报表属性中设置 <strong>纸张方向</strong> 为 <strong>纵向</strong> ，设置 <strong>分页方式</strong> 为 <strong>按行分页</strong>。</li>
+</ol>
+
+<p>**PS: ** 可能很长一段时间之后才会再次接触润乾报表，现在已经转向 python 阵营，接触 java 就会相对少一些了，
+本来打算慢慢总结出十条再放出来，结果现在却只有少得可怜的3条。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#java" class="tag">Java</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/46-runqian-notes/';
+  this.page.identifier = '/post/46-runqian-notes/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

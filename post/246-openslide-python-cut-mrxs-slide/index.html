@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用 OpenSlide Python 分割显微镜影像的 MRXS 文件</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用 OpenSlide Python 分割显微镜影像的 MRXS 文件</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-05-28 00:00:00 +0000">2022年05月28日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>我的姐姐是一位大学教授，她的课题研究中，需要处理一些显微镜影像图片，但是 MRXS 文件导出的 TIF 图片尺寸太大，通常能达到几万到十几万像素，文件体积也能达到六七百M甚至更大，这样巨大的文件，通常的看图软件或者图片处理软件根本无法打开。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/2dcccdd7-1d4f-4f9a-a60a-6fbaf49c2658" alt="image" /></p>
+
+<p>我拿到图片后，也尝试了一些处理软件，均以失败告终，于是想到使用 Python 的图像库来进行处理，尝试了 cv2, PIL, Pillow 等一些库，都没有能够解决。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">cv2</span>
+<span class="n">large_image</span> <span class="o">=</span> <span class="n">cv2</span><span class="p">.</span><span class="nf">imread</span><span class="p">(</span><span class="sh">"</span><span class="s">E:</span><span class="se">\\</span><span class="s">imagematch</span><span class="se">\\</span><span class="s">CMU-1-Saved-1_2.mrxs</span><span class="sh">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/8dc6b5ca-f4f3-48ec-900d-dfca85a062f4" alt="image" /></p>
+
+<p>即使手动设置 <a href="https://stackoverflow.com/questions/58070174/overcome-opencv-cv-io-max-image-pixels-limitation-in-python">OPENCV_IO_MAX_IMAGE_PIXELS</a> 也无济于事。</p>
+
+<ul>
+  <li><a href="https://stackoverflow.com/questions/31951507/out-of-core-4d-image-tif-storage-as-hdf5-python">h5py - out of core 4D image tif storage as hdf5 python - Stack Overflow</a></li>
+  <li><a href="https://stackoverflow.com/questions/35666761/opencv-will-not-load-a-big-image-4gb">python - OpenCV will not load a big image (~4GB) - Stack Overflow</a></li>
+</ul>
+
+<p>于是我转变了想法，可不可以直接处理 MRXS 文件呢，毕竟 <a href="https://www.sysmex-europe.com/products/products-detail/caseviewer.html">CaseViewer</a> 本身就可以按照区域查看 Slide 中的图像。</p>
+
+<p>网上搜索后，找到了 OpenSlide 这个库，尝试了下，发现可以解析 MRXS 文件，比如如下的脚本，可以正确的拿到各个缩放级别的图像尺寸，看样子有戏。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">slide</span> <span class="o">=</span> <span class="n">openslide</span><span class="p">.</span><span class="nc">OpenSlide</span><span class="p">(</span><span class="sh">"</span><span class="s">E:</span><span class="se">\\</span><span class="s">imagematch</span><span class="se">\\</span><span class="s">CMU-1-Saved-1_2.mrxs</span><span class="sh">"</span><span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">slide</span><span class="p">.</span><span class="n">level_dimensions</span><span class="p">)</span>
+
+<span class="c1"># ((57230, 117638), (28615, 58819), (14307, 29409), (7153, 14704), (3576, 7352), (1788, 3676), (894, 1838), (447, 919), (223, 459))
+</span></code></pre></div></div>
+
+<p>OpenSlide 是有一个 <a href="https://github.com/openslide/openslide-python/blob/main/openslide/__init__.py#L215">read_region</a> 方法的，可以用来读取区域的图像，从而达到裁剪的目的。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">read_region</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">location</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+</code></pre></div></div>
+
+<p>不过我们今天会使用另一个工具 - <a href="https://github.com/openslide/openslide-python/blob/main/openslide/deepzoom.py#L35">DeepZoomGenerator</a>，它可以按照我们指定的尺寸来裁剪图像，例如按照 3000x3000 来裁剪的话，在不同的缩放级别下，会生成不同的“小”块， 在最高的缩放级别上面，会生成 20 列 40 行的图像。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">data_gen</span> <span class="o">=</span> <span class="nc">DeepZoomGenerator</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">limit_bounds</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">data_gen</span><span class="p">.</span><span class="n">level_tiles</span><span class="p">)</span>
+<span class="c1"># ((1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 2), (2, 3), (3, 5), (5, 10), (10, 20), (20, 40))
+</span></code></pre></div></div>
+
+<p>遍历这些行列，保存这些图像就可以完成裁剪了。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">data_gen</span> <span class="o">=</span> <span class="nc">DeepZoomGenerator</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">limit_bounds</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">level</span> <span class="o">=</span> <span class="n">data_gen</span><span class="p">.</span><span class="n">level_count</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="p">[</span><span class="n">cols</span><span class="p">,</span> <span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">data_gen</span><span class="p">.</span><span class="n">level_tiles</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
+  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">data_gen</span><span class="p">.</span><span class="nf">get_tile</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span>
+    <span class="n">im</span><span class="p">.</span><span class="nf">save</span><span class="p">(</span><span class="sh">"</span><span class="s">E:</span><span class="se">\\</span><span class="s">imagematch</span><span class="se">\\</span><span class="s">output</span><span class="se">\\</span><span class="s">%s_%s.jpg</span><span class="sh">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>但是这样裁剪下来有一个问题，就是很多空白图片，一张 Slide 上面，实验数据只占一点点。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/2f568116-cdeb-4d64-9631-4b3c4102dbf8" alt="image" /></p>
+
+<p>我们可以简单的丢弃掉纯白的图像，只保留有内容的。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="n">extrema</span> <span class="o">=</span> <span class="n">im</span><span class="p">.</span><span class="nf">convert</span><span class="p">(</span><span class="sh">"</span><span class="s">L</span><span class="sh">"</span><span class="p">).</span><span class="nf">getextrema</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">extrema</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">extrema</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+      <span class="n">im</span><span class="p">.</span><span class="nf">save</span><span class="p">(</span><span class="sh">"</span><span class="s">E:</span><span class="se">\\</span><span class="s">imagematch</span><span class="se">\\</span><span class="s">output</span><span class="se">\\</span><span class="s">%s_%s.jpg</span><span class="sh">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/0bf95e9c-2fd0-4c6e-9826-b79deb26715d" alt="image" /></p>
+
+<p>完整的脚本</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="c1"># 如果脚本找不到 openslide 运行库，可以这样手动指定
+</span><span class="n">os</span><span class="p">.</span><span class="nf">add_dll_directory</span><span class="p">(</span><span class="sh">"</span><span class="s">C:</span><span class="se">\\</span><span class="s">tools</span><span class="se">\\</span><span class="s">openslide-win64-20171122</span><span class="se">\\</span><span class="s">bin</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="kn">import</span> <span class="n">openslide</span>
+<span class="kn">from</span> <span class="n">openslide.deepzoom</span> <span class="kn">import</span> <span class="n">DeepZoomGenerator</span>
+
+<span class="c1"># 使用 Open Slide 打开 mrxs
+</span><span class="n">img_path</span> <span class="o">=</span> <span class="sh">"</span><span class="s">E:</span><span class="se">\\</span><span class="s">imagematch</span><span class="se">\\</span><span class="s">slide-8.mrxs</span><span class="sh">"</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">openslide</span><span class="p">.</span><span class="nc">OpenSlide</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
+
+<span class="c1"># 按照 3000 x 3000 切割图片，如果想要更大的图，可以自己调整，overlap 是指图片边界不重叠
+</span><span class="n">data_gen</span> <span class="o">=</span> <span class="nc">DeepZoomGenerator</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">limit_bounds</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="c1"># 拿到最高像素的缩放级别
+</span><span class="n">level</span> <span class="o">=</span> <span class="n">data_gen</span><span class="p">.</span><span class="n">level_count</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="c1"># 获取最高像素下分割后的列数和行数
+</span><span class="p">[</span><span class="n">cols</span><span class="p">,</span> <span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">data_gen</span><span class="p">.</span><span class="n">level_tiles</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+<span class="c1"># 循环读取各个行列的图像
+</span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
+  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="nf">print</span><span class="p">(</span><span class="sh">"</span><span class="s">Processing %s %s</span><span class="sh">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">data_gen</span><span class="p">.</span><span class="nf">get_tile</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span>
+    <span class="c1"># 如果图像是纯白，则跳过
+</span>    <span class="n">extrema</span> <span class="o">=</span> <span class="n">im</span><span class="p">.</span><span class="nf">convert</span><span class="p">(</span><span class="sh">"</span><span class="s">L</span><span class="sh">"</span><span class="p">).</span><span class="nf">getextrema</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">extrema</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">extrema</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+      <span class="c1"># 保存图像到 output 文件夹（需要提前创建这个文件夹）
+</span>      <span class="n">im</span><span class="p">.</span><span class="nf">save</span><span class="p">(</span><span class="sh">"</span><span class="s">E:</span><span class="se">\\</span><span class="s">imagematch</span><span class="se">\\</span><span class="s">output</span><span class="se">\\</span><span class="s">%s_%s.jpg</span><span class="sh">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>用到的 Slide 文件，可以在<a href="https://openslide.cs.cmu.edu/download/openslide-testdata/Mirax/">这里</a>下载到。</p>
+</blockquote>
+
+<p>参考资料</p>
+
+<ul>
+  <li><a href="https://blog.birost.com/a?ID=00800-af72b716-dcac-4855-876f-c149e0240726">Use openslide-python to read and display the whole slide image (WSI), build pyramids, and generate tiles - Birost</a></li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>[Python Openslide 自动切割病理图像</td>
+          <td>We all are data.](http://blog.pointborn.com/article/2020/7/21/857.html)</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li><a href="https://openslide.cs.cmu.edu/download/openslide-testdata/Mirax/">MIRAX (MRXS) 示例数据</a></li>
+  <li><a href="https://github.com/openslide/openslide-python">openslide/openslide-python: Python bindings to OpenSlide</a></li>
+  <li><a href="https://github.com/openslide/openslide-python/issues/51">Windows cdll.LoadLibrary(‘libopenslide-0.dll’) OSError: [WinError 127] The specified procedure could not be found · Issue #51 · openslide/openslide-python</a></li>
+  <li><a href="https://openslide.org/download/#windows-binaries">Downloading OpenSlide</a></li>
+  <li><a href="https://stackoverflow.com/questions/14041562/python-pil-detect-if-an-image-is-completely-black-or-white">Python PIL Detect if an image is completely black or white - Stack Overflow</a></li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#image-processing" class="tag">Image Processing</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/246-openslide-python-cut-mrxs-slide/';
+  this.page.identifier = '/post/246-openslide-python-cut-mrxs-slide/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

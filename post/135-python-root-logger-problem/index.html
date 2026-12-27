@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>谨慎使用 python 全局日志</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">谨慎使用 python 全局日志</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-08-09 00:00:00 +0000">2012年08月09日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在使用 uliweb 开发 soap webservice 后，启动 uliweb 时，werkzeug 的日志莫名其妙丢失了。</p>
+
+<p>正常的日志：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[INFO]  * Loading DebuggedApplication...
+[INFO]  * Running on http://localhost:8000/
+[INFO]  * Restarting with reloader
+[INFO]  * Loading DebuggedApplication...
+</code></pre></div></div>
+
+<p>异常的日志：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[INFO]  * Loading DebuggedApplication...
+[INFO]  * Loading DebuggedApplication...
+</code></pre></div></div>
+
+<p>事实上， werkzeug 相关 INFO 及其以下级别的日志全部都看不到了，这太诡异了，于是果断提交了 <a href="https://github.com/limodou/uliweb/issues/2">issue</a></p>
+
+<p>而且我创建一个新的项目和 app 后，并没有日志丢失的问题，于是我怀疑是因为我从 uliweb 0.1.3 升级到 0.1.4 
+导致的，我的项目是使用 0.1.3 创建的，之前也没有注意过日志的问题，但是得到 limodou 的答复后，我否定了这一点</p>
+
+<blockquote>
+  <p>uliweb在创建项目时不会生成象 Django 一样的 manage.py 之类的东西，就是 settings.py 等一些配置文件和启动文件，
+都是和版本无关的。</p>
+</blockquote>
+
+<p>仔细想想，我的项目和新创建的项目的区别在于 <code class="language-plaintext highlighter-rouge">settings.ini</code> 丰富了一些，然后用了 pysimplelib，好吧，从源码追踪吧。</p>
+
+<p>我看了 uliweb 内置的 zerkzeug 代码，创建日志这里很明确</p>
+
+<p><code class="language-plaintext highlighter-rouge">uliweb/lib/werkzeug/serving.py</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>112         if not logging.root.handlers and _logger.level == logging.NOTSET:
+113             _logger.setLevel(logging.INFO)
+114             handler = logging.StreamHandler()
+115             _logger.addHandler(handler)
+</code></pre></div></div>
+
+<p>当全局 <code class="language-plaintext highlighter-rouge">logging.root</code> 中已经定义了 <code class="language-plaintext highlighter-rouge">Handler</code> 或者 werkzeug 没有定义日志级别，werkzeug 会将其 logger 的日志级别
+设置为 <code class="language-plaintext highlighter-rouge">info</code>，而打印 werkzeug 日志的地方，恰巧用了 <code class="language-plaintext highlighter-rouge">info</code> 级别</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[INFO]  * Running on http://localhost:8000/
+[INFO]  * Restarting with reloader
+</code></pre></div></div>
+
+<p>也就是说，因为已经定义其它 logging handler 的原因，导致无法输出 werkzeug 日志</p>
+
+<p>grep pysimplelib 下的结果</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./client.py:33: logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.WARNING)
+./simplexml.py:27:logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.WARNING)
+./transport.py:30:logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.WARNING)
+</code></pre></div></div>
+
+<p>好吧，果然是这家伙在作祟，注释掉这三行代码后，werkzeug 日志正常输出</p>
+
+<p>说起来，这不应该算是 uliweb 的问题，pysimplesoap 的库修改的全局设计，似乎应该给它提个 issue 才是，
+这个 issue 应该可以关闭了。</p>
+
+<p>这里有个 workaround，在 <code class="language-plaintext highlighter-rouge">apps/settings.ini </code>中添加</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[LOG.Loggers]
+werkzeug = {'propagate':0, 'level': 'info', 'format':'format_simple'}
+</code></pre></div></div>
+
+<p>当然，建议 limodou 将 <code class="language-plaintext highlighter-rouge">default_settings.ini</code> 中的 zerkzeug 的日志级别默认设置成 <code class="language-plaintext highlighter-rouge">info</code>，因为这个问题实
+在太诡异了，毕竟 werkzeug 中的默认日志级别就是 <code class="language-plaintext highlighter-rouge">info</code>。</p>
+
+<p>好了，回顾一下，pysimplesoap 中因为覆盖了全局日志级别，导致 werkzeug 无法输入低于 <code class="language-plaintext highlighter-rouge">warning</code> 的日志，所以，
+如果我们在开发开放 python 库的时候，还是将日志打在自己的命名空间下吧，不要去碰全局的 logging 设置，这样
+会对别人造成困扰。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/135-python-root-logger-problem/';
+  this.page.identifier = '/post/135-python-root-logger-problem/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

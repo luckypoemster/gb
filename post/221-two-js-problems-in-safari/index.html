@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>两则兼容老版本 Safari 的 JavaScript 问题记录</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">两则兼容老版本 Safari 的 JavaScript 问题记录</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2019-11-19 00:00:00 +0000">2019年11月19日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近上线的远程工作者社区<a href="https://eleduck.com/">电鸭社区</a>，是使用 nextjs 开发的，有的用户反馈在 safari 10 下面打开会报 500, 但其它浏览器却没有这个问题，有小伙伴给我报告了错误的控制台信息。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TypeError: Attempted to assign to readonly property.
+</code></pre></div></div>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/8be56570-3853-4578-a79c-7a9cefa335e0" alt="image" /></p>
+
+<p>然而，没有更细致的错误堆栈，实在是不好定位，千辛万苦安装了 iOS 10.3.1 的 Simulator 后，终于复现了这个问题。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/783ef9b0-c0b3-486b-ad59-aeb39431acb0" alt="image" /></p>
+
+<p>在 Safari 老版本上面元素的 style 属性是只读项，这导致页面加载失败。</p>
+
+<p>换成 <code class="language-plaintext highlighter-rouge">document.body.removeAttribute(’style’)</code> 后问题解决。</p>
+
+<p>不幸的是，又立即遇到了新的问题，发送请求用的 axios 库返回的 promise 调用 finally 时报错了，老版本的 safari 也不支持这种用法。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/d08e9060-20fc-472b-8070-119c1e239b08" alt="image" /></p>
+
+<p>很容易就在 axios 的 Issues 中找到了两种打适配补丁的解法</p>
+
+<p>1. 使用 CDN</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;script </span><span class="na">src=</span><span class="s">"https://polyfill.io/v3/polyfill.min.js?features=Promise.prototype.finally"</span> <span class="na">defer</span><span class="nt">&gt;&lt;/script&gt;</span>
+</code></pre></div></div>
+
+<p>2. 使用 Package Manager</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>yarn add promise.prototype.finally
+</code></pre></div></div>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>const promiseFinally = require('promise.prototype.finally');
+promiseFinally.shim();
+</code></pre></div></div>
+
+<p>我使用的是 CDN 的方式。</p>
+
+<hr />
+
+<p>参考资料</p>
+
+<ul>
+  <li>
+    <p><a href="https://stackoverflow.com/questions/24906279/how-to-set-element-style-property-in-strict-mode">How to set element style property in strict mode?</a></p>
+  </li>
+  <li>
+    <p><a href="https://github.com/axios/axios/issues/34#issuecomment-501296675">Axios Issues #34 Support finally?</a></p>
+  </li>
+  <li>
+    <p><a href="https://github.com/axios/axios/issues/1955#issuecomment-497698234">TypeError: _axios2.default.post(…).then(…).catch(…).finally is not a function</a></p>
+  </li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/221-two-js-problems-in-safari/';
+  this.page.identifier = '/post/221-two-js-problems-in-safari/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

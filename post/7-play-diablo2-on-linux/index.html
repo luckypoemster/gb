@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Linux 下玩 Diablo 2 的环境设置</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Linux 下玩 Diablo 2 的环境设置</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-09-16 00:00:00 +0000">2011年09月16日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>一直对 diablo2 这款游戏情有独钟，即使在 linux 平台上，也不愿将它舍弃，本文介绍 linux 下玩暗黑破坏神2（战网）的配置方法</p>
+
+<p>Requirements:</p>
+
+<ol>
+  <li>wine <a href="http://www.winehq.org/">http://www.winehq.org/</a></li>
+  <li>winegame <a href="http://code.google.com/p/winegame/">http://code.google.com/p/winegame/</a></li>
+  <li>diablo2 (带 D2Loader 的版本)</li>
+  <li>d2hackmap（没有它你还不如去玩单机）</li>
+  <li>战网注册表 （推荐 <a href="http://www.impk.net/">http://www.impk.net</a>）</li>
+</ol>
+
+<p>wine 和 winegame 的安装就忽略了，这里直接到运行暗黑配置。</p>
+
+<p>1. 导入注册表：</p>
+
+<p>COPY</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo wine regedit impk.reg
+
+</code></pre></div></div>
+
+<p>2. 启动暗黑（自动挂在d2hackmap）</p>
+
+<p>编写 sh 文件如下：</p>
+
+<p>COPY</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>echo 'launching diablo2 with map hacked...'
+cd /path/to/diablo2
+sudo wine D2Loader.exe -pdir M
+
+</code></pre></div></div>
+
+<p>其中 <code class="language-plaintext highlighter-rouge">cd /path/to/diablo2</code> 这一步很关键，如果不 <code class="language-plaintext highlighter-rouge">cd</code> 到 <code class="language-plaintext highlighter-rouge">diablo2</code> 目录，很可能 d2hackmap 挂载不上。</p>
+
+<p>然后，就玩游戏吧！</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/5b10904f-55b8-4085-a852-a714fd4ecb35" alt="image" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+          <a href="#game" class="tag">Game</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/7-play-diablo2-on-linux/';
+  this.page.identifier = '/post/7-play-diablo2-on-linux/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

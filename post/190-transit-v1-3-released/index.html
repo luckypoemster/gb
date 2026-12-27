@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chrome 划词翻译扩展 TransIt V1.3 发布</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Chrome 划词翻译扩展 TransIt V1.3 发布</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2015-03-11 00:00:00 +0000">2015年03月11日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>时隔将近一年，TransIt 又迎来了一次大的更新：V1.3</p>
+
+<p>这次的更新包括了下面的一些特性和改进：</p>
+
+<ul>
+  <li>添加独立的偏好设定页面，并精简弹出窗口</li>
+  <li>鼠标移上页面翻译结果时，结果面板不消失，移出后重新计时</li>
+  <li>解决页面翻译结果被页内查找框遮盖的问题</li>
+  <li>页面划词翻译结果分为两种显示形式，就近和窗口边缘</li>
+  <li>将链接划词的激活快捷键修改为敲击两次 Caps Lock</li>
+  <li>弹出窗口中支持长文本的翻译</li>
+  <li>添加百度翻译的服务，可以在有道和百度之间切换了</li>
+</ul>
+
+<h2 id="新的链接划词方式">新的链接划词方式</h2>
+
+<p>以前的链接划词使用 Shift 作为快捷键，经常和系统的选择文本的快捷键冲突，带来很多不便，
+但是使用 Ctrl+XXOO 等组件键又很不方便，所以我将激活链接划词的快捷键换成了 Caps Lock。</p>
+
+<p>连续两次敲击 Caps Lock 就可以激活链接划词模式了，此时页面的链接都会失效，
+划词完成后，链接就会恢复了，如果临时又不想划词了，可以点击页面任何一下或者再次双击 
+Caps Lock 就可以。</p>
+
+<p>让链接失效的方法也有所改进，之前是更改了页面链接的结构（有一定破坏性），现在是使用了
+CSS3 的 <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events">pointer-events</a>，对页面完全无损。</p>
+
+<h2 id="更加简洁的弹出窗口">更加简洁的弹出窗口</h2>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/26d6a60d-4bde-4b9f-85d5-34c212b2f886" alt="单词" /></p>
+
+<p>这个版本将不常用的用户偏好都转移到了独立的设置页面中去，只在弹出窗口中保留了
+划词翻译、链接划词和前往设置页面的链接。</p>
+
+<p>另外，TransIt 能更好的支持长文本的翻译了，考虑到在页面中显示对长文本的翻译结果
+体验不好，所以页面只会响应单词的划词翻译，但你依然可以选中一段文本，然后打开弹出窗口，
+选中的文本会在弹出窗口中显示出翻译结果，这个设定对于一些翻译一些在嵌套页面（Iframe）
+中的文本非常方便。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/bf1ab382-baca-488b-bb8b-6f8a067088f6" alt="句子" /></p>
+
+<h2 id="添加了百度翻译的支持">添加了百度翻译的支持</h2>
+
+<p>因为有道翻译的服务接口配额有限，所以这一版本加入了百度翻译作为可选的翻译服务，
+可以在设置页面中进行切换，以后也会陆续加入其它的翻译服务。</p>
+
+<p>其实最想加入的是 Google 翻译，只不过目前它的接口还是付费的，而且还不便宜。</p>
+
+<h2 id="页面划词翻译结果的优化">页面划词翻译结果的优化</h2>
+
+<p>之前有用户提到划词翻译的结果总是显示在页面的边缘，对于大屏的用户来说，体验很不好，
+所以这一版本又加入了让翻译结果在单词附近显示的设定，以方便适应不同屏蔽的用户。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/d9145940-cc40-4d4d-945c-4cd9c9375b61" alt="image" /></p>
+
+<p>对位置靠近的几个单词划词，翻译结果会有重叠，但只要将鼠标划过某个结果，它自动会置顶。
+另外，鼠标移到翻译结果时，它的自动消失的计时会暂停，移开后又会继续，方便阅读。</p>
+
+<hr />
+
+<p>此外，TransIt 也有了自己的宣传网站</p>
+
+<p><a href="http://gdgxian.org/crx-transit/">http://gdgxian.org/crx-transit/</a></p>
+
+<p>欢迎安装试用：</p>
+
+<p>https://chrome.google.com/webstore/detail/transit/pfjipfdmbpbkcadkdpmacdcefoohagdc</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/190-transit-v1-3-released/';
+  this.page.identifier = '/post/190-transit-v1-3-released/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

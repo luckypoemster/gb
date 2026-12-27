@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>在linux中通过python访问mdb数据库</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">在linux中通过python访问mdb数据库</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-06-29 00:00:00 +0000">2012年06月29日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在 linux 系统中连接 mdb 数据库，直接连接的话，mdb 默认的驱动无法识别非 windows 的路径，
+所以不能使用常规的连接方式</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">DRIVER</span><span class="o">=</span><span class="p">{</span><span class="n">Microsoft</span> <span class="n">Access</span> <span class="nc">Driver </span><span class="p">(</span><span class="o">*</span><span class="p">.</span><span class="n">mdb</span><span class="p">)};</span><span class="n">DBQ</span><span class="o">=</span><span class="n">c</span><span class="p">:</span>\\<span class="nb">dir</span>\\<span class="nb">file</span><span class="p">.</span><span class="n">mdb</span>
+</code></pre></div></div>
+
+<h2 id="安装">安装</h2>
+
+<p>这里我们需要借助一些库来实现第三方的驱动</p>
+
+<p>我们需要安装这些包：<code class="language-plaintext highlighter-rouge">mdbtools</code>, <code class="language-plaintext highlighter-rouge">unixODBC</code>, <code class="language-plaintext highlighter-rouge">libmdbodbc</code></p>
+
+<p>如果是支持 deb 的系统中，如果不能找到 <code class="language-plaintext highlighter-rouge">libmdbodbc</code> ，将以下路径加入到软件源列表中</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>deb http://ftp.de.debian.org/debian squeeze main
+</code></pre></div></div>
+
+<p>更新源后即可可以安装 <code class="language-plaintext highlighter-rouge">libmdbodbc</code> 了</p>
+
+<h2 id="配置">配置</h2>
+
+<p>安装了需要的包后，需要做一些配置，才能支持 <code class="language-plaintext highlighter-rouge">libmdbodbc</code> 的驱动</p>
+
+<p><code class="language-plaintext highlighter-rouge">/etc/odbcinst.ini</code></p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[MDBToolsODBC]</span>
+<span class="py">Description</span> <span class="p">=</span> <span class="s">MDB Tools ODBC</span>
+<span class="py">Driver</span> <span class="p">=</span> <span class="s">/usr/lib/libmdbodbc.so.0</span>
+<span class="py">Setup</span> <span class="p">=</span>
+<span class="py">FileUsage</span> <span class="p">=</span>
+<span class="py">CPTimeout</span> <span class="p">=</span>
+<span class="py">CPReuse</span> <span class="p">=</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">/etc/odbc.ini</code> 或者 <code class="language-plaintext highlighter-rouge">~/.odbc.ini</code></p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[test]</span>
+<span class="py">Description</span> <span class="p">=</span> <span class="s">Microsoft Access Try DB</span>
+<span class="py">Driver</span> <span class="p">=</span> <span class="s">MDBToolsODBC</span>
+<span class="py">Database</span> <span class="p">=</span> <span class="s">/path/to/mdb/file/test.mdb</span>
+<span class="py">Servername</span> <span class="p">=</span> <span class="s">localhost</span>
+<span class="py">Username</span> <span class="p">=</span>
+<span class="py">Password</span> <span class="p">=</span>
+<span class="py">port</span> <span class="p">=</span> <span class="s">5432</span>
+</code></pre></div></div>
+
+<h2 id="代码">代码</h2>
+
+<p>配置好数据源后，就可以用于任何支持 odbc 访问的应用中了，这里以 <a href="http://code.google.com/p/pyodbc/">pyodbc</a> 为例</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#-*- coding: utf-8 -*-
+</span><span class="kn">import</span> <span class="n">pyodbc</span>
+
+<span class="n">conn</span> <span class="o">=</span> <span class="n">pyodbc</span><span class="p">.</span><span class="nf">connect</span><span class="p">(</span><span class="sh">'</span><span class="s">DSN=test</span><span class="sh">'</span><span class="p">);</span>
+<span class="n">cursor</span> <span class="o">=</span> <span class="n">conn</span><span class="p">.</span><span class="nf">cursor</span><span class="p">()</span>
+<span class="n">cursor</span><span class="p">.</span><span class="nf">execute</span><span class="p">(</span><span class="sh">'</span><span class="s">select * from </span><span class="sh">"</span><span class="s">省</span><span class="sh">"'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="p">.</span><span class="nf">fetchall</span><span class="p">():</span>
+    <span class="k">print</span> <span class="n">row</span><span class="p">.</span><span class="n">Name</span>
+</code></pre></div></div>
+
+<p><strong>注：如果是操作名称中文的表或者字段等，需要将其包含在双引号中，不然会出错，当然，将表名做成中文这么二的做法，
+还是不推荐使用的啦</strong></p>
+
+<p>pyodbc 是个很不错的库，api 也很好用，不过对中文支持的并不好，它并没有默认以 unicode 处理数据，所以对于中文相关的应用，
+编码问题无处不在，只得慢慢折腾了。</p>
+
+<h2 id="参考">参考</h2>
+
+<ul>
+  <li><a href="http://code.google.com/p/pyodbc/wiki/GettingStarted">pyodbc wiki: Getting Started</a></li>
+  <li><a href="http://nikunjlahoti.com/2010/11/03/unixodbc-connect-to-mdb-in-linux/">unixODBC: Connect to .mdb in Linux?</a></li>
+  <li><a href="http://packages.debian.org/squeeze/libmdbodbc">软件包: libmdbodbc (0.5.99.0.6pre1.0.20051109-7)</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#database" class="tag">Database</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/124-python-pyodbc-access-mdb-in-linux/';
+  this.page.identifier = '/post/124-python-pyodbc-access-mdb-in-linux/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

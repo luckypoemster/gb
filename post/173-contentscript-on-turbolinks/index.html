@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>在 turbolinks 的页面中使用 contentscripts</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">在 turbolinks 的页面中使用 contentscripts</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-01-13 00:00:00 +0000">2014年01月13日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>很多网站升级到 Rails 4 以后，<a href="https://github.com/rails/turbolinks">turbolinks</a> 就成了标配，网站响应快了，
+但为开发 Chrome 扩展的我，也带来了一些困扰。</p>
+
+<h2 id="问题">问题</h2>
+
+<p>使用了 Turbolinks 的网站，并不会像传统网站那样，页面变化后，会有 <code class="language-plaintext highlighter-rouge">DOMContentLoaded</code> 这样的事件。</p>
+
+<blockquote>
+  <p>With Turbolinks pages will change without a full reload, so you can’t rely on <code class="language-plaintext highlighter-rouge">DOMContentLoaded</code>
+or <code class="language-plaintext highlighter-rouge">jQuery.ready()</code> to trigger your code. Instead Turbolinks fires events on <code class="language-plaintext highlighter-rouge">document</code> to provide
+hooks into the lifecycle of the page.</p>
+
+  <p>参考： <a href="https://github.com/rails/turbolinks#events">https://github.com/rails/turbolinks#events</a></p>
+</blockquote>
+
+<p>也就是说，在 turbolinks 的页面上，你点击链接跳转时，不会再触发 <code class="language-plaintext highlighter-rouge">jQuery.ready()</code>， 这样一来，初始化的一些
+方法就失效了。如果你的 Chrome 扩展中使用了 content script，那里面通过 <code class="language-plaintext highlighter-rouge">DOMContentLoaded</code> 来执行的代码，
+除非页面进行了 full reload，不然就不会触发了。</p>
+
+<h2 id="方案">方案</h2>
+
+<p>Turbolinks 吃掉了 <code class="language-plaintext highlighter-rouge">DOMContentLoaded</code>，但也给我们留下了其它的接口来捕获页面加载的事件，不然很多依靠这个
+状态的脚本都会失效。</p>
+
+<blockquote>
+  <p><strong>Instead Turbolinks fires events on <code class="language-plaintext highlighter-rouge">document</code> to provide
+hooks into the lifecycle of the page.</strong></p>
+
+  <p><code class="language-plaintext highlighter-rouge">page:load</code> is fired at the end of the loading process.</p>
+</blockquote>
+
+<p>我们不是还有个 <code class="language-plaintext highlighter-rouge">page:load</code> 事件可以用。</p>
+
+<p>如果之前使用的 jQuery，可能是这样做的。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$(document).ready(function() {
+    // initialize code here...
+});
+</code></pre></div></div>
+
+<p>只要增加下面的方式即可：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$(document).on('page:load', function() {
+    // initialize code on page load here...
+});
+</code></pre></div></div>
+
+<p><strong>注：之所以不直接替换，是因为如果是直接通过网址访问的，那会有一次 full reload，并不会触发 <code class="language-plaintext highlighter-rouge">page:load</code> 事件。</strong></p>
+
+<h2 id="参考资料">参考资料</h2>
+
+<ul>
+  <li><a href="https://github.com/rails/turbolinks#events">Turbolinks 事件说明</a></li>
+  <li><a href="https://github.com/GDG-Xian/ruby-china-chrome">针对 Turbolinks 开发的 ContentScript: Ruby China for Chrome</a></li>
+  <li><a href="http://ruby-china.org/">应用了 Turbolinks 的网站：ruby-china.org</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+          <a href="#turbolinks" class="tag">Turbolinks</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/173-contentscript-on-turbolinks/';
+  this.page.identifier = '/post/173-contentscript-on-turbolinks/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>基于remark和github的幻灯片工具 -- Remarks</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">基于remark和github的幻灯片工具 -- Remarks</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-04-17 00:00:00 +0000">2013年04月17日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>介绍 Remark Slides 之前，先来介绍下 <a href="https://github.com/gnab/remark" title="Remark">Remark</a></p>
+
+<p><strong>Remark</strong> 是一个基于 markdown 语法的幻灯片制作工具，要运行它，只需要一个浏览器就足够了，不再需要其它的编译或者
+转换工具。它通过 JS 版本的 Markdown 解释器来将 Markdown 动态渲染成 HTML 效果并在浏览器中呈现，支持以下功能。</p>
+
+<ul>
+  <li>使用 Markdown 编写，并支持一些语法扩展</li>
+  <li>语法高亮</li>
+  <li>完善的缩放设计，能够在各种设置上表现一致</li>
+  <li>支持智能手机和平板上的触摸事件</li>
+</ul>
+
+<p>简言之，Remark 利用了 Markdown 的优势解放了你对于工具的依赖，使你可以专注于幻灯片内容的编写。</p>
+
+<p>而 Remark Slides 则是专为 <a href="http://www.github.com">Github</a> 用户而设计的，你可以在 <a href="https://gist.github.com/">Gist</a> 
+或者仓库中创建幻灯片的内容部分，而 Remark Slides 则负责提取你的幻灯片内容并填入预设的 HTML 文件中，你甚至可以切换
+各种主题模板。</p>
+
+<p>我已经SAE上面部署了应用的雏形 <a href="http://remarks.sinaapp.com/">http://remarks.sinaapp.com/</a></p>
+
+<h2 id="demo">Demo</h2>
+
+<ul>
+  <li>Gist版: <a href="http://remarks.sinaapp.com/gist/5123482/">http://remarks.sinaapp.com/gist/5123482/</a></li>
+  <li>Repo版: <a href="http://remarks.sinaapp.com/repo/greatghoul/slides/google-oauth2-and-analytics-data-api/">http://remarks.sinaapp.com/repo/greatghoul/slides/google-oauth2-and-analytics-data-api/</a></li>
+</ul>
+
+<h2 id="用法">用法</h2>
+
+<p>slides 的源文件，需要写在 <code class="language-plaintext highlighter-rouge">slides.md</code> 中，其中为 remark 风格的 slides 源码（仅 markdown 部分)，不过需要额外的指定
+一个 <code class="language-plaintext highlighter-rouge">title</code> 属性，以标明 slides 标题，如：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>title: 这是纪灯片标题
+name: inverse
+layout: true
+class: inverse
+---
+...
+</code></pre></div></div>
+
+<p>Gist适合用来存放比较独立的一些 slides，只需要在 gist 中建立一个 <code class="language-plaintext highlighter-rouge">slides.md</code> 文件，然后编写内容就可以了。写作完成后
+可以通过 <code class="language-plaintext highlighter-rouge">http://remarks.sinaapp.com/gist/&lt;gist_id&gt;</code> 来访问.</p>
+
+<p>如果有比较多的 slides，放在 gist 里面就比较零乱，这时候可以建立一个 github 仓库来管理 slides，结构如下</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/repo/path
+  /slides-folder1
+    /slides.md
+    /picture1.png
+    /picture2.png
+  /slides-folder2
+    /slides.md
+    /picture1.png
+    /picture2.png
+</code></pre></div></div>
+
+<p>如果将 slides 存储在 repository 中，还可以引用 slides.md 所在目录下的图片文件，不用再单独寻找图床了。</p>
+
+<p>写作好的 slides 可以通过 <code class="language-plaintext highlighter-rouge">http://remarks.sinaapp.com/&lt;owner&gt;/&lt;repo&gt;slides-name</code> 来访问。比如 
+<code class="language-plaintext highlighter-rouge">http://remarks.sinaapp.com/greatghoul/slides/slides-folder1/</code>。</p>
+
+<p>如果 slides 没有在 master 分支上，还可以通过</p>
+
+<p><code class="language-plaintext highlighter-rouge">http://remarks.sinaapp.com/greatghoul/slides/slides-folder1/?branch=branch-name</code> 来访问</p>
+
+<p>在 <a href="http://remarks.sinaapp.com/">http://remarks.sinaapp.com/</a> 上还提供了一个 Bookmarklet 来方便的把当前的 gist 或者 repository 通过 remarks 打开。</p>
+
+<h2 id="更新历史">更新历史</h2>
+
+<p><strong>2013-04-16</strong></p>
+
+<ul>
+  <li>新增：对 Github Repository 的支持</li>
+  <li>更新：新的 Bookmarklet 以支持 gist 和 repo 方式打开</li>
+  <li>更新：更新 <a href="http://remarks.sinaapp.com">http://remarks.sinaapp.com</a> 的应用介绍</li>
+</ul>
+
+<p><strong>2013-03-13</strong></p>
+
+<p>＊ 新增了 Bookmarklet，可以在 gist 页面点击书签来播放幻灯片</p>
+
+<h2 id="开源">开源</h2>
+
+<p>应用于的源码已经放在了 github 上面 ，使用 Flask 开发，都是很简单的代码。</p>
+
+<p><a href="https://github.com/greatghoul/remarks">https://github.com/greatghoul/remarks</a></p>
+
+<p>如果有意见和建议，欢迎在 Issue 中提出。</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#markdown" class="tag">Markdown</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/154-intro-remarks/';
+  this.page.identifier = '/post/154-intro-remarks/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

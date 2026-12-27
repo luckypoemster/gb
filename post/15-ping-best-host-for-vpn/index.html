@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>通过 PING 选取连接最快的 VPN 服务</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">通过 PING 选取连接最快的 VPN 服务</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2015-10-26 00:00:00 +0000">2015年10月26日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/8cc9d521-39ff-4c2c-a8a8-b3ef5d92f2e6" alt="image" /></p>
+
+<p>作为一个程序员，尤其是一个<a href="http://yizaoyiwan.com/" title="一早一晚社区">远程工作</a>的程序员，翻墙的技术可以说是立身之本，作为一个常年翻墙者，
+Shadowsocks 和 VPN 那都得备着，SS 是自己搭建的，只有一个服务器可以用，没有什么最快的概念，
+这里我讲讲 VPN。</p>
+
+<p>VPN 我使用的是<a href="http://igetvpn.com/?r=1de76f73ead0413e" title="云梯VPN">云梯</a>的服务，用了两年左右了，以前还写过一个<a href="http://g2w.me/2014/01/batch-create-vpn-config-files-with-python/">批量创建 VPN 配置</a>的文章,
+不过自从入了 MBP 后，官方有 OSX 一键安装的脚本，方便多了。</p>
+
+<p>没有哪个翻墙服务是一一直稳定的，云梯也是一样，虽然有多个服务器可以切换，但一个个试也比较烦，
+于是有了今天这篇文章（我需要一个能找出连接相对稳定的服务器的脚本）</p>
+
+<p>因为我自己并不懂 ping 的原理，所以这里用了一个<a href="https://gist.github.com/pklaus/856268">别人写好的脚本</a>修改而来，</p>
+
+<p><a href="https://gist.github.com/greatghoul/24b093637e39f0bd3df3">https://gist.github.com/greatghoul/24b093637e39f0bd3df3</a></p>
+
+<p>原理是对每个 ip 执行发四个包，平均咱就时间最快的就认为最稳定，你需要准备一个 <code class="language-plaintext highlighter-rouge">hosts.txt</code> 文件，
+每行写一个服务器地址，和下载的脚本 <code class="language-plaintext highlighter-rouge">check_vpn.py</code> 放在同一目录：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>a1.examplevpn.com
+a2.examplevpn.com
+a3.examplevpn.com
+a4.examplevpn.com
+a5.examplevpn.com
+</code></pre></div></div>
+
+<p>然后在断开 VPN 的情况下以 sudo 执行以下命令</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo python check_vpn.py
+</code></pre></div></div>
+
+<p>会得到平均响应时间由低到高排列的结果列表：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>host                  lost/total  avg/min/max
+a3.examplevpn.com     0/4         108.0587/82.1869/161.1369
+a2.examplevpn.com     0/4         108.8945/84.0471/178.5910
+a4.examplevpn.com     0/4         118.3317/113.8020/124.9740
+a5.examplevpn.com     0/4         143.3793/137.8958/146.4632
+a1.examplevpn.com     0/4         164.5067/153.4820/187.5679
+</code></pre></div></div>
+
+<p>然后就可以选择靠前的这几个 VPN 来连接了，相对会比较流畅一些。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/15-ping-best-host-for-vpn/';
+  this.page.identifier = '/post/15-ping-best-host-for-vpn/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

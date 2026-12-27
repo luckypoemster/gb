@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>经典c语言100例第3题新解法</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">经典c语言100例第3题新解法</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2008-11-28 00:00:00 +0000">2008年11月28日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近室友突然对c语言100例感兴趣了，其中有这个一个例子。</p>
+
+<blockquote>
+  <p>【程序3】</p>
+
+  <p>题目：一个整数，它加上100后是一个完全平方数，再加上168又是一个完全平方数，请问该数是多少？</p>
+
+  <p>1.程序分析：在10万以内判断，先将该数加上100后再开方，再将该数加上268后再开方，如果开方后的结果满足如下条件，
+即是结果。请看具体分析：<br />
+2.程序源代码：</p>
+
+  <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#include "math.h"
+main() {
+    long int i,x,y,z;
+    for (i=1;i&amp;lt;100000;i++) {
+        x=sqrt(i+100); 　　/*x为加上100后开方后的结果*/
+        y=sqrt(i+268); 　　/*y为再加上168后开方后的结果*/
+        if(x*x==i+100&amp;amp;&amp;amp;y*y==i+268)/*如果一个数的平方根的平方等于该数，这说明此数是完全平方数*/
+            printf("\n%ld\n",i);
+    }
+}
+</code></pre></div>  </div>
+
+</blockquote>
+
+<p>原版后面那么多个0让人不寒而栗，经过一翻研究，想到了这样的方法(这里用 javascript 编写)。</p>
+
+<p>设此数为n, 依题得如下关系.（以下sqrt为开方）</p>
+
+<blockquote>
+  <p>n + 100 = x^2^ <br />
+n + 268 = y^2^<br />
+合并得 y^2^ - x^2^ = 168<br />
+显然 x &lt; y &lt; n, 为缩短查找时间, 以 x 作为循环量，则 y = sqrt(168 + x^2^)</p>
+</blockquote>
+
+<p>有如下算法:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var x, y, for (x = 10; x &amp;lt; 50; x++) {
+    y = Math.pow((168 + x * x), 0.5);
+    if ((y == parseInt(y)) &amp;amp;&amp;amp; ((y * y - x * x) == 168))
+        document.write("[" + (x * x - 100) + "]");  
+}
+</code></pre></div></div>
+
+<p>室友更牛，推算出这样的关系</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqrt(a+ 100) + n= (a + 260)
+</code></pre></div></div>
+
+<p>而且在相当大的一个范围内，n的值不会大于7，而且a越大n就越小。</p>
+
+<p>用n表示a有</p>
+
+<blockquote>
+  <p>a = ((n<sup>2</sup>-168)/2n)<sup>2</sup>-100&lt;/code&gt;</p>
+</blockquote>
+
+<p>n是差量，用它做循环量，就更快了。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for (var n = 1; n &amp;lt; 7; n++) {    var x = Math.pow((n * n - 168) / (2 * n), 2) - 100;
+    var temp = parseInt(x);
+    if (x * x == temp * temp)
+    document.write("[" + x + "]");
+}
+</code></pre></div></div>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/24-100li/';
+  this.page.identifier = '/post/24-100li/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

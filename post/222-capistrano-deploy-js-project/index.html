@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用 capistrano 实现本地编译部署 js 项目</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用 capistrano 实现本地编译部署 js 项目</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2019-11-27 00:00:00 +0000">2019年11月27日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近一年多经历了两个前后端分离的产品，捷径社区 <a href="https://sharecuts.cn/">https://sharecuts.cn/</a> 和电鸭社区 <a href="https://eleduck.com/">https://eleduck.com/</a></p>
+
+<p>无一例外，都经历了 build 的烦恼，应用部署时需要 build，耗费很高的 CPU 和内存，但是应用跑起来后并不占用多少资源。这导致每次部署时因为资源占用过高，导致部署过程卡死，甚至影响线上服务的访问。</p>
+
+<ul>
+  <li>
+    <p>单独为了 build 而升高服务器配置非常不划算，资源不能有效利用</p>
+  </li>
+  <li>
+    <p>把 build 结果打到版本库里面直接部署虽然解决了服务器资源的问题，但是会污染版本库</p>
+  </li>
+</ul>
+
+<p>为了解决这一情况，受了 ruby china 以前本地编译 assets 然后 rsync 到服务器的处理方法的启发，使用 capistrano 为实现简单的 js 应用部署。大致流程如下。</p>
+
+<ol>
+  <li>
+    <p>服务器上建立临时部署目录</p>
+  </li>
+  <li>
+    <p>接取最新代码</p>
+  </li>
+  <li>
+    <p>安装依赖</p>
+  </li>
+  <li>
+    <p>本地执行 build 项目代码</p>
+  </li>
+  <li>
+    <p>rsync build 后的代码到服务器临时部署目录</p>
+  </li>
+  <li>
+    <p>临时目录切换为激活目录并重启服务</p>
+  </li>
+</ol>
+
+<p>因为小的应用，我们开发用的电脑配置，远远高于服务器配置，本地 build 毫无压力。</p>
+
+<p>要使用 capistrano，首先你需要有 ruby 的环境，安装 ruby 环境可以参考<a href="https://ruby-china.org/wiki/rvm-guide">这篇文章</a>，本文不作缀述。</p>
+
+<p>在项目的根目录创建一个文件 Gemfile</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">source</span> <span class="s1">'https://gems.ruby-china.com'</span>
+<span class="n">git_source</span><span class="p">(</span><span class="ss">:github</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">repo</span><span class="o">|</span> <span class="s2">"https://github.com/</span><span class="si">#{</span><span class="n">repo</span><span class="si">}</span><span class="s2">.git"</span> <span class="p">}</span>
+<span class="n">ruby</span> <span class="s1">'2.6.3'</span>
+<span class="n">gem</span> <span class="s1">'capistrano'</span>
+<span class="n">gem</span> <span class="s1">'capistrano-nvm'</span>
+</code></pre></div></div>
+
+<p>然后执行以下命令安装依赖</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle install
+</code></pre></div></div>
+
+<p>安装完成后，初始化 capistrano</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cap install
+</code></pre></div></div>
+
+<p>这个命令会生成一些必要的配置文件。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>├── Capfile
+├── config
+│   ├── deploy
+│   │   ├── production.rb
+│   │   └── staging.rb
+│   └── deploy.rb
+└── lib
+    └── capistrano
+            └── tasks
+</code></pre></div></div>
+
+<p>因为依赖中有 nvm，所以我们需要在 Capfile 中启用它</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># ...</span>
+
+<span class="nb">require</span> <span class="err">'</span><span class="n">capistrano</span><span class="o">/</span><span class="n">nvm</span><span class="err">’</span>
+
+<span class="c1"># ...</span>
+
+<span class="c1"># Load custom tasks from `lib/capistrano/tasks` if you have any defined</span>
+<span class="no">Dir</span><span class="p">.</span><span class="nf">glob</span><span class="p">(</span><span class="s2">"lib/capistrano/tasks/*.rake"</span><span class="p">).</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span><span class="n">r</span><span class="o">|</span> <span class="n">import</span> <span class="n">r</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>为了实现预统计上传，我们需要在 config/deploy.rb 中配置相关的任务</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">namespace</span> <span class="ss">:deploy</span> <span class="k">do</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'yarn:install'</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'prebuild:clean'</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'prebuild:build'</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'prebuild:sync'</span>
+  <span class="n">after</span> <span class="s1">'deploy:publishing'</span><span class="p">,</span> <span class="s1">'deploy:restart'</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>在部署时，拉取应用最新代码到临时版本目录后，会执行以下动作</p>
+
+<ol>
+  <li>
+    <p>yarn install 安装新的依赖</p>
+  </li>
+  <li>
+    <p>清除本地 build 文件夹，我因为是 nextjs 项目，所以是 .next</p>
+  </li>
+  <li>
+    <p>重新使用 NODE_ENV=production 进行 build</p>
+  </li>
+  <li>
+    <p>rsync build 结果到临时版本目录</p>
+  </li>
+</ol>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># config valid for current version and patch releases of Capistrano</span>
+<span class="n">lock</span> <span class="s2">"~&gt; 3.11.2"</span>
+
+
+<span class="n">set</span> <span class="ss">:application</span><span class="p">,</span> <span class="err">“</span><span class="n">your_app_name</span><span class="s2">"
+set :repo_url, “your git repo"</span>
+
+
+<span class="c1"># Default branch is :master</span>
+<span class="c1"># ask :branch, `git rev-parse --abbrev-ref HEAD`.chomp</span>
+
+<span class="c1"># Default deploy_to directory is /var/www/my_app_name</span>
+<span class="n">set</span> <span class="ss">:deploy_to</span><span class="p">,</span> <span class="err">“</span><span class="o">/</span><span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">your</span><span class="o">/</span><span class="n">app</span><span class="s2">"
+
+# Default value for :format is :airbrussh.
+# set :format, :airbrussh
+
+
+# You can configure the Airbrussh format using :format_options.
+# These are the defaults.
+# set :format_options, command_output: true, log_file: "</span><span class="n">log</span><span class="o">/</span><span class="n">capistrano</span><span class="p">.</span><span class="nf">log</span><span class="s2">", color: :auto, truncate: :auto
+
+# Default value for :pty is false
+set :pty, false
+
+# Default value for :linked_files is []
+# append :linked_files, "</span><span class="n">config</span><span class="o">/</span><span class="n">database</span><span class="p">.</span><span class="nf">yml</span><span class="s2">"
+
+# Default value for linked_dirs is []
+# append :linked_dirs, "</span><span class="n">log</span><span class="s2">", "</span><span class="n">tmp</span><span class="o">/</span><span class="n">pids</span><span class="s2">", "</span><span class="n">tmp</span><span class="o">/</span><span class="n">cache</span><span class="s2">", "</span><span class="n">tmp</span><span class="o">/</span><span class="n">sockets</span><span class="s2">", "</span><span class="kp">public</span><span class="sr">/system"
+
+append :linked_dirs, "node_modules"
+
+# Default value for local_user is ENV['USER']
+# set :local_user, -&gt; { `git config user.name`.chomp }
+
+# Default value for keep_releases is 5
+set :keep_releases, 5
+
+# Uncomment the following to require manually verifying the host key before first deploy.
+set :ssh_options, verify_host_key: :always
+
+set :default_env, {
+  'PATH' =&gt; "/</span><span class="n">home</span><span class="o">/</span><span class="n">deploy</span><span class="o">/</span><span class="p">.</span><span class="nf">nvm</span><span class="o">/</span><span class="n">versions</span><span class="o">/</span><span class="n">node</span><span class="o">/</span><span class="n">v12</span><span class="o">.</span><span class="mf">6.0</span><span class="o">/</span><span class="n">bin</span><span class="p">:</span><span class="vg">$PATH</span><span class="s2">",
+  'NODE_ENV' =&gt; 'production'
+}
+
+set :nvm_type, :user
+set :nvm_node, 'v12.6.0' # change to your node version number
+set :nvm_map_bins, %w[node npm yarn pm2 next]
+set :nvm_custom_path, "</span><span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">deploy</span><span class="o">/</span><span class="p">.</span><span class="nf">nvm</span><span class="o">/</span><span class="n">versions</span><span class="o">/</span><span class="n">node</span><span class="s2">"
+set :nvm_path, "</span><span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">deploy</span><span class="o">/</span><span class="p">.</span><span class="nf">nvm</span><span class="s2">"
+
+# pm2 tasks
+namespace :pm2 do
+  task :start do
+    on roles(:app) do
+      within shared_path do
+        execute :pm2, 'start app.json'
+      end
+    end
+  end
+
+
+  task :restart do
+    on roles(:app) do
+      within shared_path do
+        execute :pm2, 'reload app.json'
+      end
+    end
+  end
+
+
+  task :stop do
+    on roles(:app) do
+      within shared_path do
+        execute :pm2, 'stop app.json'
+      end
+    end
+  end
+end
+
+namespace :prebuild do
+  desc 'Sycning local build to server'
+  task :sync do
+    on roles(:app), in: :parallel do |role|
+      run_locally do
+        execute "</span><span class="n">rsync</span> <span class="o">-</span><span class="n">avr</span> <span class="o">-</span><span class="n">e</span> <span class="n">ssh</span> <span class="p">.</span><span class="nf">next</span> <span class="c1">#{role.username}@#{role.hostname}:#{release_path}/"</span>
+      <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="n">desc</span> <span class="s1">'Buiding locally'</span>
+  <span class="n">task</span> <span class="ss">:build</span> <span class="k">do</span>
+    <span class="n">on</span> <span class="n">primary</span><span class="p">(</span><span class="ss">:app</span><span class="p">)</span> <span class="k">do</span>
+      <span class="n">run_locally</span> <span class="k">do</span>
+        <span class="n">execute</span> <span class="s1">'NODE_ENV=production yarn build'</span>
+      <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="n">desc</span> <span class="s1">'Cleaning locally build'</span>
+  <span class="n">task</span> <span class="ss">:clean</span> <span class="k">do</span>
+    <span class="n">run_locally</span> <span class="k">do</span>
+      <span class="n">execute</span> <span class="s1">'rm -rf .next'</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="n">namespace</span> <span class="ss">:yarn</span> <span class="k">do</span>
+  <span class="n">task</span> <span class="ss">:install</span> <span class="k">do</span>
+    <span class="n">on</span> <span class="n">roles</span><span class="p">(</span><span class="ss">:app</span><span class="p">)</span> <span class="k">do</span>
+      <span class="n">within</span> <span class="n">release_path</span> <span class="k">do</span>
+        <span class="n">execute</span> <span class="ss">:yarn</span><span class="p">,</span> <span class="s1">'install --frozen-lockfile'</span>
+      <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="n">namespace</span> <span class="ss">:deploy</span> <span class="k">do</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'yarn:install'</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'prebuild:clean'</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'prebuild:build'</span>
+  <span class="n">after</span> <span class="s1">'deploy:updated'</span><span class="p">,</span> <span class="s1">'prebuild:sync'</span>
+  <span class="n">after</span> <span class="s1">'deploy:publishing'</span><span class="p">,</span> <span class="s1">'deploy:restart'</span>
+
+  <span class="n">task</span> <span class="ss">:restart</span> <span class="k">do</span>
+    <span class="n">invoke</span> <span class="s1">'pm2:restart'</span>
+  <span class="k">end</span>
+
+  <span class="n">task</span> <span class="ss">:start</span> <span class="k">do</span>
+    <span class="n">invoke</span> <span class="s1">'pm2:start'</span>
+  <span class="k">end</span>
+
+  <span class="n">task</span> <span class="ss">:stop</span> <span class="k">do</span>
+    <span class="n">invoke</span> <span class="s1">'pm2:stop'</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>具体运行的指令，可以根据自己的应用进行修改，我使用的 pm2 配置如下</p>
+
+<p><code class="language-plaintext highlighter-rouge">/path/to/your/app/shared/app.json</code></p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+  "apps" : [{
+    "name": “your_app_name",
+    "script": "/path/to/your/app/current/node_modules/.bin/next",
+    "args": "start",
+    "cwd": "/path/to/your/app/current",
+    "exec_interpreter": "/home/deploy/.nvm/versions/node/v12.6.0/bin/node",
+    "instances": 1,
+    "exec_mode": "cluster",
+    "watch": true,
+    "env": {
+      "NODE_ENV": "production"
+    }
+  }]
+}
+</code></pre></div></div>
+
+<p>接下来是配置环境文件。</p>
+
+<p><code class="language-plaintext highlighter-rouge">config/deploy/production.rb</code></p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">set</span> <span class="ss">:stage</span><span class="p">,</span> <span class="ss">:production</span>
+<span class="n">set</span> <span class="ss">:branch</span><span class="p">,</span> <span class="s1">'master'</span>
+<span class="n">set</span> <span class="ss">:server_name</span><span class="p">,</span> <span class="err">‘</span><span class="n">example</span><span class="p">.</span><span class="nf">com</span><span class="s1">'
+server ‘xxx.xxx.xxx.xx'</span><span class="p">,</span> <span class="ss">user: </span><span class="s1">'deploy'</span><span class="p">,</span> <span class="ss">roles: </span><span class="sx">%w{app}</span><span class="p">,</span> <span class="ss">primary: </span><span class="kp">true</span>
+</code></pre></div></div>
+
+<p>一切准备就绪。检查一下配置。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cap production deploy:check
+</code></pre></div></div>
+
+<p>填补必要的配置文件，然后就可以执行部署了。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cap production deploy
+</code></pre></div></div>
+
+<p>这个方案不是一个科学的部署方案，因为它依赖于本地的仓库，无法完全自动化，执行前你需要确保</p>
+
+<ol>
+  <li>
+    <p>要部署的分支和本地当前的分支的代码是一致的。</p>
+  </li>
+  <li>
+    <p>部署过程中，需要中断本地 dev server，避免 build 文件混乱。</p>
+  </li>
+  <li>
+    <p>只适合我这种服务器配置低，不想为部署额外升级配置的穷人</p>
+  </li>
+</ol>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby" class="tag">Ruby</a>
+        
+          <a href="#node-js" class="tag">Node.js</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/222-capistrano-deploy-js-project/';
+  this.page.identifier = '/post/222-capistrano-deploy-js-project/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

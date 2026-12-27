@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title> python压缩和解压zip</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title"> python压缩和解压zip</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-03-01 00:00:00 +0000">2011年03月01日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>python 的 <a href="http://docs.python.org/library/zipfile">zipfile</a> 提供了非常便捷的方法来压缩和解压 <a href="http://en.wikipedia.org/wiki/ZIP_(file_format)">zip</a> 文件。</p>
+
+<p>例如，在py脚本所在目录中，有如下文件：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>readability/readability.js
+readability/readability.txt
+readability/readability-print.css
+readability/sprite-readability.png
+readability/readability.css
+</code></pre></div></div>
+
+<p>将 <code class="language-plaintext highlighter-rouge">readability</code> 目录中的文件压缩到脚本所在目录的 <code class="language-plaintext highlighter-rouge">readability.zip</code> 文件中，保持相同的文件结构，然后打印出生成的压缩包
+的文件列表，再用两种方式分别解压文件到脚本所在目录的 <code class="language-plaintext highlighter-rouge">output</code> 目录和 <code class="language-plaintext highlighter-rouge">output/bak</code> 目录中。</p>
+
+<p>脚本如下：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#!/usr/vin/env python
+# coding: utf-8
+"""
+压缩和解压zip文件
+"""
+
+import os
+import zipfile
+
+def compress(zip_file, input_dir):
+    f_zip = zipfile.ZipFile(zip_file, 'w')
+    for root, dirs, files in os.walk(input_dir):
+        for f in files:
+            # 获取文件相对路径，在压缩包内建立相同的目录结构
+            abs_path = os.path.join(os.path.join(root, f))
+            rel_path = os.path.relpath(abs_path, os.path.dirname(input_dir))
+            f_zip.write(abs_path, rel_path, zipfile.ZIP_STORED)
+
+def extract(zip_file, output_dir):
+    f_zip = zipfile.ZipFile(zip_file, 'r')
+
+    # 解压所有文件到指定目录
+    f_zip.extractall(output_dir)
+
+    # 逐个解压文件到指定目录
+    for f in f_zip.namelist():
+        f_zip.extract(f, os.path.join(output_dir, 'bak'))
+
+def printdir(zip_file):
+    f_zip = zipfile.ZipFile(zip_file, 'r')
+    print '== printdir() ============================'
+    f_zip.printdir()
+    print
+    print '== namelist() ============================'
+    for f in f_zip.namelist():
+        print f
+
+if __name__ == '__main__':
+    zip_file = 'readability.zip'
+    compress(zip_file, os.path.join(os.getcwd(), 'readability'))
+    printdirzip_file)
+    extract(zip_file, 'output')&lt;/pre&gt;
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/59-python-zip-file/';
+  this.page.identifier = '/post/59-python-zip-file/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

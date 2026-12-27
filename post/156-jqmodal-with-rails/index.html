@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>jqmodal在rails中的简单应用</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">jqmodal在rails中的简单应用</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-04-24 00:00:00 +0000">2013年04月24日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <h2 id="概述">概述</h2>
+
+<p>我以前使用过很多 jquery 模拟对话框的组件，有的简洁，有的炫丽，甚至有的还带N多种可定制的皮肤，但往往的情况是
+我们的页面中只需要一种，而且功能好的组件默认的皮肤却并不适合自己页面的风格，于是需要在插件的样式中修改。</p>
+
+<p>于是又有了新的问题，插件的对话框 HTML 结构可能与前端的设计习惯不吻合，或者要改造成满意的样式和结构需要大费周折。</p>
+
+<p>这个时候，<a href="http://dev.iceburg.net/jquery/jqModal/">jqmodal</a> 就是一个比较好的选择了，因为它除了强大的 API 外，并不限制你使用什么样的 HTML 结构和样式表，
+事实上它根本没有提供固定的 HTML 结构和默认皮肤什么的，你完全可以自己定制，于是你想设计成什么样就完全凭自己喜欢了。</p>
+
+<p>而本文要介绍的就是利用 jqmodal 的特性 rails 中实现一个简单的对话框应用。</p>
+
+<h2 id="准备">准备</h2>
+
+<p>因为并未找到 jqmodal 相关的 gem，所以你需要手动拷备 jqmodal 的文件到 vendor 中以便调用。</p>
+
+<p>在[这里]<sup id="fnref:1"><a href="#fn:1" class="footnote" rel="footnote" role="doc-noteref">1</a></sup>下载 <code class="language-plaintext highlighter-rouge">jqModal.js</code> 并保存在应用 <code class="language-plaintext highlighter-rouge">vendor/assets/javascripts/</code> 下。</p>
+
+<p>jqmodal 强大的 API 见[过里]<sup id="fnref:2"><a href="#fn:2" class="footnote" rel="footnote" role="doc-noteref">2</a></sup>。</p>
+
+<p>然后你需要在你的应用的 javascript 中添加 jqModal 的支持</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>//= require jquery
+//= require jquery_ujs
+//= require jqModal
+</code></pre></div></div>
+
+<p>jqModal 既然是 jquery 的插件，自然是依赖于 jquery 的，不过需要注意的是，jqmodal 不支持 <code class="language-plaintext highlighter-rouge">jquery-1.9.x</code>，所以推荐使用
+<code class="language-plaintext highlighter-rouge">jquery-1.8.3</code>，所以你需要在 <code class="language-plaintext highlighter-rouge">Gemfile</code> 中 jquery 的 gem 锁定在 <code class="language-plaintext highlighter-rouge">1.8.3</code>。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gem 'jquery-rails', '2.1.4'
+</code></pre></div></div>
+
+<h2 id="扩展">扩展</h2>
+
+<p>通常的对话框总会伴随着 ajax 内容的加载，网速慢或者数据大的时候，对话框打开时需要较长时间，所以显示一个加载的提示效果
+可以更友好一些，这个用 js 就能很轻松搞定，但当对话框中比较多，每个去写就没有必要了。</p>
+
+<p>为了更方便的结合 rails 的 remote 调用，一个比较好的作法是，modal 默认内容就为加载提示（文字或者图片），触发 remote 
+调用的同时，打开对话框，显示加载提示，等请求执行完毕，再替换对话框中的内容中新内容。
+对话框关闭时。</p>
+
+<h3 id="定义通用的-modal-结构">定义通用的 modal 结构</h3>
+
+<p>虽然 jqmodal 可以自由书写 HTML 结构，但在大量应用对话框的时候，完全没有必要重复定义 modal 结构，可以借助 rails 的 
+helper 来实现一个 <code class="language-plaintext highlighter-rouge">modal_tag</code> ，定义好通用的部分，使用时只关心个性的部分就可以了。</p>
+
+<p>修改 <code class="language-plaintext highlighter-rouge">app/helpers/application_helper.rb</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>module ApplicationHelper
+  def modal_tag(title, options = {}, &amp;block)
+    options = { loading: true }.merge(options)
+    locals = { 
+      :modal_title =&gt; title.nil? ? 'Modal' : title,
+      :options =&gt; options
+    }
+
+    if block_given?
+      render :layout =&gt; '/layouts/modal', :locals =&gt; locals, &amp;block
+    else
+      render :layout =&gt; '/layouts/modal', :locals =&gt; locals do 
+        if options[:loading] 
+          content_tag :span, 'Loading...'
+        end
+      end
+    end
+  end
+end
+</code></pre></div></div>
+
+<p>添加 <code class="language-plaintext highlighter-rouge">app/views/layouts/_modal.html.erb</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;div &lt;% if options.has_key?(:id) %&gt;id="&lt;%= options[:id] %&gt;"&lt;% end %&gt; class="jqmWindow &lt;%= options[:class] %&gt;"&gt;
+  &lt;div class="modal-header"&gt;
+    &lt;%= modal_title %&gt;
+    &lt;a href="#" class="jqmClose"&gt;&amp;times;&lt;/a&gt;
+  &lt;/div&gt;
+
+  &lt;div class="modal-content"&gt;
+    &lt;%= yield %&gt;
+  &lt;/div&gt;
+
+  &lt;% if options[:loading] %&gt;
+  &lt;div class="preloader" style="display: none"&gt;Loading...&lt;/div&gt;
+  &lt;% end %&gt;
+&lt;/div&gt;
+</code></pre></div></div>
+
+<p>jqmodal 使用 <code class="language-plaintext highlighter-rouge">class=jqmWindow</code> 来标识一个元素是对话框，然后该元素内部的 <code class="language-plaintext highlighter-rouge">class=jqmClose</code> 来为元素绑定关闭对话框的事件。</p>
+
+<p>这样就可以在 erb 中使用 <code class="language-plaintext highlighter-rouge">modal_tag</code> 来快速定义一个对话框的结构了。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;%= modal_tag 'Modal Demo', :id =&gt; 'modal_demo' %&gt;
+</code></pre></div></div>
+
+<p>如果不希望显示加载提示，可以这样</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;%= modal_tag 'Modal Demo', :id =&gt; 'modal_demo', :loading =&gt; false %&gt;
+</code></pre></div></div>
+
+<h3 id="扩展-jqmodal">扩展 jqmodal</h3>
+
+<p>一般来说，modal 的正文并不是 jqmWindow 所在的元素，而是它的子元素(比如 <code class="language-plaintext highlighter-rouge">div.modal-content</code>)，所以如果要更新 modal 
+的内容，需要这样：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var $modal = $('#modal-id');
+$modal.find('.modal-content').html('Your content here.');
+</code></pre></div></div>
+
+<p>因为更新 modal 正文内容的使用频率非常频繁，所以我们可以写成一个 jqmodal 的扩展。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jQuery -&gt;
+  $.fn.extend
+    # 更新对话框内容
+    jqmUpdate: (html) -&gt;
+      $modal = @
+      $modal.find('.modal-content').html(html)
+
+    # 自动关闭对话框 自动关闭默认时间为 2000
+    # $obj.jqmAutoHide()
+    # $obj.jqmAutoHide(1000)
+    # $obj.jqmAutoHide(callback)
+    # $obj.jqmAutoHide(1000, callback)
+    jqmAutoHide: (delay, callback) -&gt;
+      $modal = @
+
+      # 如果 delay 为数字，则使用该数字为延迟时间，否则使用系统默认时间
+      timeout = if isNaN(delay) then 2000 else parseInt(delay)
+
+      # 根据参数类型，自动选择加调方法
+      handler = $.noop
+      if $.isFunction(delay)
+        handler = delay
+      else if $.isFunction(callback)
+        handler = callback
+      
+      setTimeout () -&gt;
+        $modal.jqmHide()
+        handler()
+      , timeout
+</code></pre></div></div>
+
+<p>为了方便在延迟几秒后关闭对话框，并执行可选的回调函数，我还加了一个 <code class="language-plaintext highlighter-rouge">jqmAutoHide</code> 方法扩展。</p>
+
+<h2 id="用法">用法</h2>
+
+<p>要使用 jqmodal，需要在页面加载时调用其构造方法进行初始化。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>## jqmDialog 扩展方法
+# 初始化页面中的对话框
+$('.jqmWindow').jqm
+  toTop: true
+  modal: true
+  onHide: (modal) -&gt;
+    modal.w.fadeOut () -&gt;
+      # 如果弹出窗口内容是ajax读取，则在隐藏时将内容重置为载入动画
+      $preloader = modal.w.find('.preloader')
+      modal.w.jqmUpdate($preloader.html()) if $preloader.length
+      
+      # 清除Overlay
+      modal.o.remove() if modal.o
+</code></pre></div></div>
+
+<p>其中 <code class="language-plaintext highlighter-rouge">modal: true</code> 表示这是一个模态对话框，并会生成一个遮罩层。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># 绑定了 data-toggle=jqmModel 的元素，会自动寻找 data-target 或者 href 对应的弹出层并打开
+$(document).on 'click', '[data-toggle=jqmModal]', (e) -&gt;
+  $this = $(@)
+  href= $this.attr('href')
+  $target = $($this.attr('data-target') or (href &amp;&amp; href.replace(/.*(?=#[^\s]+$)/, '')))
+  $target.jqmShow()
+  e.preventDefault()
+</code></pre></div></div>
+
+<p>然后为 modal 绑定打开事件，只要在元素中加上属性 <code class="language-plaintext highlighter-rouge">data-target="jqmModal"</code>，则表示点击该元素可以
+触发 modal 显示，并且需要加入属性 <code class="language-plaintext highlighter-rouge">target="modal-id"</code> 或者 <code class="language-plaintext highlighter-rouge">href="#modal-id"</code> 来指定要打开
+modal 元素的 <code class="language-plaintext highlighter-rouge">id</code>。</p>
+
+<p>在 erb 中，对于需要触发 modal 的元素，可以这样设置：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;%= link_to 'Show Modal', show_path, :remote =&gt; true, 
+  :'data-toggle' =&gt; 'jqmModal', 
+  :'data-target' =&gt; '#modal_demo' %&gt;
+</code></pre></div></div>
+
+<p>这样当点击链接时，会先显示一个对话框（带 loading 的效果），同时后台发送一个 script 类型的 ajax 请求
+请求的返回脚本中，用来动态更新对话框的内容。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var $modal = $('#modal_demo');
+$modal.jqmUpdate('&lt;%= j(render :partial =&gt; 'show') %&gt;');
+</code></pre></div></div>
+
+<p>在这个对话框中如果执行了提交表单之类的操作后需要关闭对话框，可以这样做：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var $modal = $('#modal_demo');
+$modal.jqmUpdate('Work is done!');
+$modal.jqmAutoHide(function() {
+    // Do something ...
+});
+</code></pre></div></div>
+
+<p><strong>效果如下：</strong></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/f13b3939-5a39-4498-bc2b-ac4b49daa5ae" alt="image" /></p>
+
+<p>完整的 demo 可以[这里]<sup id="fnref:3"><a href="#fn:3" class="footnote" rel="footnote" role="doc-noteref">3</a></sup>下载。</p>
+
+<div class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn:1">
+      <p>http://dev.iceburg.net/jquery/jqModal/#where <a href="#fnref:1" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+    <li id="fn:2">
+      <p>http://dev.iceburg.net/jquery/jqModal/#how <a href="#fnref:2" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+    <li id="fn:3">
+      <p>https://github.com/greatghoul/playground/tree/master/jqmodal-demo <a href="#fnref:3" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+  </ol>
+</div>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/156-jqmodal-with-rails/';
+  this.page.identifier = '/post/156-jqmodal-with-rails/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>记一次排查 rails 项目 whenever 定时任务未运行问题</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">记一次排查 rails 项目 whenever 定时任务未运行问题</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2020-02-06 00:00:00 +0000">2020年02月06日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>我的 Rails 项目中，设置了如下的 <a href="https://github.com/javan/whenever/">whenever</a> 定时任务</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># config/schedule.rb</span>
+
+<span class="n">every</span> <span class="mi">1</span><span class="p">.</span><span class="nf">hour</span> <span class="k">do</span>
+  <span class="n">runner</span> <span class="s2">"PostWeightUpdate.call"</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<h2 id="添加日志排查问题">添加日志，排查问题</h2>
+
+<p>但是奇怪的是，部署到服务器后，定时任务从来都没有运行过。</p>
+
+<p>使用 <code class="language-plaintext highlighter-rouge">crontab -l</code> 命令查看生成的规则得到如下结果</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 * * * * /bin/bash -l -c 'cd /home/deploy/eleduck_svc/releases/20200206094503 <span class="err">&amp;&amp;</span> bundle exec bin/rails runner -e production '\''PostWeightUpdate.call'\'''
+</code></pre></div></div>
+
+<p>尝试直接在服务器运行</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/bin/bash -l -c 'cd /home/deploy/eleduck_svc/releases/20200206094503 <span class="err">&amp;&amp;</span> bundle exec bin/rails runner -e production '\''PostWeightUpdate.call'\'''
+</code></pre></div></div>
+
+<p>发现是没有问题的，于是给 whenever 加上日志，重新部署。</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">set</span> <span class="ss">:output</span><span class="p">,</span> <span class="s1">'log/whenever.log'</span>
+
+<span class="n">every</span> <span class="mi">1</span><span class="p">.</span><span class="nf">hour</span> <span class="k">do</span>
+  <span class="n">runner</span> <span class="s2">"PostWeightUpdate.call"</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>任务运行后，查看日志得到以下结果。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span><span class="nb">cat </span>eleduck_svc/current/log/whenever.log
+bundler: failed to load <span class="nb">command</span>: bin/rails <span class="o">(</span>bin/rails<span class="o">)</span>
+ExecJS::RuntimeUnavailable: Could not find a JavaScript runtime. See https://github.com/rails/execjs <span class="k">for </span>a list of available runtimes.
+  /home/deploy/eleduck_svc/shared/bundle/ruby/2.6.0/gems/execjs-2.7.0/lib/execjs/runtimes.rb:58:in <span class="sb">`</span>autodetect<span class="s1">'
+  /home/deploy/eleduck_svc/shared/bundle/ruby/2.6.0/gems/execjs-2.7.0/lib/execjs.rb:5:in `&lt;module:ExecJS&gt;'</span>
+  /home/deploy/eleduck_svc/shared/bundle/ruby/2.6.0/gems/execjs-2.7.0/lib/execjs.rb:4:in <span class="sb">`</span>&lt;main&gt;<span class="s1">'
+  /home/deploy/eleduck_svc/shared/bundle/ruby/2.6.0/gems/bootsnap-1.4.4/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:22:in `require'</span>
+</code></pre></div></div>
+
+<p>直觉上是环境变量的问题，查了 whenever 的 issue，在下面这个 issue 中，找到了解法。</p>
+
+<p>https://github.com/javan/whenever/issues/714</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/2bfdea1d-9bfc-49a4-b56f-e27bcf070281" alt="image" /></p>
+
+<p>再次修改 <code class="language-plaintext highlighter-rouge">schedule.rb</code> 重新部署，发现定时任务正常运行了，<code class="language-plaintext highlighter-rouge">whenever.log</code> 中也不再输出错误日志了。</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">env</span> <span class="ss">:PATH</span><span class="p">,</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span>
+<span class="n">set</span> <span class="ss">:output</span><span class="p">,</span> <span class="s1">'log/whenever.log'</span>
+
+<span class="n">every</span> <span class="mi">1</span><span class="p">.</span><span class="nf">hour</span> <span class="k">do</span>
+  <span class="n">runner</span> <span class="s2">"PostWeightUpdate.call"</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<h2 id="直接修改-crontab-以方便验证结果">直接修改 crontab 以方便验证结果</h2>
+
+<p>我这个例子中的任务是每个小时执行，如果每次修改后都等一小时去看结果，未免太浪费时间。 所以我选择部署后直接在服务器上修改 crontab 来快速验证。</p>
+
+<p>通过 <code class="language-plaintext highlighter-rouge">crontab -e</code> 命令用 vim 去修改命令定时任务的时间，比如改成下面这样让它每分钟运行</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>*/1 * * * * /bin/bash ....
+</code></pre></div></div>
+
+<p>得到验证结果后，再改回去。</p>
+
+<p>记得每次修改完之后，运行 <code class="language-plaintext highlighter-rouge">sudo service cron reload</code> 来让配置生效。</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/223-rails-whenever-issue/';
+  this.page.identifier = '/post/223-rails-whenever-issue/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

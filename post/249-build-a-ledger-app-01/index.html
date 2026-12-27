@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>做一个记账应用 01 - 制作 Notion 记账表格</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">做一个记账应用 01 - 制作 Notion 记账表格</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-07-30 00:00:00 +0000">2022年07月30日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>自从从印象笔记搬迁到 Notion，便越来越痴迷于这个工具了，日常中很多东西我都记录在 Notion 上面，最近看了一些书推荐养成记账的习惯，正好老婆大人也有月度查账的要求，于是决定用 Notion 来管理日常的开销。</p>
+
+<p>我的路线图大致这样的</p>
+
+<ol>
+  <li>
+    <p>使用 Notion 制作一个记账表格，立马就可以先用起来</p>
+  </li>
+  <li>
+    <p>使用 Automate 应用做一个手机上快速记账的脚本</p>
+  </li>
+  <li>
+    <p>给 Notion 表格的日期自动设置默认值</p>
+  </li>
+  <li>
+    <p>改进 Automate 脚本，一次可以记录多笔账目</p>
+  </li>
+  <li>
+    <p>为账目表格制作月度汇总视图</p>
+  </li>
+  <li>
+    <p>改进 Automate 脚本，如果某天没有记账，第二天早上给手机通知提醒</p>
+  </li>
+</ol>
+
+<h2 id="建立-notion-表格">建立 Notion 表格</h2>
+
+<p>第一步很容易，Notion 很轻易就可以做一个表格出来。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/dad274b4-e363-4f7f-9678-77c69d06b877" alt="Notion 账本" /></p>
+
+<p>我设计了这么几个字段</p>
+
+<ul>
+  <li>
+    <p>项目：表示账目的明目，内容最好简单明了</p>
+  </li>
+  <li>
+    <p>类型：单选类型，表示账目的用途或者类别，比如是采购了食材还是零食之类的</p>
+  </li>
+  <li>
+    <p>金额：数字类型，表示账目的人民币金额，如果是用别的币种支付的，我会自己做一下换算。</p>
+  </li>
+  <li>
+    <p>收支：公式，表示是收入还是支出，根据金额动态计算出来的</p>
+  </li>
+  <li>
+    <p>日期：账目发生的日期</p>
+  </li>
+  <li>
+    <p>备注：项目中需要额外解释的部分，大部分时间，可以不用填写</p>
+  </li>
+</ul>
+
+<p>其中收支一项的公式如下，为了明显区分，使用了 Emoji</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(prop("金额") &gt; 0) ? "🟩 收入" : "🟥 支出"
+</code></pre></div></div>
+
+<p>如果你也想创建一个这样的表格，可以从这<a href="https://greatghoul.notion.site/653c089528b54f47955c172aee5878b3?v=8264c9fccc94450492d6da6911d33b21">这个模板</a>快速开始</p>
+
+<h2 id="下一步计划">下一步计划</h2>
+
+<p>但是每次记账要 “打开 Notion → 打开表格 → 添加记录 → 点击各项填写” 感觉非常麻烦。之前用过一些语音记账的工具，觉得非常高效。</p>
+
+<p>我日常使用讯飞语音输入法，语音识别不算什么问题，自己用，也不需要什么自然语言分析，其实有一个输入框，按照固定模式输入，然后正则解析出特定的内容即可。</p>
+
+<p>比如 “早餐 7元 买饭”，自动解析出</p>
+
+<ul>
+  <li>
+    <p>项目：早餐</p>
+  </li>
+  <li>
+    <p>金额： -7</p>
+  </li>
+  <li>
+    <p>类型：买饭</p>
+  </li>
+</ul>
+
+<p>有了这些信息，就可以使用 Automate 调用 Notion API 创建记录了。</p>
+
+<hr />
+
+<ul>
+  <li>
+    <p><a href="https://www.notion.so/">Notion</a> - 一个在线文档协作工具，其表格功能非常出众</p>
+  </li>
+  <li>
+    <p><a href="https://play.google.com/store/apps/details?id=com.llamalab.automate&amp;hl=en&amp;gl=US">Automate App</a> - Android 上面的一款自动化应用</p>
+  </li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#automation" class="tag">Automation</a>
+        
+          <a href="#notion" class="tag">Notion</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/249-build-a-ledger-app-01/';
+  this.page.identifier = '/post/249-build-a-ledger-app-01/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

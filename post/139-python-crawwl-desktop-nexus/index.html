@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>批量下载 DesktopNexus 壁纸</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">批量下载 DesktopNexus 壁纸</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-10-18 00:00:00 +0000">2012年10月18日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="http://www.desktopnexus.com/">DesktopNexus</a> 是我最喜爱的一个壁纸下载网站，上面有许多高质量的壁纸，几乎每天必上，
+每月也必会坚持分享我这个月来收集的壁纸</p>
+
+<p>但是 DesktopNexus 壁纸的下载很麻烦，而且因为壁纸会通过浏览器检测你当前分辨率来展示
+合适你当前分辨率的壁纸，再加上是国外的网站，速度上很不乐观。</p>
+
+<p>于是我写了个脚本，检测输入的页面中壁纸页面的链接，然后批量下载到指定文件夹中。</p>
+
+<p>脚本使用 python 写的，所以需要机器上安装有 python 。</p>
+
+<h2 id="用法">用法：</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ python desktop_nexus.py -p http://www.desktopnexus.com/tag/cat/ -s 1280x800 -o wallpapers
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">-p</code> 包含 DesktopNexus 壁纸链接的页面，比如我的壁纸分享</li>
+  <li><code class="language-plaintext highlighter-rouge">-s</code> 壁纸尺寸，可选，缺省为 <code class="language-plaintext highlighter-rouge">1440x900</code></li>
+  <li><code class="language-plaintext highlighter-rouge">-o</code> 壁纸输出的文件夹，可选，缺省为当前目录下的 <code class="language-plaintext highlighter-rouge">wallpapers</code>， 如果不存在会自动创建</li>
+</ul>
+
+<h2 id="代码">代码：</h2>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#-*- coding: utf-8 -*-
+</span><span class="kn">from</span> <span class="n">argparse</span> <span class="kn">import</span> <span class="n">ArgumentParser</span>
+
+<span class="kn">import</span> <span class="n">os</span><span class="p">,</span> <span class="n">re</span><span class="p">,</span> <span class="n">sys</span>
+<span class="kn">import</span> <span class="n">urllib2</span><span class="p">,</span> <span class="n">cookielib</span><span class="p">,</span> <span class="n">urlparse</span>
+
+<span class="n">RE_WALLPAPER</span> <span class="o">=</span> <span class="sa">r</span><span class="sh">'</span><span class="s">http\:\/\/[^\/\.]+\.desktopnexus\.com\/wallpaper\/\d+\/</span><span class="sh">'</span>
+<span class="n">CHUNK_SIZE</span> <span class="o">=</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">3</span>
+
+<span class="k">class</span> <span class="nc">DesktopNexus</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">page</span> <span class="o">=</span> <span class="n">page</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">size</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">output_dir</span> <span class="o">=</span> <span class="n">output_dir</span>
+
+    <span class="k">def</span> <span class="nf">start</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="k">print</span> <span class="sh">'</span><span class="s">Making output directory:</span><span class="sh">'</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">output_dir</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">exists</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">output_dir</span><span class="p">):</span>
+            <span class="n">os</span><span class="p">.</span><span class="nf">makedirs</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">output_dir</span><span class="p">)</span>
+
+        <span class="c1"># Setup cookie
+</span>        <span class="n">cookie</span> <span class="o">=</span> <span class="n">cookielib</span><span class="p">.</span><span class="nc">CookieJar</span><span class="p">()</span>
+        <span class="n">processer</span> <span class="o">=</span> <span class="n">urllib2</span><span class="p">.</span><span class="nc">HTTPCookieProcessor</span><span class="p">(</span><span class="n">cookie</span><span class="p">)</span>
+        <span class="n">opener</span> <span class="o">=</span> <span class="n">urllib2</span><span class="p">.</span><span class="nf">build_opener</span><span class="p">(</span><span class="n">processer</span><span class="p">)</span>
+        <span class="n">urllib2</span><span class="p">.</span><span class="nf">install_opener</span><span class="p">(</span><span class="n">opener</span><span class="p">)</span>
+
+        <span class="n">self</span><span class="p">.</span><span class="nf">_read_page</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">_get_pic_info</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span>
+        <span class="n">pic_id</span> <span class="o">=</span> <span class="n">url</span><span class="p">.</span><span class="nf">split</span><span class="p">(</span><span class="sh">'</span><span class="s">/</span><span class="sh">'</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">html</span> <span class="o">=</span> <span class="n">urllib2</span><span class="p">.</span><span class="nf">urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">).</span><span class="nf">read</span><span class="p">()</span>
+        <span class="n">pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="sh">'</span><span class="s">&amp;lt;a href=\"\/get\/%s\/\?t=(?P&amp;lt;token&amp;gt;.*?)\"</span><span class="sh">'</span> <span class="o">%</span> <span class="n">pic_id</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="nf">search</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">M</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">S</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{</span><span class="sh">'</span><span class="s">id</span><span class="sh">'</span><span class="p">:</span> <span class="n">pic_id</span><span class="p">,</span>
+                    <span class="sh">'</span><span class="s">token</span><span class="sh">'</span><span class="p">:</span> <span class="n">match</span><span class="p">.</span><span class="nf">group</span><span class="p">(</span><span class="sh">'</span><span class="s">token</span><span class="sh">'</span><span class="p">),</span>
+                    <span class="sh">'</span><span class="s">size</span><span class="sh">'</span><span class="p">:</span> <span class="n">self</span><span class="p">.</span><span class="n">size</span><span class="p">}</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="nc">Exception</span><span class="p">(</span><span class="sh">'</span><span class="s">Cound not find wallpaper</span><span class="sh">'</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_get_pic_file</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">pic_info</span><span class="p">):</span>
+        <span class="n">redirect_url</span> <span class="o">=</span> <span class="sh">'</span><span class="s">http://www.desktopnexus.com/dl/inline/%(id)s/%(size)s/%(token)s</span><span class="sh">'</span> <span class="o">%</span> <span class="n">pic_info</span>
+
+        <span class="n">request</span> <span class="o">=</span> <span class="n">urllib2</span><span class="p">.</span><span class="nf">urlopen</span><span class="p">(</span><span class="n">redirect_url</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">request</span><span class="p">.</span><span class="nf">geturl</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">_download_pic</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span>
+        <span class="n">pic_info</span> <span class="o">=</span> <span class="n">self</span><span class="p">.</span><span class="nf">_get_pic_info</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+        <span class="n">pic_file</span> <span class="o">=</span> <span class="n">self</span><span class="p">.</span><span class="nf">_get_pic_file</span><span class="p">(</span><span class="n">pic_info</span><span class="p">)</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">split</span><span class="p">(</span><span class="n">urlparse</span><span class="p">.</span><span class="nf">urlparse</span><span class="p">(</span><span class="n">pic_file</span><span class="p">).</span><span class="n">path</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="k">with</span> <span class="nf">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="sh">'</span><span class="s">wb</span><span class="sh">'</span><span class="p">)</span> <span class="k">as</span> <span class="n">output</span><span class="p">:</span>
+            <span class="n">resp</span> <span class="o">=</span> <span class="n">urllib2</span><span class="p">.</span><span class="nf">urlopen</span><span class="p">(</span><span class="n">pic_file</span><span class="p">)</span>
+            <span class="n">total_size</span> <span class="o">=</span> <span class="nf">int</span><span class="p">(</span><span class="n">resp</span><span class="p">.</span><span class="nf">info</span><span class="p">().</span><span class="nf">get</span><span class="p">(</span><span class="sh">'</span><span class="s">Content-Length</span><span class="sh">'</span><span class="p">))</span>
+            <span class="n">saved_size</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">while</span> <span class="n">saved_size</span> <span class="o">!=</span> <span class="n">total_size</span><span class="p">:</span>
+                <span class="n">chunk</span> <span class="o">=</span> <span class="n">resp</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="n">CHUNK_SIZE</span><span class="p">)</span>
+                <span class="n">saved_size</span> <span class="o">+=</span> <span class="nf">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                <span class="n">output</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                <span class="n">self</span><span class="p">.</span><span class="nf">_print_progress</span><span class="p">(</span><span class="sh">'</span><span class="s">Saving file: %s</span><span class="sh">'</span> <span class="o">%</span> <span class="n">filename</span><span class="p">,</span> \
+                        <span class="n">saved_size</span> <span class="o">/</span> <span class="n">total_size</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_print_progress</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">progress</span><span class="p">):</span>
+        <span class="n">sys</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="sh">'</span><span class="s">%-71s%3d%%</span><span class="se">\r</span><span class="sh">'</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="nf">len</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="o">&amp;</span><span class="n">lt</span><span class="p">;</span><span class="o">=</span> <span class="mi">70</span> <span class="ow">and</span> <span class="n">msg</span> <span class="ow">or</span> <span class="n">msg</span><span class="p">[:</span><span class="mi">67</span><span class="p">]</span> <span class="o">+</span> <span class="sh">'</span><span class="s">...</span><span class="sh">'</span><span class="p">,</span> <span class="n">progress</span><span class="p">))</span>
+        <span class="n">sys</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="nf">flush</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">progress</span> <span class="o">&amp;</span><span class="n">gt</span><span class="p">;</span><span class="o">=</span> <span class="mi">100</span><span class="p">:</span>
+            <span class="n">sys</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="sh">'</span><span class="se">\n</span><span class="sh">'</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_read_page</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">print</span> <span class="sh">'</span><span class="s">Fetching content:</span><span class="sh">'</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">page</span>
+            <span class="n">html</span> <span class="o">=</span> <span class="n">urllib2</span><span class="p">.</span><span class="nf">urlopen</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">page</span><span class="p">).</span><span class="nf">read</span><span class="p">()</span>
+            <span class="n">links</span> <span class="o">=</span> <span class="nf">set</span><span class="p">(</span><span class="n">re</span><span class="p">.</span><span class="nf">findall</span><span class="p">(</span><span class="n">RE_WALLPAPER</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">M</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">))</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="nf">len</span><span class="p">(</span><span class="n">links</span><span class="p">)</span>
+
+            <span class="k">print</span> <span class="sh">'</span><span class="s">Downloading wallpapers:</span><span class="sh">'</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">link</span> <span class="ow">in</span> <span class="nf">enumerate</span><span class="p">(</span><span class="n">links</span><span class="p">):</span>
+                <span class="k">print</span> <span class="sh">'</span><span class="s">[%d/%d]: %s</span><span class="sh">'</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">link</span><span class="p">)</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">self</span><span class="p">.</span><span class="nf">_download_pic</span><span class="p">(</span><span class="n">link</span><span class="p">)</span>
+                <span class="k">except</span> <span class="nb">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="k">print</span> <span class="sh">'</span><span class="s">Error downloading wallpaper.</span><span class="sh">'</span><span class="p">,</span> <span class="n">e</span><span class="p">.</span><span class="n">message</span>
+        <span class="k">except</span> <span class="nb">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">print</span> <span class="sh">'</span><span class="s">Error fetching content.</span><span class="sh">'</span><span class="p">,</span> <span class="n">e</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="sh">'</span><span class="s">__main__</span><span class="sh">'</span><span class="p">:</span>
+    <span class="c1"># Setup argparser
+</span>    <span class="n">parser</span> <span class="o">=</span> <span class="nc">ArgumentParser</span><span class="p">(</span><span class="sh">'</span><span class="s">python desktop_nexus.py</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="p">.</span><span class="nf">add_argument</span><span class="p">(</span><span class="sh">'</span><span class="s">-p</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">--page</span><span class="sh">'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="sh">'</span><span class="s">page</span><span class="sh">'</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> \
+            <span class="n">help</span><span class="o">=</span><span class="sh">'</span><span class="s">specific a page that includes wallpaper list</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="p">.</span><span class="nf">add_argument</span><span class="p">(</span><span class="sh">'</span><span class="s">-s</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">--size</span><span class="sh">'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="sh">'</span><span class="s">size</span><span class="sh">'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="sh">'</span><span class="s">1440x900</span><span class="sh">'</span><span class="p">,</span> \
+            <span class="n">help</span><span class="o">=</span><span class="sh">'</span><span class="s">specific the wallpaper size, default to 1440x900</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="p">.</span><span class="nf">add_argument</span><span class="p">(</span><span class="sh">'</span><span class="s">-o</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">--output</span><span class="sh">'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="sh">'</span><span class="s">output_dir</span><span class="sh">'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="sh">'</span><span class="s">wallpapers</span><span class="sh">'</span><span class="p">,</span> \
+            <span class="n">help</span><span class="o">=</span><span class="sh">'</span><span class="s">specific the output directory, default to </span><span class="sh">"</span><span class="s">wallpapers</span><span class="sh">"'</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="p">.</span><span class="nf">parse_args</span><span class="p">()</span>
+    <span class="n">dn</span> <span class="o">=</span> <span class="nc">DesktopNexus</span><span class="p">(</span><span class="o">**</span><span class="n">args</span><span class="p">.</span><span class="n">__dict__</span><span class="p">)</span>
+    <span class="n">dn</span><span class="p">.</span><span class="nf">start</span><span class="p">()</span>
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/139-python-crawwl-desktop-nexus/';
+  this.page.identifier = '/post/139-python-crawwl-desktop-nexus/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>wxPython 中使用剪贴板存取文本数据</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">wxPython 中使用剪贴板存取文本数据</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-01-13 00:00:00 +0000">2011年01月13日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>从<a href="http://www.ppurl.com/">皮皮书屋</a>下载了一本<a href="http://www.ppurl.com/2010/12/wxpython-2-8-application-development-cookbook.html">《wxPython 2.8 Application Development Cookbook》</a>，特别喜欢这种 Cookbook 的书，
+例子简单实用，本文中剪贴板处理部分便是参考 Cookbook 而作的练习。（皮皮书屋的注册验证码很给力）</p>
+
+<p>涉及到开发桌面程序，尤其是文本处理，剪贴板就很常用，不像 java 中那么烦锁，wxpython 中访问剪贴板非常简单，寥寥几句足以。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># 取得剪贴板并确保其为打开状态
+text_obj = wx.TextDataObject()
+wx.TheClipboard.Open()
+if wx.TheClipboard.IsOpened() or wx.TheClipboard.Open():
+    # do something...
+    wx.TheClipboard.Close()
+</code></pre></div></div>
+
+<p>取值：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if wx.TheClipboard.GetData(text_obj):
+    text = text_obj.GetText()
+</code></pre></div></div>
+
+<p>写值：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>text_obj.SetText(‘要写入的值’)
+wx.TheClipboard.SetData(text_obj)
+</code></pre></div></div>
+
+<p>下面的例子中，点击 Copy 会将文本框中的值复制到剪贴板，点击 Paste 会将剪贴板中的文本粘贴到文本框中。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>"""
+Get text from and put text on the clipboard.
+"""
+
+import wx
+
+class MyFrame(wx.Frame):
+    def __init__(self):
+        wx.Frame.__init__(self, None, title='Accessing the clipboard', size=(400, 300))
+
+        # Components
+        self.panel = wx.Panel(self)
+        self.text = wx.TextCtrl(self.panel, pos=(10, 10), size=(370, 220))
+        self.copy = wx.Button(self.panel, wx.ID_ANY, label='Copy', pos=(10, 240))
+        self.paste = wx.Button(self.panel, wx.ID_ANY, label='Paste', pos=(100, 240))
+
+        # Event bindings.
+        self.Bind(wx.EVT_BUTTON, self.OnCopy, self.copy)
+        self.Bind(wx.EVT_BUTTON, self.OnPaste, self.paste)
+
+    def OnCopy(self, event):
+        text_obj = wx.TextDataObject()
+        text_obj.SetText(self.text.GetValue())
+        if wx.TheClipboard.IsOpened() or wx.TheClipboard.Open():
+            wx.TheClipboard.SetData(text_obj)
+            wx.TheClipboard.Close()
+
+    def OnPaste(self, event):
+        text_obj = wx.TextDataObject()
+        if wx.TheClipboard.IsOpened() or wx.TheClipboard.Open():
+            if wx.TheClipboard.GetData(text_obj):
+                self.text.SetValue(text_obj.GetText())
+            wx.TheClipboard.Close()
+
+app = wx.App(False)
+frame = MyFrame()
+frame.Show(True)
+app.MainLoop()
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#wxpython" class="tag">wxPython</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/49-text-processing-in-wxpython-clipboard/';
+  this.page.identifier = '/post/49-text-processing-in-wxpython-clipboard/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

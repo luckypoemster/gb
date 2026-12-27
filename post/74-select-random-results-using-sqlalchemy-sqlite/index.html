@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SQLAlchemy使用sqlite查询随机结果</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">SQLAlchemy使用sqlite查询随机结果</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-06-14 00:00:00 +0000">2011年06月14日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近公司项目接受尾声，有时闲有时忙的，于是就用 <a href="http://bottlepy.org/docs/dev/">bottle</a> 写个<a href="http://www.ppperson.com/">美丽人物</a>玩玩，因为东西很小，就使用  sqlite 整了, 
+orm 使用的是闻名的 <a href="http://www.sqlalchemy.org/">SQLAlchemy</a>。</p>
+
+<p>美丽人物这种东东除了显示当前图片外，还会随机推荐一些其它的人物（那自然是美女了），需要随机返回一些结果呈现给用户。</p>
+
+<p>SQLAlchemy 自然是提供了这种支持的，不过不同的数据库的用法可能会有所不同，sqlite 的方法如下：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">sqlalchemy</span> <span class="kn">import</span> <span class="n">func</span>
+<span class="bp">...</span>
+<span class="n">session</span><span class="p">.</span><span class="nf">query</span><span class="p">(</span><span class="n">Item</span><span class="p">.</span><span class="n">item_name</span><span class="p">).</span><span class="nf">order_by</span><span class="p">(</span><span class="n">func</span><span class="p">.</span><span class="nf">random</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>其实是调用 sqlite 的 <code class="language-plaintext highlighter-rouge">random()</code> 函数。</p>
+
+<p>这里给出一个完整的例子做参考：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">sqlalchemy.ext.declarative</span> <span class="kn">import</span> <span class="n">declarative_base</span>
+<span class="kn">from</span> <span class="n">sqlalchemy.orm</span> <span class="kn">import</span> <span class="n">Session</span>
+
+<span class="kn">from</span> <span class="n">sqlalchemy</span> <span class="kn">import</span> <span class="p">(</span><span class="n">create_engine</span><span class="p">,</span> <span class="n">MetaData</span><span class="p">,</span> <span class="n">Column</span><span class="p">,</span> <span class="n">Integer</span><span class="p">,</span> <span class="n">String</span><span class="p">)</span>
+<span class="kn">from</span> <span class="n">sqlalchemy</span> <span class="kn">import</span> <span class="n">func</span>
+
+<span class="n">Base</span> <span class="o">=</span> <span class="nf">declarative_base</span><span class="p">()</span>
+
+<span class="k">class</span> <span class="nc">Item</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="sh">'</span><span class="s">items</span><span class="sh">'</span>
+
+    <span class="n">item_id</span> <span class="o">=</span> <span class="nc">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">autoincrement</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">item_name</span> <span class="o">=</span> <span class="nc">Column</span><span class="p">(</span><span class="nc">String</span><span class="p">(</span><span class="mi">30</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="sh">'</span><span class="s">__main__</span><span class="sh">'</span><span class="p">:</span>
+    <span class="n">engine</span> <span class="o">=</span> <span class="nf">create_engine</span><span class="p">(</span><span class="sh">'</span><span class="s">sqlite:///test.db</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">Base</span><span class="p">.</span><span class="n">metadata</span><span class="p">.</span><span class="nf">create_all</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span>
+
+    <span class="n">session</span> <span class="o">=</span> <span class="nc">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span>
+
+    <span class="c1"># make some records
+</span>    <span class="n">session</span><span class="p">.</span><span class="nf">query</span><span class="p">(</span><span class="n">Item</span><span class="p">).</span><span class="nf">delete</span><span class="p">()</span>
+    <span class="n">session</span><span class="p">.</span><span class="nf">add_all</span><span class="p">([</span>
+        <span class="nc">Item</span><span class="p">(</span><span class="n">item_name</span><span class="o">=</span><span class="sh">'</span><span class="s">Item 1</span><span class="sh">'</span><span class="p">),</span>
+        <span class="nc">Item</span><span class="p">(</span><span class="n">item_name</span><span class="o">=</span><span class="sh">'</span><span class="s">Item 2</span><span class="sh">'</span><span class="p">),</span>
+        <span class="nc">Item</span><span class="p">(</span><span class="n">item_name</span><span class="o">=</span><span class="sh">'</span><span class="s">Item 3</span><span class="sh">'</span><span class="p">),</span>
+        <span class="nc">Item</span><span class="p">(</span><span class="n">item_name</span><span class="o">=</span><span class="sh">'</span><span class="s">Item 4</span><span class="sh">'</span><span class="p">)</span>
+    <span class="p">])</span>
+    <span class="n">session</span><span class="p">.</span><span class="nf">commit</span><span class="p">()</span>
+
+    <span class="c1"># test random results
+</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="k">print</span> <span class="n">session</span><span class="p">.</span><span class="nf">query</span><span class="p">(</span><span class="n">Item</span><span class="p">.</span><span class="n">item_name</span><span class="p">).</span><span class="nf">order_by</span><span class="p">(</span><span class="n">func</span><span class="p">.</span><span class="nf">random</span><span class="p">()).</span><span class="nf">all</span><span class="p">()</span><span class="o">&lt;/</span><span class="n">pre</span><span class="o">&gt;</span>
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/74-select-random-results-using-sqlalchemy-sqlite/';
+  this.page.identifier = '/post/74-select-random-results-using-sqlalchemy-sqlite/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

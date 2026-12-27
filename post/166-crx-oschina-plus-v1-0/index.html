@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chrome扩展：开源中国增强版</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Chrome扩展：开源中国增强版</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-09-23 00:00:00 +0000">2013年09月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="http://www.oschina.net/">开源中国</a>最近的发展势头很猛，相继推出了许多新板块，比如<a href="http://git.oschina.net/">代码仓库</a>和<a href="http://www.oschina.net/translate/">翻译</a>，不过最喜欢的还是翻译板块了，有时碰到一些比较
+好的英文文献，读不太懂又找不到译文的就顺手投递上去，审核通过后就会有许多好心人帮你翻译出来，虽然翻译结果良莠不齐，但随
+着时间的积累，还是会有许多不错的译文放出来。</p>
+
+<p>吃白食时间长了，于是也想自己动手翻译一些资料，开源中国的翻译功能是按段落进行划分的，一次翻译一个段落，但因为自己的英文
+功底还是太差，翻译一个段落也是很吃力的，而如果不翻译完整个段落，又无法提交，于是就想着自己动手改造出一个<strong>保存草稿</strong>的
+功能。</p>
+
+<p>上次<a href="https://plus.google.com/photos/107383738221775294288/albums/5924033235835155313?sqi=111347222679273125825&amp;sqsi=b6e64350-0acb-4523-8d13-ebd7806463e6">西安GDG DevFest</a> 活动中，开始起草这个插件，再利用一些闲暇时间，终于完成了这个小功能。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/681161e6-aa7a-41d9-a281-34e3b5c27709" alt="screenshot" /></p>
+
+<p>在商店中安装扩展后，打开开源中国的翻译板块，找一篇文章，点击段落旁边的我要翻译，会在翻译工具的提交按钮旁边增加一个
+<strong>保存草稿</strong> 的按钮，点击保存后会将当前的翻译结果保存下来，下次打开这个段落的翻译页面会自动恢复上次的内容。</p>
+
+<p>这样一来我这种英文小白就可以利用零散的时间去翻译一个段落，而不用等到全部翻译完整段后再提交。</p>
+
+<p>当然，代码是开源的 :)</p>
+
+<ul>
+  <li>项目地址： <a href="https://github.com/GDG-Xian/crx-oschina-plus">https://github.com/GDG-Xian/crx-oschina-plus</a></li>
+  <li>商店地址： <a href="https://chrome.google.com/webstore/detail/%E5%BC%80%E6%BA%90%E4%B8%AD%E5%9B%BD%E5%A2%9E%E5%BC%BA%E7%89%88/lancdlcgdlbhdicajpcfgbncijpaolha">https://chrome.google.com/webstore/detail/开源中国增强版/lancdlcgdlbhdicajpcfgbncijpaolha</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/166-crx-oschina-plus-v1-0/';
+  this.page.identifier = '/post/166-crx-oschina-plus-v1-0/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

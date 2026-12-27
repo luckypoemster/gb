@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>wxPython布局GridBagSizer的应用</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">wxPython布局GridBagSizer的应用</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-09-16 00:00:00 +0000">2011年09月16日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>wxpython 的布局管理器，除了 <code class="language-plaintext highlighter-rouge">BoxSizer</code> ，大概就 <code class="language-plaintext highlighter-rouge">GridBagSizer</code> 比较常用了，相比于 java 的 <code class="language-plaintext highlighter-rouge">GridBagLayout</code>，那不是方便
+一点半点（事实上我到现在仍然不会用 java 的 <code class="language-plaintext highlighter-rouge">GridBagLayout</code>）。</p>
+
+<p><code class="language-plaintext highlighter-rouge">GridBagSizer</code> 和 html 的 <code class="language-plaintext highlighter-rouge">TABLE</code> 元素比较像，你可以把组件添加到指定行列的位置，并且可以指定行列合并，以及可以自动撑大
+寸的填充块。</p>
+
+<h2 id="构造器">构造器</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wx.GridBagSizer(integer vgap, integer hgap)
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">vgap</code> 和 <code class="language-plaintext highlighter-rouge">hgap</code> 分别用于指定组件的垂直和水平间距，可以理解为 <code class="language-plaintext highlighter-rouge">table</code> 的 <code class="language-plaintext highlighter-rouge">cellspacing</code> 属性。</p>
+
+<h2 id="添加组件">添加组件</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Add(self, item, tuple pos, tuple span=wx.DefaultSpan, integer flag=0, integer border=0, userData=None)
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">pos</code> 为组件添加到的位置 <code class="language-plaintext highlighter-rouge">(row, col)</code>，从<code class="language-plaintext highlighter-rouge">0</code>开始索引的整形值。</p>
+
+<p><code class="language-plaintext highlighter-rouge">span</code> 为行列合并 <code class="language-plaintext highlighter-rouge">(rows, cols)</code>，分别表示合并的行数和列数，可以理解为 <code class="language-plaintext highlighter-rouge">table</code> 的 <code class="language-plaintext highlighter-rouge">rowspan</code> 和 <code class="language-plaintext highlighter-rouge">colspan</code> 属性。</p>
+
+<h2 id="填充块">填充块</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AddGrowableRow(integer row)
+AddGrowableCol(integer col)
+</code></pre></div></div>
+
+<p>指定第几行自动撑高及第几列自动撑宽。</p>
+
+<h2 id="示例">示例</h2>
+
+<p>下面是一个使用 <code class="language-plaintext highlighter-rouge">GridBadSizer</code> 布局的例子。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#!/usr/bin/env python
+#-*- coding:utf-8 -*-
+
+import wx
+import sys
+
+class TestFrame(wx.Frame):
+    def __init__(self):
+        wx.Frame.__init__(self, None, -1, 'Full Screen Test')
+        # 设置全屏模式
+        self.ShowFullScreen(True, style=wx.FULLSCREEN_ALL)
+        self.InitUI()
+
+    def InitUI(self):
+        panel = wx.Panel(self)
+        panel.SetBackgroundColour('#555')
+        sizer = wx.GridBagSizer(5, 5)
+
+        self.muteBtn = wx.Button(panel, -1, u'静音')
+        sizer.Add(self.muteBtn, pos=(0, 3), flag=wx.TOP, border=7)
+
+        self.closeBtn = wx.Button(panel, -1, u'取消')
+        sizer.Add(self.closeBtn, pos=(0, 4), flag=wx.RIGHT | wx.TOP, border=7)
+
+        self.timerLabel = wx.StaticText(panel, -1, u'休息三分钟，去和朋友聊聊天吧！')
+        sizer.Add(self.timerLabel, pos=(2, 0), span=(1, 5), flag=wx.ALIGN_CENTER | wx.LEFT | wx.RIGHT, border=7)
+        self.timerProcess = wx.StaticText(panel, -1, '02:17')
+        # 设置倒计时的字体
+        font = wx.Font(30, wx.ROMAN, wx.NORMAL, wx.BOLD, True)
+        self.timerProcess.SetFont(font)
+        sizer.Add(self.timerProcess, pos=(3, 0), span=(1, 5), flag=wx.ALIGN_CENTER|wx.LEFT|wx.RIGHT, border=7)
+
+        self.footerLabel = wx.StaticText(panel, -1, u'好好休息一下')
+        sizer.Add(self.footerLabel, pos=(5, 4), flag=wx.RIGHT|wx.BOTTOM, border=7)
+
+        sizer.AddGrowableRow(1)
+        sizer.AddGrowableRow(4)
+        sizer.AddGrowableCol(0)
+        panel.SetSizerAndFit(sizer)
+
+        self.Bind(wx.EVT_BUTTON, sys.exit, self.closeBtn)
+
+if __name__ == '__main__':
+    app = wx.PySimpleApp()
+    frame = TestFrame()
+    frame.Show()
+    app.MainLoop()
+</code></pre></div></div>
+
+<h2 id="效果图">效果图</h2>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/30b21683-d2f7-4d2c-a0e8-2704aa5c3184" alt="image" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#wxpython" class="tag">wxPython</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/6-wxpyhon-gridbagsizer/';
+  this.page.identifier = '/post/6-wxpyhon-gridbagsizer/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PyCharm中配置Python WEB的本地Dev Server</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">PyCharm中配置Python WEB的本地Dev Server</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-11-05 00:00:00 +0000">2012年11月05日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>上文中讲了 <a href="https://anl.gg/post/140-pycharm-setup-package-path">PyCharm中配置python库的导入路径</a> ，本文中再分享下如何配置 PyCharm 以启动你的WEB工程，因为 django 
+gae 已经有了集成的工具，所以只分享下 flask 和 uliweb 的工程怎么配置。</p>
+
+<p>如下图，选择 <strong>Run/Debug Configruation</strong> 下拉框，选择 <strong>Edit Configurations…</strong>，新建一个 <strong>Python</strong> 的配置项。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/4d34f855-341d-4594-b14f-fc0f696313e4" alt="pycharm" /></p>
+
+<p>这里需要关注的几个输入是</p>
+
+<ul>
+  <li>Script： <code class="language-plaintext highlighter-rouge">dev_server</code> 启动脚本的位置</li>
+  <li>Script Parameters: 启动脚本的参数</li>
+  <li>Project: 选择配置对应的项目</li>
+  <li>Working directory: 启动脚本的工作目录，指定些项以便脚本正确找到相对于项目目录的文件路径，比如配置文件。</li>
+</ul>
+
+<h2 id="flask-配置">Flask 配置</h2>
+
+<p>以  flask 为例，没有使用 flastk-script 扩展的情况下，如果我们的启动脚本是 <code class="language-plaintext highlighter-rouge">main.py</code> ，通常我们会执行</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python main.py
+</code></pre></div></div>
+
+<p>那配置中只需要配置 <strong>Script</strong> 为 <code class="language-plaintext highlighter-rouge">main.py</code> 并指定 <strong>Working directory</strong> 为项目所在路径，如果 <code class="language-plaintext highlighter-rouge">main.py</code> 还接受额外的
+参数，填在 <strong>Script Parameters</strong> 里就可以了。</p>
+
+<p>如果是使用 flask-script 的话，那我们通常这样启动。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python manager.py runserver
+</code></pre></div></div>
+
+<p>这样的情况，配置 <strong>Script</strong> 为 <code class="language-plaintext highlighter-rouge">manager.py</code>，<strong>Script Parameters</strong> 填写 <code class="language-plaintext highlighter-rouge">runserver</code>，然后指定项目和项目路径即可。</p>
+
+<h2 id="uliweb-配置">Uliweb 配置</h2>
+
+<p>Uliweb 的配置稍微特殊一些，通过启动 uliweb 需要执行</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>uliweb runserver --thread -h 0.0.0.0 -p 9899
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">uliweb</code> 指令本身就是一个 python 文件，所以这里我们要将 uliweb 的实际路径填写在 <strong>Script</strong> 中，比如
+<code class="language-plaintext highlighter-rouge">/usr/local/bin/uliweb</code> ，然后在 <strong>Script Parameters</strong> 中填写 <code class="language-plaintext highlighter-rouge">runserver --thread -h 0.0.0.0 -p 9899</code></p>
+
+<p>配置好后，点击配置下拉框旁边的启动按钮就可以启动本地的开发环境了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/41541b2d-050e-4f10-88eb-6a602fb59eac" alt="pycharm" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/141-python-dev-server-in-pycharm/';
+  this.page.identifier = '/post/141-python-dev-server-in-pycharm/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>用 Rails Assets 管理前端组件</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">用 Rails Assets 管理前端组件</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2015-04-02 00:00:00 +0000">2015年04月02日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>做 Rails 开发的都不陌生 Asset Pipline，在《<a href="https://ruby-china.org/topics/9664">Rails Assets Pipeline 的价值</a>》
+这篇讨论中有详细讲到。</p>
+
+<p>如果使用 Asset Pipline，在 Rails 中引入一个第三方的前端组件时，通常有两种方式：</p>
+
+<ul>
+  <li>将第三库的脚本拷备到应用中，通过 Asset Pipline 引入</li>
+  <li>安装有些开发者封装好的前端组件的 Ruby Gems</li>
+</ul>
+
+<p>前者很费力，你需要将组件按 Rails Asset Pipline 组织脚本的方式来拆开组件的脚本，
+然后分别引入，甚至要修改一些脚本中的引用。</p>
+
+<p>后者虽然省力，但 JavaScript 和 CSS 的组件实在太多，Gem 的作者不可能完全跟上版本。</p>
+
+<p>这个时候，我就特别羡慕那些使用 bower 的家伙，当然，<a href="https://github.com/rharriso/bower-rails">Rails 也能使用 Bower</a>，
+但我更喜欢 Asset Pipline 的方式。</p>
+
+<p>有一天，我在 Ruby China 发现有人推荐了一个叫 <a href="https://rails-assets.org/">Rails Assets</a> 的工具，
+它可以<strong>把 Bower 的组件转换成 Ruby Gem</strong> 供你使用，而且可以和 Bower 
+组件的版本保持一致 ，我眼前一亮，就是它了！</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/df89eae1-e25d-4819-81e2-77da98b006a4" alt="image" /></p>
+
+<h2 id="使用-rails-assets">使用 Rails Assets</h2>
+
+<p>在 Gemfile 中加入下面的代码：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gem 'bundler', '&gt;= 1.8.4'
+
+source 'https://rails-assets.org' do
+  gem 'rails-assets-bootstrap'
+  gem 'rails-assets-angular'
+  gem 'rails-assets-leaflet'
+end
+</code></pre></div></div>
+
+<p><strong>注意：</strong>目前 Rails Assets 需要 bundler 至少是 <code class="language-plaintext highlighter-rouge">1.8.4</code>。</p>
+
+<p>注意到那些以 <code class="language-plaintext highlighter-rouge">rails-assets-</code> 开头的 Gem 了吗，它就是通往 Bower Components 
+的传送门呀。</p>
+
+<p>当你执行 <code class="language-plaintext highlighter-rouge">bundle install</code> 时，Rails Assets 帮你做下这些事。</p>
+
+<ol>
+  <li>下载对应的 Bower 组件。</li>
+  <li>分析组件的清单 bower.json</li>
+  <li>将组件中的脚本打包成 Ruby Gem 的格式，安装到你的应用中</li>
+</ol>
+
+<p>它甚至会自动安装对应的依赖组件。</p>
+
+<p>然后你就可以像平时使用 Asset Pipline 一样通过 <code class="language-plaintext highlighter-rouge">require xxx</code> 来引入脚本了。</p>
+
+<h2 id="寻找组件">寻找组件</h2>
+
+<p>在 <a href="https://rails-assets.org/">https://rails-assets.org/</a> 的网站上，你可以通过关键字搜索都要的组件，
+搜索结果会告诉你，要使用一个组件，你要如何引入 Gem，如果引入脚本，
+像下图这样。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/27407817-caf8-4b74-89ae-ca0114653103" alt="image" /></p>
+
+<p>如果搜索结果中找不到，你还可以<a href="https://rails-assets.org/components/new">手动添加</a></p>
+
+<h2 id="一些取舍">一些取舍</h2>
+
+<p>Rails Assets 毕竟是自动转换的，有时候会存在一些问题，
+这时候还是换回传统的方式比较好。</p>
+
+<p>比如 <code class="language-plaintext highlighter-rouge">rails-assets-bootstrap-sass</code> 这个组件，在 <code class="language-plaintext highlighter-rouge">app/assets/stylesheets/</code> 
+的子文件夹中的脚本中使用时，字体可能加载不到，但换成 <code class="language-plaintext highlighter-rouge">bootstrap-sass</code> 就 OK。</p>
+
+<p>还有比如 <code class="language-plaintext highlighter-rouge">font-awesome</code> 使用普通的 Ruby Gem，可以有 <code class="language-plaintext highlighter-rouge">fa_icon('home')</code> 这样
+方便的 helper 方法用，使用时，可以按自己的需求取舍。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/192-rails-assets-works/';
+  this.page.identifier = '/post/192-rails-assets-works/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

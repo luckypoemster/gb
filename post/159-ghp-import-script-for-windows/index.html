@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Windows 版 Github Pages 发布脚本</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Windows 版 Github Pages 发布脚本</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-04-27 00:00:00 +0000">2013年04月27日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>因为需要在 Github Pages 中发布新制作的<a href="https://github.com/greatghoul/resume">简历</a>，因此使用了一个 python 的工具 <a href="https://github.com/davisp/ghp-import">ghp-import</a>，这个工具在 linux 下工作
+非常完美，但是到了 windows 上面就会出很多问题，比如：</p>
+
+<ul>
+  <li>有可能会损坏一些文件的格式，比如图片和 PDF。</li>
+  <li>不能识别子目录，比如 <code class="language-plaintext highlighter-rouge">doc/myfile.txt</code> 发布后不是存储在 <code class="language-plaintext highlighter-rouge">doc</code> 文件夹下，而是存储成了 <code class="language-plaintext highlighter-rouge">doc\myfile.txt</code> 文件。</li>
+</ul>
+
+<p>于是经常诸多尝试，写了一个简单的 BAT 文件用来发布子目录作为 Github Pages</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@echo off
+title Deploying gh-pages ...
+ 
+if "%1" == "" goto help
+ 
+if "%1" == ".git" (
+    echo Warning:  Can not publish .git directory
+    goto end
+)
+ 
+if not exist %1 (
+    echo Directory "%1" not found.
+    goto end
+)
+ 
+echo Creating gh-pages with directory: %1
+git branch -q -D gh-pages
+git checkout -q --orphan gh-pages
+git rm -r -q --cached .
+for /f %%G in ('dir /b .') do ( if not "%%G" == "%1" if not "%%G" == ".git" del /S /F /Q %%G &gt; nul )
+move /Y %1\* .  &gt; nul
+rd /S /Q %1 &gt; nul
+git add .
+git commit -m "First Commit"
+ 
+echo Deploying gh-pages to github pages
+git push --force origin gh-pages
+git checkout -q -f master
+echo Everyting is done.
+goto end
+ 
+:help
+echo ghp-import ^&lt;dirname^&gt;
+goto end
+ 
+:end
+</code></pre></div></div>
+
+<p>最新代码可以在 <a href="https://gist.github.com/greatghoul/5461633">https://gist.github.com/greatghoul/5461633</a> 找到。</p>
+
+<p><strong>用法：</strong></p>
+
+<p>将文件保存为 <code class="language-plaintext highlighter-rouge">ghp-import.bat</code> 并放置在环境变量 <code class="language-plaintext highlighter-rouge">PATH</code> 的任意目录中，比如： <code class="language-plaintext highlighter-rouge">D:\Python27\Scripts</code>`</p>
+
+<p>在需要发布页面的项目根目录中执行</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ghp-import &lt;dirname&gt; 
+</code></pre></div></div>
+
+<p><strong>注意：</strong> 目前 ghp-import 脚本只支持一级目录，理会深层次的目录就不支持了，不过我后面会改进的。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#batch-script" class="tag">Batch Script</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/159-ghp-import-script-for-windows/';
+  this.page.identifier = '/post/159-ghp-import-script-for-windows/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

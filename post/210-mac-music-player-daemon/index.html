@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mac 上使用 Music Player Daemon 在终端下播放音乐</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Mac 上使用 Music Player Daemon 在终端下播放音乐</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2019-01-01 00:00:00 +0000">2019年01月01日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近被一首音乐洗脑，在做开发的时候，一直单曲循环作为背景音乐</p>
+
+<blockquote>
+  <p><a href="https://c418.bandcamp.com/track/beginning">MineCraft - C418 Begining</a></p>
+</blockquote>
+
+<p>这是游戏《<a href="https://zh.wikipedia.org/zh-hans/%E6%88%91%E7%9A%84%E4%B8%96%E7%95%8C">我的世界</a>》里面的一首曲子，但作为一个使用低配 MBP 作开发的人来说，开个 iTunes 光放音乐就得占至少 60M 内在，实在是有些吃紧，于是就寻觅别的音乐播放器。</p>
+
+<p>我的需求是：</p>
+
+<ul>
+  <li>
+    <p>占用内存小</p>
+  </li>
+  <li>
+    <p>没有 GUI 或者只在状态栏里面有 GUI（iTunes 会有 Dock Icon）</p>
+  </li>
+  <li>
+    <p>歌曲管理不需要，因为我只有一首音乐</p>
+  </li>
+</ul>
+
+<p>在 Mac App Store 里面逛了一圈，也看了一些开源的 App，没有一个合适的，于是就想起了 <a href="https://www.musicpd.org/">MPD (Music Player Daemon)</a> 这个运行在终端或者系统服务中的音乐播放器。</p>
+
+<p>于是赶紧安装了它的 server 和 client 程序。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>brew intall mpd
+<span class="nv">$ </span>brew <span class="nb">install </span>mpc
+</code></pre></div></div>
+
+<p>MPD 这东西有一些学习成本，这里我讲下我的配置。</p>
+
+<p>首先，复制一下配置文件</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span><span class="nb">cp</span> /usr/local/etc/mpd/mpd.conf ~/.mpd/mpd.conf
+</code></pre></div></div>
+
+<p>然后编辑它，修改一些主要的配置</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">music_directory</span>   <span class="err">"~/Music/MPD"</span>
+<span class="err">bind_to_address</span>   <span class="err">"~/.mpd/socket"</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">music_directory</code> 是存放音乐的地方，我新建了一个 <code class="language-plaintext highlighter-rouge">~/Music/MPD</code> 目录专门来存放我要播放的音乐，怕和其它音乐搞混。</p>
+
+<p><code class="language-plaintext highlighter-rouge">bind_to_address</code> 我指定为通过 socket 连接，主要是因为如果是 host 的方式的话，通过 client 添加音乐到播放队列的时候，老是报错，也没有找到什么解决的方法。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mpc <span class="nt">-h</span> localhost <span class="nt">-p</span> 6600 add ~/Download/c418-begining.mp3
+mpc add file ~/Download/c418-begining.mp3 error adding access denied
+</code></pre></div></div>
+
+<p>启动一下 mpd 服务</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>brew services start mpd
+</code></pre></div></div>
+
+<p>然后通过 mpc 来控制播放</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mpc <span class="nt">-h</span> ~/.mpd/socket add ~/Downloads/c418-begining.mp3
+<span class="nv">$ </span>mpc <span class="nt">-h</span> ~/.mpd/socket play
+</code></pre></div></div>
+
+<p>为避免输入麻烦，可以做一个别名放在 <code class="language-plaintext highlighter-rouge">~/.bashrc</code>， 或者 <code class="language-plaintext highlighter-rouge">~/.zshrc</code> 如果你用的 zsh 的话。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">alias </span><span class="nv">mpc</span><span class="o">=</span><span class="s2">"mpc -h ~/.mpd/socket"</span>
+</code></pre></div></div>
+
+<p>如果不想每次都用 <code class="language-plaintext highlighter-rouge">mpc add</code> 添加音乐的话，也可以直接复制音乐文件到 ~/Music/MPD 文件夹下，然后执行</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mpc rescan
+</code></pre></div></div>
+
+<p>控制播放和暂停</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mpc play 
+<span class="nv">$ </span>mpc pause
+</code></pre></div></div>
+
+<p>开启循环播放</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mpc repeat on
+</code></pre></div></div>
+
+<p>更多命令，查看</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mpc <span class="nb">help</span>
+</code></pre></div></div>
+
+<hr />
+
+<p>MPD 完美的解决了我的需求，而且占用内存才 8M 左右，相比 iTunes 的 60M+，简直太环保了，而且没有运行窗口和图标干扰你的视线，享受宁静吧～</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#macos" class="tag">macOS</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/210-mac-music-player-daemon/';
+  this.page.identifier = '/post/210-mac-music-player-daemon/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

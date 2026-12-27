@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CentOS下使用Nginx和uwsgi部署MoinMoin</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">CentOS下使用Nginx和uwsgi部署MoinMoin</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-08-22 00:00:00 +0000">2013年08月22日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在 CentOS 下使用 apache+mod_wsgi 部署了 MoinMoin，但是编辑和保存页面很慢，于是准备使用 nginx+uwsgi 重新部署</p>
+
+<p>本文假定已经按照官方指引 <a href="http://moinmo.in/HowTo/CentOSQuick">Quick MoinMoin on CentOS</a> 完成了 apache 和 mod_wsgi 之外的基础安装</p>
+
+<h2 id="安装-nginx">安装 Nginx</h2>
+
+<p>默认情况下，CentOS 下没有 nginx 的源，需要自己手动添加，访问 <a href="http://nginx.org/en/linux_packages.html#stable">http://nginx.org/en/linux_packages.html#stable</a>
+下载 <a href="http://nginx.org/packages/centos/6/noarch/RPMS/nginx-release-centos-6-0.el6.ngx.noarch.rpm">CentOS 6</a> 的 rpm 包，并安装</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wget http://nginx.org/packages/centos/6/noarch/RPMS/nginx-release-centos-6-0.el6.ngx.noarch.rpm
+rpm -ivh nginx-release-centos-6-0.el6.ngx.noarch.rpm
+</code></pre></div></div>
+
+<p>然后执行下面的命令安装 nginx</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>yum install nginx
+</code></pre></div></div>
+
+<h2 id="安装-uwsgi">安装 uwsgi</h2>
+
+<p>安装 python 包管理工具 pip</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>yum install python-devel python-setuptools
+wget https://raw.github.com/pypa/pip/master/contrib/get-pip.py -O - | python
+</code></pre></div></div>
+
+<p>通过 pip 安装 uwsgi (使用豆瓣的境像)</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip install -v uwsgi -i http://pypi.douban.com/simple
+</code></pre></div></div>
+
+<h2 id="使用-uwsgi-启动-moin">使用 uwsgi 启动 moin</h2>
+
+<p>创建 uwsgi 配置 <code class="language-plaintext highlighter-rouge">/etc/uwsgi/uwsgi.xml</code> 内容如下</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;uwsgi&gt;
+&lt;socket&gt;/var/run/moin.sock&lt;/socket&gt;                                                                                     
+&lt;chmod-socket&gt;666&lt;/chmod-socket&gt;
+&lt;limit-as&gt;256&lt;/limit-as&gt;
+&lt;processes&gt;6&lt;/processes&gt;
+&lt;memory-report/&gt;
+&lt;vhost/&gt;
+&lt;no-site/&gt;
+&lt;/uwsgi&gt; 
+</code></pre></div></div>
+
+<p>其中 <code class="language-plaintext highlighter-rouge">&lt;chmod-socket&gt;666&lt;/chmod-socket&gt;</code> 这句是这了防止 nginx 访问 <code class="language-plaintext highlighter-rouge">moin.sock</code> 没有权限。</p>
+
+<p>重命名 moin 的 wsgi 启动脚本，以被 uwsgi 识别</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cd /usr/local/share/moin
+mv moin.wsgi moin_wsgi.py
+</code></pre></div></div>
+
+<p>要启动 uwsgi 可以使用下面的命令</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>uwsgi -x /etc/uwsgi/uwsgi.xml
+</code></pre></div></div>
+
+<h2 id="配置-nginx-访问-uwsgi">配置 nginx 访问 uwsgi</h2>
+
+<p>建立 <code class="language-plaintext highlighter-rouge">/etc/nginx/conf.d/moin.conf</code> 内容如下</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#  moinmoin 虚拟主机配置
+server {
+    listen YOUR_SERVER_IP:80;
+    server_name localhost;
+
+    access_log /var/log/nginx/moin.access_log main;
+    error_log /var/log/nginx/moin.error_log info;
+
+    location ^~ / {
+        include uwsgi_params;
+        uwsgi_pass unix:///var/run/moin.sock;
+        # uwsgi_param UWSGI_PYHOME /usr/local/lib/python2.6/; #site-packages/;
+        uwsgi_param UWSGI_CHDIR /usr/local/share/moin/;
+        uwsgi_param UWSGI_SCRIPT moin_wsgi;
+        uwsgi_param SCRIPT_NAME /;
+        uwsgi_modifier1 30;
+    }
+
+    location ^~ /moin_static193/ {
+        alias /usr/local/lib/python2.6/site-packages/MoinMoin/web/static/htdocs/;
+        add_header Cache-Control public;
+        expires 1M;
+    }
+}
+</code></pre></div></div>
+
+<p>运行 nginx</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx
+</code></pre></div></div>
+
+<h2 id="运行及故障排除">运行及故障排除</h2>
+
+<p>接下来你可以通过浏览器访问 Wiki 了，但是发现编辑和保存页面依旧很慢，然后稍微 Google 了下就发现了
+一篇解决这个问题的<a href="http://messense.me/nginx-and-uwsgi-install-on-centos.html">文章</a>，很快解决了慢的问题</p>
+
+<p>编辑 <code class="language-plaintext highlighter-rouge">wikiconfig.py</code> 加入如下配置</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>log_reverse_dns_lookups = False
+</code></pre></div></div>
+
+<p>重启 uwsgi 后再访问 Wiki，发现慢的问题解决了（为什么我之前没有找到这篇文章！）</p>
+
+<h2 id="参考资料">参考资料</h2>
+
+<ul>
+  <li><a href="http://garfileo.is-programmer.com/2011/4/24/run-moinmoin-on-uwsgi-and-nginx.26347.html">运行在 nginx 与 uwsgi 之上的 moinmmoin</a></li>
+  <li><a href="http://apt-blog.net/moinmoin-on-nginx-via-fastcgi-and-uwgi">MoinMoin 与 Nginx, fastcgi 与 uwsgi 的配置</a></li>
+  <li><a href="http://blog.csdn.net/cnweike/article/details/8103719">MoinMoin部署:Nginx+uwsgi</a></li>
+  <li><a href="http://messense.me/nginx-and-uwsgi-install-on-centos.html">CentOS配置nginx+uwsgi环境</a></li>
+  <li><a href="http://rsjy.org/484.html">解决MoinMoin编辑/保存反应慢的问题</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/164-deploy-moin-wiki-with-nginx-and-uwsgi-in-centos/';
+  this.page.identifier = '/post/164-deploy-moin-wiki-with-nginx-and-uwsgi-in-centos/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

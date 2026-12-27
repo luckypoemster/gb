@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MySQL 针对连续数据去重</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">MySQL 针对连续数据去重</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2021-08-26 00:00:00 +0000">2021年08月26日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>今天在电鸭社区的微信群里，遇到有人问一个 SQL 问题，针对连续的数据去重。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e25ff230-fd0d-4c3b-9781-6ae4206c8cd5" alt="image" /></p>
+
+<p>比如图中的数据，预期的去重结果是。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/9dba86f5-3a66-476c-8848-50e9cbf49aac" alt="image" /></p>
+
+<p>这种上下行数据相互关联的去重，想着还挺难做的，不过参考了一些资料后，发现利用 Session Variable 还是可以实现的。</p>
+
+<p>第一种方法，是给查询创咋 row number，然后同表按照 row num = row num + 1 left join，从而判断是不是连续重复数据。</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SET</span> <span class="o">@</span><span class="n">row_number_a</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">SET</span> <span class="o">@</span><span class="n">row_number_b</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+
+<span class="k">SELECT</span>
+  <span class="n">t1</span><span class="p">.</span><span class="n">id</span><span class="p">,</span> <span class="n">t1</span><span class="p">.</span><span class="n">floor_id</span><span class="p">,</span> <span class="n">t1</span><span class="p">.</span><span class="n">number</span><span class="p">,</span> <span class="n">t1</span><span class="p">.</span><span class="n">name</span>
+<span class="k">from</span> <span class="p">(</span>
+  <span class="k">SELECT</span> <span class="p">(</span><span class="o">@</span><span class="n">row_number_a</span><span class="p">:</span><span class="o">=@</span><span class="n">row_number_a</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">AS</span> <span class="n">row_num</span><span class="p">,</span> <span class="n">rooms</span><span class="p">.</span><span class="o">*</span> <span class="k">FROM</span> <span class="n">rooms</span> <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">id</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">t1</span>
+<span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> <span class="p">(</span>
+  <span class="k">SELECT</span> <span class="p">(</span><span class="o">@</span><span class="n">row_number_b</span><span class="p">:</span><span class="o">=@</span><span class="n">row_number_b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">AS</span> <span class="n">row_num</span><span class="p">,</span> <span class="n">rooms</span><span class="p">.</span><span class="o">*</span> <span class="k">FROM</span> <span class="n">rooms</span> <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">id</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">t2</span>
+<span class="k">ON</span> <span class="n">t1</span><span class="p">.</span><span class="n">row_num</span> <span class="o">=</span> <span class="n">t2</span><span class="p">.</span><span class="n">row_num</span>
+<span class="k">WHERE</span> <span class="n">t1</span><span class="p">.</span><span class="n">number</span> <span class="o">&lt;&gt;</span> <span class="n">t2</span><span class="p">.</span><span class="n">number</span> <span class="k">OR</span> <span class="n">t2</span><span class="p">.</span><span class="n">number</span> <span class="k">IS</span> <span class="k">NULL</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>这种写法无疑很慢，但是也能达到效果，想到 Session Variable 既然可以塞到查询里面，为何不直接引用上一行的数据呢，于是有了改进后的写法。</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SET</span> <span class="o">@</span><span class="n">last_number</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">SELECT</span>
+  <span class="n">t</span><span class="p">.</span><span class="n">id</span><span class="p">,</span>
+  <span class="n">t</span><span class="p">.</span><span class="n">floor_id</span><span class="p">,</span>
+  <span class="n">t</span><span class="p">.</span><span class="n">number</span><span class="p">,</span>
+  <span class="n">t</span><span class="p">.</span><span class="n">name</span>
+<span class="k">FROM</span> <span class="p">(</span>
+  <span class="k">SELECT</span>
+    <span class="p">(</span><span class="o">@</span><span class="n">last_number</span> <span class="o">=</span> <span class="n">number</span><span class="p">)</span> <span class="k">AS</span> <span class="n">duplicated</span><span class="p">,</span>
+    <span class="p">(</span><span class="o">@</span><span class="n">last_number</span> <span class="p">:</span><span class="o">=</span> <span class="n">number</span><span class="p">)</span> <span class="k">AS</span> <span class="n">last_number</span><span class="p">,</span>
+    <span class="n">rooms</span><span class="p">.</span><span class="o">*</span>
+  <span class="k">FROM</span> <span class="n">rooms</span>
+  <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">id</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">t</span>
+<span class="k">WHERE</span> <span class="n">t</span><span class="p">.</span><span class="n">duplicated</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">t</span><span class="p">.</span><span class="n">id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>这种写法比较语句 <code class="language-plaintext highlighter-rouge">(@last_number = number)</code> 必须放在赋值语句 <code class="language-plaintext highlighter-rouge">(@last_number := number)</code> 前面，才可以有效判断是不是连续重复数据。</p>
+
+<p>具体的运行效果，可以在这里看到。</p>
+
+<p>http://sqlfiddle.com/#!9/75f67a/33</p>
+
+<p>第二种写法效率上应该更高一些，不过也抗不住数据多，更有效方法，可以用空间换时间，比如</p>
+
+<ol>
+  <li>给表里做一个新的字段，last_number，每次写入数据，都查出上一条数据，然后更新到 last_number，这样查询就很简单</li>
+  <li>或者添加一个 duplicated 的字段，写一个定时脚本，给一段时间扫描一遍，把重复的数据标记为 duplicated</li>
+</ol>
+
+<h2 id="参考资料">参考资料</h2>
+
+<ul>
+  <li><a href="https://www.javatpoint.com/mysql-row_number-function">MySQL ROW_NUMBER() Using Session Variable</a></li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#database" class="tag">Database</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/240-mysql-distinct-sequential-values/';
+  this.page.identifier = '/post/240-mysql-distinct-sequential-values/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>在ArchLinux的上折腾Gwibber的新浪微博插件</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">在ArchLinux的上折腾Gwibber的新浪微博插件</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-02-23 00:00:00 +0000">2012年02月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在 ArchLinux 上安装了 <a href="http://aur.archlinux.org/packages.php?ID=24544">Gwibber</a>，安装时是要解决各种依赖的，然后开始折腾新浪微博的插件 <a href="https://launchpad.net/gwibber-service-sina">Sina plugin for Gwibber</a></p>
+
+<p>解压后直接安装：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ cd gwibber-service-sina-0.9.1
+$ sudo python setup.py install --record=setup.log
+</code></pre></div></div>
+
+<p>可安装后运行 gwibber 并没有在帐户管理中发现 sina，于是在命令行中运行看到如下结果：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ gwibber-accounts
+...
+Traceback (most recent call last):
+  File "/usr/bin/gwibber-accounts", line 108, in &amp;lt;module&amp;gt;
+    accounts.GwibberAccountManager(selected_account=selected_account, condition=condition, message=message)
+  File "/usr/lib/python2.7/site-packages/gwibber/accounts.py", line 81, in __init__
+    self.setup_account_tree()
+  File "/usr/lib/python2.7/site-packages/gwibber/accounts.py", line 89, in setup_account_tree
+    icon = self.get_icon(name)
+  File "/usr/lib/python2.7/site-packages/gwibber/accounts.py", line 143, in get_icon
+    return gtk.gdk.pixbuf_new_from_file(icf)
+glib.GError: Failed to open file '/usr/share/gwibber/ui/icons/breakdance/16x16/sina.png': Permission denied
+</code></pre></div></div>
+
+<p>只是些图片，把权限放低些再运行就好了。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ sudo chown greatghoul:users /usr/share/gwibber/ui/icons/breakdance/16x16/*
+$ gwibber-accounts
+</code></pre></div></div>
+
+<p>可以在列表中选择 sina 了，可以添加帐户点击 Authorize 时，控制台报错</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Traceback (most recent call last):
+  File "/usr/share/gwibber/plugins/sina/gtk/sina/__init__.py", line 64, in on_sina_auth_clicked
+    self.consumer = oauth.OAuthConsumer(*sina.utils.get_sina_keys())
+  File "/usr/share/gwibber/plugins/sina/utils.py", line 14, in get_sina_keys
+    SINA_OAUTH_KEY = data["SINA_OAUTH_KEY"]
+</code></pre></div></div>
+
+<p>看来这个 <code class="language-plaintext highlighter-rouge">/usr/share/gwibber/plugins/sina/data/sina</code> 文件中保存的是认证的一些信息，但是下载的安装包安装后并没有这
+个文件，导致认证失败。</p>
+
+<p>于是在网上找了个 <a href="http://pkgs.org/ubuntu-11.10/ubuntu-main-i386/gwibber-service-sina_0.9.1-0ubuntu2_all.deb.html">ubuntu 的包</a>，从里面取出来这么个文件放在相应目录下再运行，就可以认证并正常添加用户了。但是并不
+是一切都 OK了，这个插件在打开访问新浪微博时，十分的卡，尤其是在正在更新微博的时候，滚动条基本上拖不动，鼠标滚轮也几
+乎没用，用起来很不不爽，和直接浏览网页的体验差太远了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/7b2fd2a3-ce3f-402c-be35-4b540c7091cd" alt="image" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/105-archlinux-gwibber-service-sina/';
+  this.page.identifier = '/post/105-archlinux-gwibber-service-sina/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

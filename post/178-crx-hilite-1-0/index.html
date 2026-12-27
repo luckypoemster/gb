@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>发布 Chrome 代码高亮扩展 Hiliteme</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">发布 Chrome 代码高亮扩展 Hiliteme</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-02-10 00:00:00 +0000">2014年02月10日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近一段时间将我平时做的<a href="https://github.com/greatghoul/notes">笔记</a>从 <a href="http://sphinx.pocoo.org/">Sphinx</a> 迁移到了 <a href="https://www.evernote.com/">Evernote</a>，虽然搜索和编辑方便了许多，但 Evernote
+毕竟不是专门给开发人员用的，它网页版的编辑器限制很多，比如粘贴内容时会剔除其中的样式，只保留白底黑字，
+这样我们就没有办法粘贴漂亮的代码了。</p>
+
+<p>虽然 Evernote 桌面版提供了粘贴带样式的内容的选项，但是 Web 版本一直没有支持，所以只能是通过浏览器扩展来解决了。</p>
+
+<h2 id="hiliteme">Hiliteme</h2>
+
+<p><a href="http://hilite.me/">http://hilite.me/</a> 是我经常使用的一个代码高亮的服务，它基于 <a href="http://pygments.org/">Pygments</a>，能提供非常丰富的解析器和样式，
+而且它生成的结果样式完全是通过 <code class="language-plaintext highlighter-rouge">style="..."</code> 来内嵌到 HTML 元素中的，可以方便的复制到任何支持 HTML 的地方。</p>
+
+<p>更方便的是，hilite.me 还提供 <a href="http://hilite.me/api">api</a>，这样极大的扩展了 hilite.me 的使用场景，于是 Hiliteme 诞生了。</p>
+
+<p>我尽量延用了 hilite.me 的界面风格，简单方便。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/52420a86-58e1-432c-881e-8755c1875a60" alt="弹出窗口" /></p>
+
+<h2 id="用法">用法</h2>
+
+<p>如果在编辑器中选中了代码片断，点击图标后会自动将选择的代码片断带到弹出窗口的代码框中，点击高亮按钮，
+会自动替换页面中选择的部分。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/5a3a8dd4-3b14-4f3d-826d-0eee0e78432a" alt="选择代码片断" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/70d918dd-ed0f-45f1-a37e-a15ae9c75360" alt="高亮结果" /></p>
+
+<p>如果没有选择代码片断，只要将光标置到编辑器中，点击图标手动输入代码，点击高亮按钮后会将高亮的结果插入光标位置。</p>
+
+<p><strong>注意：Hiliteme 可以在 Gmail 和 Evernote 中使用哦，妈妈再也不用担心我贴代码了。</strong></p>
+
+<h2 id="拥抱开源">拥抱开源</h2>
+
+<p>Hiliteme 当然是开源的，遵循 <a href="https://github.com/GDG-Xian/crx-hiliteme/blob/master/LICENSE">MIT</a> 协议，</p>
+
+<ul>
+  <li><strong>项目地址</strong> <a href="https://github.com/GDG-Xian/crx-hiliteme">https://github.com/GDG-Xian/crx-hiliteme</a></li>
+  <li><strong>反馈地址</strong> <a href="https://github.com/GDG-Xian/crx-hiliteme/issues">https://github.com/GDG-Xian/crx-hiliteme/issues</a></li>
+  <li><strong>安装地址</strong> <a href="https://chrome.google.com/webstore/detail/hilite-me/opdkneimogpljnhdedpppmoaljedhfib?utm_source=chrome-ntp-icon">https://chrome.google.com/webstore/detail/hilite-me/opdkneimogpljnhdedpppmoaljedhfib?utm_source=chrome-ntp-icon</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/178-crx-hilite-1-0/';
+  this.page.identifier = '/post/178-crx-hilite-1-0/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>python处理大五码</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">python处理大五码</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-04-01 00:00:00 +0000">2011年04月01日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在抓取一个先进论坛的图片，遇到了些编码问题，因为该论坛采用的是<a href="http://zh.wikipedia.org/zh/%E5%A4%A7%E4%BA%94%E7%A2%BC">大五码(big5)</a>，通过 <code class="language-plaintext highlighter-rouge">urllib2.urlopen()</code> 拿到的是乱码</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt; s = urllib2.urlopen(url).read()
+&gt;&gt; s
+'\xa1i\xa5t\xc3\xfe\xa4\xd1\xb0\xf3\xa1j----- \xc2y\xa9_\xa4j\xc6['
+&gt;&gt; print s
+�i�t���Ѱ��j----- �y�_�j�[
+</code></pre></div></div>
+
+<p>所以我们需要将其转换成 unicode 编码</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt; s = urllib2.urlopen(url).read().decode('big5')
+&gt;&gt; s
+u'\u3010\u53e6\u985e\u5929\u5802\u3011----- \u7375\u5947\u5927\u89c0'
+&gt;&gt; print s
+【另類天堂】----- 獵奇大觀
+</code></pre></div></div>
+
+<p>在解析的过程中，还经常碰到一些以转义字表示的汉字，当显示在非 HTML 环境中时，就不那么能看得懂了。</p>
+
+<blockquote>
+  <p>超完美女优，<strong><span style="color: #ff0000;">&amp;#20026;</span></strong>什么<strong><span style="color: #ff0000;">&amp;#36825;</span></strong>么<strong><span style="color: #ff0000;">&amp;#38739;</span></strong>啊！</p>
+</blockquote>
+
+<p>python 提供了 <a href="http://docs.python.org/library/functions.html#unichr">unichr()</a> 函数用于将数字序号转换成对应的 unicode 字符</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt; s = u'超完美女优，&amp;amp;#20026;什么&amp;amp;#36825;么&amp;amp;#38739;啊！'
+&gt;&gt; print re.sub(r'&amp;amp;#(\d{1,5});', lambda m: unichr(int(m.group(1))), s)
+超完美女优，为什么这么靓啊！
+</code></pre></div></div>
+
+<p><strong>PS:</strong> 其实，在练习 wxpython ，顺便做一个论坛图片抓取的工具（我似乎就喜欢干这类事儿），截图放出来看下，
+为了社会的HX，特做了模糊处理，你懂的。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/975c2ca9-83bc-4379-a0a1-785b153d6114" alt="隐窝窝爽图下载器截图" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#wxpython" class="tag">wxPython</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/63-python-decoding-big5/';
+  this.page.identifier = '/post/63-python-decoding-big5/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>讨论基于缩进的HTML模板引擎 </title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">讨论基于缩进的HTML模板引擎 </h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-04-17 00:00:00 +0000">2013年04月17日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>本文讨论一下基于缩进的HTML模板引擎的适用性，例如 <a href="http://jade-lang.com/">jade</a>, <a href="http://slim-lang.com/">slim</a>, <a href="http://haml.info/">haml</a> 等。</p>
+
+<h2 id="什么是缩进式的模板引擎">什么是缩进式的模板引擎</h2>
+
+<p>现在在 ruby/js/python 的社区中流行一些采用类 python 式的缩进语法的HTML模板引擎，语法简洁，以缩进来严格控制页面的层次结构，需要通过编译来转换成传统的 HTML 以用于展示。</p>
+
+<p>来看看两个模板语言的区别 <code class="language-plaintext highlighter-rouge">erb</code> 和 <code class="language-plaintext highlighter-rouge">haml</code></p>
+
+<p>erb</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;section</span> <span class="na">class=</span><span class="s">”container”</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;h1&gt;</span><span class="cp">&lt;%=</span> <span class="n">post</span><span class="p">.</span><span class="nf">title</span> <span class="cp">%&gt;</span><span class="nt">&lt;/h1&gt;</span>
+  <span class="nt">&lt;h2&gt;</span><span class="cp">&lt;%=</span> <span class="n">post</span><span class="p">.</span><span class="nf">subtitle</span> <span class="cp">%&gt;</span><span class="nt">&lt;/h2&gt;</span>
+  <span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">”content”</span><span class="nt">&gt;</span>
+    <span class="cp">&lt;%=</span> <span class="n">post</span><span class="p">.</span><span class="nf">content</span> <span class="cp">%&gt;</span>
+  <span class="nt">&lt;/div&gt;</span>
+<span class="nt">&lt;/section&gt;</span>
+</code></pre></div></div>
+
+<p>haml</p>
+
+<div class="language-haml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">%section</span><span class="nc">.container</span>
+  <span class="nt">%h1</span><span class="p">=</span> <span class="n">post</span><span class="p">.</span><span class="nf">title</span>
+  <span class="nt">%h2</span><span class="p">=</span> <span class="n">post</span><span class="p">.</span><span class="nf">subtitle</span>
+  <span class="nc">.content</span>
+    <span class="p">=</span> <span class="n">post</span><span class="p">.</span><span class="nf">content</span>
+</code></pre></div></div>
+
+<h2 id="缘由">缘由</h2>
+
+<p>发起这篇讨论有两个原因。</p>
+
+<ol>
+  <li>一同事坚持一公司项目中使用 slim （之前是使用 Haml，含泪劝说后竟然又改成了 slim，现在是项目中是 slim 和 erb 混用）</li>
+  <li>SegmentFault 上一个<a href="http://segmentfault.com/q/1010000000182353">关于 jade 的讨论</a></li>
+</ol>
+
+<h2 id="讨论">讨论</h2>
+
+<p>我们先来看看这类模板引擎能够带来哪些好处？</p>
+
+<ul>
+  <li>结构清晰：使用缩进来严格控制 DOM 层次，每个人写出来的页面都结构清晰，易于阅读</li>
+  <li>语法简洁：可以用更少的代码快速的开发页面
+    <ul>
+      <li>省略了闭合标签和 <code class="language-plaintext highlighter-rouge">&lt;</code>, <code class="language-plaintext highlighter-rouge">&gt;</code> 代码看起来更干净</li>
+      <li>常用元素属性，例如 <code class="language-plaintext highlighter-rouge">id</code> 和 <code class="language-plaintext highlighter-rouge">class</code> 写法类似 CSS，简单高效</li>
+      <li>….</li>
+    </ul>
+  </li>
+</ul>
+
+<p>看起来这类模板引擎开发还是挺方便的，不过仍然无法接受，理由如下：</p>
+
+<ul>
+  <li>前端人员难以接受：以于公司的前端和设计，它们有时需要为我们调整页面，不要指望他们会喜欢这种语法，
+如果她们同步静态原型和动态页面的修改，将会非常麻烦（项目中开始的原型是最终定稿的情况非常少）</li>
+  <li>语言支持太少：各 IDE 或者编辑器对它的语法高亮和缩进，补全等的支持有限，虽然我们使用 vim 能比较好的支持，
+但我不强制别人也用 vim</li>
+  <li>太过小众：即便同样是开发，也不见得大家都会习惯这种语法</li>
+  <li>调试困难：如果页面中某部分出了问题，首先前端会通过 firebug 定位问题出在哪里，如果是普通模板，
+直接就找到源码中的目标位置了，如果使用了此类模板，好吧，先用脑子翻译成这种模板，然后再去找目标位置，
+如果页面复杂，这种转换需要的时间也就更长。</li>
+</ul>
+
+<p>总之做团队的项目，大家语言模板上一定要统一，这种自己喜欢玩 Geek 的人，会给后面别人维护时带来无穷无尽的麻烦。
+<strong>简化开发是好事，但是过犹不及。</strong></p>
+
+<p>当然，如果项目成员都对这种模板有较高的接受度，书写简单，结构优美，开发快速，为什么不用呢？</p>
+
+<h2 id="其它讨论">其它讨论</h2>
+
+<ul>
+  <li>[用haml呼唤huacnlee(我已决定使用SLIM替代HAML和ERB)]<sup id="fnref:1"><a href="#fn:1" class="footnote" rel="footnote" role="doc-noteref">1</a></sup></li>
+  <li>[Fashion Runway: ERb vs. Haml]<sup id="fnref:3"><a href="#fn:3" class="footnote" rel="footnote" role="doc-noteref">2</a></sup></li>
+  <li><a href="http://segmentfault.com/q/1010000000182353">jade这种js模板真的好吗？</a></li>
+</ul>
+
+<div class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn:1">
+      <p>http://ruby-china.org/topics/634 <a href="#fnref:1" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+    <li id="fn:3">
+      <p>http://robots.thoughtbot.com/post/159805300/fashion-runway-erb-vs-haml <a href="#fnref:3" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+  </ol>
+</div>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/153-indent-based-html-templating-or-not/';
+  this.page.identifier = '/post/153-indent-based-html-templating-or-not/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

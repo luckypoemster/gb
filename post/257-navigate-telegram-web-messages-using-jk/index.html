@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Telegram Web 使用快捷键 j & k 浏览频道中的消息</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Telegram Web 使用快捷键 j & k 浏览频道中的消息</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2024-02-05 00:00:00 +0000">2024年02月05日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>日常使用 <a href="https://web.telegram.org/">Telegram Web</a> 比较多一些，浏览频道中比较长的消息时，滚动鼠标总觉得很累，心血来潮写了个小的油猴脚本，可以使用 <code class="language-plaintext highlighter-rouge">j</code> 和 <code class="language-plaintext highlighter-rouge">k</code> 来切花下一条和上一条消息。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/677c4e81-75ad-48cd-b2c1-95a9a7b885f0" alt="1" /></p>
+
+<p>确保你有安装类似 <a href="https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Tamermonkey </a> 的浏览器扩展。</p>
+
+<blockquote>
+  <p><a href="https://gist.github.com/greatghoul/e32a5f253ddf59f15127dcb8df4e9aed/raw/42fb3653b3fdd7cdada7fb9ea9984744d635c65f/tgmsg-nav.user.js">点击这里安装 User Script</a></p>
+</blockquote>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// ==UserScript==</span>
+<span class="c1">// @name         Telegram Channel Message Navigation</span>
+<span class="c1">// @namespace    https://anl.gg/</span>
+<span class="c1">// @version      0.1</span>
+<span class="c1">// @description  Navigate next/prev message by pressing j &amp; k</span>
+<span class="c1">// @author       greatghoul</span>
+<span class="c1">// @match        https://web.telegram.org/*</span>
+<span class="c1">// @icon         https://www.google.com/s2/favicons?sz=64&amp;domain=telegram.org</span>
+<span class="c1">// ==/UserScript==</span>
+
+<span class="p">(</span><span class="kd">function</span><span class="p">()</span> <span class="p">{</span>
+  <span class="dl">'</span><span class="s1">use strict</span><span class="dl">'</span><span class="p">;</span>
+
+  <span class="kd">var</span> <span class="nx">message</span> <span class="o">=</span> <span class="kc">null</span><span class="p">;</span>
+
+  <span class="nb">document</span><span class="p">.</span><span class="nf">addEventListener</span><span class="p">(</span><span class="dl">"</span><span class="s2">keydown</span><span class="dl">"</span><span class="p">,</span> <span class="kd">function</span><span class="p">(</span><span class="nx">event</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if </span><span class="p">(</span><span class="o">!</span><span class="nf">hasInputText</span><span class="p">())</span> <span class="p">{</span>
+      <span class="k">if </span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">code</span> <span class="o">==</span> <span class="dl">"</span><span class="s2">KeyJ</span><span class="dl">"</span><span class="p">)</span> <span class="p">{</span>
+        <span class="nf">activeNextMessage</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+      <span class="p">}</span> <span class="k">else</span> <span class="k">if </span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">code</span> <span class="o">==</span> <span class="dl">"</span><span class="s2">KeyK</span><span class="dl">"</span><span class="p">)</span> <span class="p">{</span>
+        <span class="nf">activeNextMessage</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+      <span class="p">}</span>
+    <span class="p">}</span>
+  <span class="p">});</span>
+
+  <span class="kd">function</span> <span class="nf">hasInputText</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">#message-input-text</span><span class="dl">"</span><span class="p">);</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">activeNextMessage</span><span class="p">(</span><span class="nx">offset</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if </span><span class="p">(</span><span class="nx">message</span><span class="p">)</span> <span class="p">{</span>
+      <span class="nx">message</span> <span class="o">=</span> <span class="nf">findNextMessage</span><span class="p">(</span><span class="nx">message</span><span class="p">,</span> <span class="nx">offset</span><span class="p">);</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+      <span class="nx">message</span> <span class="o">=</span> <span class="nf">findFirstVisibleMessage</span><span class="p">();</span>
+    <span class="p">}</span>
+
+    <span class="nx">message</span> <span class="o">&amp;&amp;</span> <span class="nf">activeMessage</span><span class="p">(</span><span class="nx">message</span><span class="p">);</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">activeMessage</span><span class="p">(</span><span class="nx">message</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">message</span><span class="p">.</span><span class="nf">scrollIntoView</span><span class="p">({</span><span class="na">behavior</span><span class="p">:</span> <span class="dl">"</span><span class="s2">smooth</span><span class="dl">"</span><span class="p">});</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">findNextMessage</span><span class="p">(</span><span class="nx">currentMessage</span><span class="p">,</span> <span class="nx">offset</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">messages</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelectorAll</span><span class="p">(</span><span class="dl">'</span><span class="s1">.message-list-item</span><span class="dl">'</span><span class="p">);</span>
+    <span class="kd">const</span> <span class="nx">currentIndex</span> <span class="o">=</span> <span class="nb">Array</span><span class="p">.</span><span class="k">from</span><span class="p">(</span><span class="nx">messages</span><span class="p">).</span><span class="nf">indexOf</span><span class="p">(</span><span class="nx">currentMessage</span><span class="p">);</span>
+    <span class="k">if </span><span class="p">(</span><span class="nx">currentIndex</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+      <span class="nx">message</span> <span class="o">=</span> <span class="nf">findFirstVisibleMessage</span><span class="p">();</span>
+      <span class="k">return</span> <span class="nf">findNextMessage</span><span class="p">(</span><span class="nx">message</span><span class="p">,</span> <span class="nx">offset</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="kd">const</span> <span class="nx">nextIndex</span> <span class="o">=</span> <span class="nx">currentIndex</span> <span class="o">+</span> <span class="nx">offset</span><span class="p">;</span>
+    <span class="k">if </span><span class="p">(</span><span class="nx">nextIndex</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="nx">nextIndex</span> <span class="o">&lt;</span> <span class="nx">messages</span><span class="p">.</span><span class="nx">length</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">return</span> <span class="nx">messages</span><span class="p">[</span><span class="nx">nextIndex</span><span class="p">];;</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+      <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">findFirstVisibleMessage</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kd">var</span> <span class="nx">messageList</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">.MessageList</span><span class="dl">"</span><span class="p">);</span>
+    <span class="kd">var</span> <span class="nx">messages</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelectorAll</span><span class="p">(</span><span class="dl">"</span><span class="s2">.message-list-item</span><span class="dl">"</span><span class="p">);</span>
+
+    <span class="k">for </span><span class="p">(</span><span class="kd">var</span> <span class="nx">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="nx">i</span> <span class="o">&lt;</span> <span class="nx">messages</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span> <span class="nx">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+      <span class="kd">var</span> <span class="nx">message</span> <span class="o">=</span> <span class="nx">messages</span><span class="p">[</span><span class="nx">i</span><span class="p">];</span>
+      <span class="kd">var</span> <span class="nx">rect</span> <span class="o">=</span> <span class="nx">message</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">();</span>
+      <span class="k">if </span><span class="p">(</span><span class="nx">rect</span><span class="p">.</span><span class="nx">top</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">top</span> <span class="o">&lt;</span> <span class="nx">messageList</span><span class="p">.</span><span class="nx">clientHeight</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="nx">message</span><span class="p">;</span>
+      <span class="p">}</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+  <span class="p">}</span>
+
+<span class="p">})();</span>
+</code></pre></div></div>
+
+<p>https://gist.github.com/greatghoul/e32a5f253ddf59f15127dcb8df4e9aed</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#userscript" class="tag">UserScript</a>
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+          <a href="#telegram" class="tag">Telegram</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/257-navigate-telegram-web-messages-using-jk/';
+  this.page.identifier = '/post/257-navigate-telegram-web-messages-using-jk/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

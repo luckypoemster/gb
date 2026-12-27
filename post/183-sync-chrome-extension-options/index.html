@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>同步 Chrome 扩展的用户偏好</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">同步 Chrome 扩展的用户偏好</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-08-02 00:00:00 +0000">2014年08月02日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/2a509176-5f14-4b9d-91c0-f2bf7b31282b" alt="Chrome Dev" /></p>
+
+<p>我在之前介绍过一些 Chrome 扩展的<a href="https://github.com/greatghoul/slides/blob/master/charming-chrome-extension-features/slides.md">特性</a>，而 <a href="https://developer.chrome.com/extensions/storage">Storage</a> 就是其中之一，
+<strong>Storage</strong> 允许将一些数据同步到用户的 Google 帐户中，这是一个非常棒的特性，
+即使它的存储容量<a href="https://developer.chrome.com/extensions/storage#property-sync-QUOTA_BYTES">非常有限</a>。</p>
+
+<p>Storage 一个非常典型的应用场景就是<strong>保存用户偏好</strong>，如果我们开发的应用定制性很强，
+有了 Storage 这个利器，用户更换了机器，就不需要再重新定制一次了，真是太方便了。</p>
+
+<p>那么如何使用 Storage 来同步用户的偏好数据呢？本文就以 <a href="https://github.com/GDG-Xian/crx-transit">TransIt</a> 为例，抛砖引玉。</p>
+
+<h2 id="需要实现的效果">需要实现的效果</h2>
+
+<p>扩展中的用户数据同步，包括两个方面：</p>
+
+<ol>
+  <li>用户不同设备间的数据同步</li>
+  <li>扩展内部不同页面的数据同步</li>
+</ol>
+
+<p>第一点直接使用 Storage 的 API 就能实现，但第二点却需要自己做许多工作了，它包括：</p>
+
+<ul>
+  <li>背景页面 (Event Page / Background Page)</li>
+  <li>设定页面 (Options Page)</li>
+  <li>弹出窗口 (Browser Action Popup)</li>
+  <li>页面脚本 (Content Script)</li>
+  <li>其它非标准页面</li>
+</ul>
+
+<p>其中任意一个页面的偏好数据更改后，其它页面会自动同步，还有一个好处就是，
+扩展在一个页面改了偏好后，扩展的其它页面不需要刷新就可以用到最新的偏好。</p>
+
+<h2 id="定义用户数据的默认值">定义用户数据的默认值</h2>
+
+<p>默认值很重要，因为扩展数据同步也会有时间花费，这此之前，扩展要正常工作，
+在数据同步完之前，用户就会使用默认值作为偏好运行扩展。</p>
+
+<p>默认值会被定义在全局的命名空间上，方便直接引用。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// application.js
+
+var options = {
+    notifyTimeout: 5,     // 页面划词结果显示时间
+    pageInspect: true,    // 是否启用页面划词
+    linkInspect: true,    // 是否启用链接划词
+    pushItem: false,      // 是否推送单词到服务端
+    notifyMode: 'margin', // 结果默认显示在右上角
+};
+</code></pre></div></div>
+
+<p>将这个脚本在每个扩展页面都引用，这样在任意页面都可以直接使用 <code class="language-plaintext highlighter-rouge">options.optionName</code>
+来取得偏好值了。要让 <code class="language-plaintext highlighter-rouge">options</code> 的值为用户的最新设置，下面会介绍到。</p>
+
+<h2 id="同步数据到服务器">同步数据到服务器</h2>
+
+<p>扩展运行时，应该先从服务器取得最新的数据，再与默认值合并，然后重新推回给服务器。
+这样做有个好处：如果我们的扩展增加了一个配置项（在默认值里），那新的配置项不会被服务器数据覆盖掉，
+新增加的项也会立即作为更新后的数据重新推送并与其它设备保持同步。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// 从 storage 中读取配置，如果没有配置，则初始化为默认值
+function initOptions(callback) {
+    chrome.storage.sync.get(null, function(data) {
+        $.extend(options, data);
+        chrome.storage.sync.set(options);
+        callback &amp;&amp; callback();
+    });
+}
+</code></pre></div></div>
+
+<p>为了确保使用最新的配置数据运行扩展，读取服务器数据的方法中可以加入一个回调，
+保证在取完数据后再执行扩展里的逻辑，类似 <a href="http://api.jquery.com/ready/">jQuery.ready</a>。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>initOptions(function() {
+   // do something with options 
+});
+</code></pre></div></div>
+
+<h2 id="同步用户数据到扩展各页面">同步用户数据到扩展各页面</h2>
+
+<p>因为 Storage API 的取值方法是异步的<a href="https://developer.chrome.com/extensions/storage#method-StorageArea-get">回调模式</a>，没有办法像取
+<code class="language-plaintext highlighter-rouge">localStorage</code> 那样直接使用 <code class="language-plaintext highlighter-rouge">localStorage['optionName']</code> 来获取数据，
+但是如果每次如果使用回调的方法，又不免太麻烦了。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>chrome.storage.sync.get('pageInspect', function(data) {
+    console.log(data.pageInspect);
+});
+</code></pre></div></div>
+
+<p>试想每次要取个值都要来上这么一段，还必须在回调里面再处理后面的逻辑！</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/a17b13c7-fde3-40d8-b68c-bcec55de9710" alt="image" /></p>
+
+<p>所以，需要这样一种机制，任务页面修改一个配置项，则直接将其推送服务器，像这样。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>options.optionName = ‘new Value;
+chrome.storage.sync.set(options);
+</code></pre></div></div>
+
+<p>然后其它页面利用 <a href="https://developer.chrome.com/extensions/storage#event-onChanged">storage.onChanged</a> 事件来获取变更内容，覆盖页面中的 options 对应的项。
+这样不需要手动从服务器取值。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// 监听设置项的变化
+chrome.storage.onChanged.addListener(function(changes) {
+    for (var name in changes) {
+        var change = changes[name];
+        options[name] = change.newValue;
+    }
+});
+</code></pre></div></div>
+
+<p>这样直接引用 <code class="language-plaintext highlighter-rouge">options.optionName</code> 就可以拿到最新的内容了。简直就和使用 <code class="language-plaintext highlighter-rouge">localStorage</code> 一样，
+甚至更加便利。</p>
+
+<h2 id="在扩展各页面中加入同步的处理">在扩展各页面中加入同步的处理</h2>
+
+<p>当然，这段监听的调用需要遍布扩展的各个页面。将处理同步的相关代码放入一个单独的 JS 文件中，
+比如 <code class="language-plaintext highlighter-rouge">application.js</code>。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var options = {
+    notifyTimeout: 5,     // 页面划词结果显示时间
+    pageInspect: true,    // 是否启用页面划词
+    linkInspect: true,    // 是否启用链接划词
+    pushItem: false,      // 是否推送单词到服务端,
+    notifyMode: 'margin', // 结果默认显示在右上角
+};
+
+// 从 storage 中读取配置，如果没有配置，则初始化为默认值
+function initOptions(callback) {
+    chrome.storage.sync.get(null, function(data) {
+        $.extend(options, data);
+        chrome.storage.sync.set(options);
+        callback &amp;&amp; callback();
+    });
+}
+
+// 监听设置项的变化
+chrome.storage.onChanged.addListener(function(changes) {
+    for (var name in changes) {
+        var change = changes[name];
+        options[name] = change.newValue;
+    }
+});
+</code></pre></div></div>
+
+<p>对于 Background Page 和 Content Scripts，直接在 <code class="language-plaintext highlighter-rouge">manifest.json</code> 中指定就可以了。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+  "background": {
+    "scripts": [
+      "js/application.js",
+      "js/event.js"
+    ],
+    "persistent": true
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["&lt;all_urls&gt;"],
+      "js": [
+        "application.js",
+        "contentscript.js"
+      ],
+      "all_frames": true
+    }
+  ],
+   
+  "permissions": [
+    "tabs",
+    "storage"
+  ]
+}
+</code></pre></div></div>
+
+<p><strong>不要忘记在 <code class="language-plaintext highlighter-rouge">permissions</code> 里加入 <code class="language-plaintext highlighter-rouge">storage</code> 权限。</strong></p>
+
+<p>其它页面，则可以直接在其 HTML 文件中引用脚本。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;script type="text/javascript" src="application.js"&gt;&lt;/script&gt;
+</code></pre></div></div>
+
+<p>然后在各个页面的处理脚本中，这样使用</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>initOptions(function() {
+   // do something with options 
+});
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/183-sync-chrome-extension-options/';
+  this.page.identifier = '/post/183-sync-chrome-extension-options/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

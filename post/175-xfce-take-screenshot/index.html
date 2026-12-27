@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title> 在 XFCE 中使用截图工具</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title"> 在 XFCE 中使用截图工具</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-01-20 00:00:00 +0000">2014年01月20日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在 Ubuntu 中，我一直以来都是使用的 <a href="http://alternativeto.net/software/shutter/">Shutter</a> 作为主要的截图工具，它拥有超级多的截图方案，
+还内置了非常棒的图片编辑工具，可以方便的添加标注。但公司的机器比较垃圾，我甚至从 GNOME 
+换到了 XFCE，所以尽量去挑选一些比较精致的工具来使用，而且我对 Shutter 大部分的功能也用不上，
+于是卸载了 Shutter，准备换成 XFCE 的截图工具。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/70ed8617-c875-4b31-bff7-6d5f00e3c91d" alt="xfce-screenshoter" /></p>
+
+<p>在安装 XFCE 截图之前，先卸载掉 Shutter 和 GNOME 自带的截图工具</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo apt-get purge shutter
+sudo apt-get purge gnome-screenshot
+</code></pre></div></div>
+
+<p>然后顺手安装 XFCE 截图工具</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo apt-get install xfce4-screenshooter-plugin
+</code></pre></div></div>
+
+<p>XFCE 并没有默认的截图快捷键绑定，需要我们自己配置，可以使用 <strong>Application Finder</strong> 打开
+<strong>Keyboard</strong> 工具，在 <strong>Application Shortcuts</strong> 选项卡下添加下面的配置：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>xfce4-screenshooter -f  Print
+xfce4-screenshooter -w  Ctrl + Print
+xfce4-screenshooter -r  Shift + Print
+</code></pre></div></div>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e700e28d-38a5-41b0-b637-1f8c63a01951" alt="shortcuts" /></p>
+
+<p><strong>参考资料：</strong></p>
+
+<ul>
+  <li><a href="http://ubuntuforums.org/showthread.php?t=1716649">take a screenshot under XFCE</a></li>
+  <li><code class="language-plaintext highlighter-rouge">xfce4-screenshooter -h</code></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/175-xfce-take-screenshot/';
+  this.page.identifier = '/post/175-xfce-take-screenshot/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

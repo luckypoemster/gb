@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>windows下apache+mod_wsgi部署python web应用</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">windows下apache+mod_wsgi部署python web应用</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-01-31 00:00:00 +0000">2013年01月31日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>最近开发了一个 <a href="http://www.google.com/analytics/">Google Analytics</a> 相关的应用，但需要在 Windows 下部署，结合网上的相关经验，最终选择了 
+<code class="language-plaintext highlighter-rouge">apache+mod_wsgi</code> 这样的配置。</p>
+
+<h2 id="修改python应用">修改python应用</h2>
+
+<blockquote>
+  <p>Note that mod_wsgi requires that the WSGI application entry point be called ‘application’. If you want 
+to call it something else then you would need to configure mod_wsgi explicitly to use the other name.<br />
+<em>(via: <a href="https://code.google.com/p/modwsgi/wiki/QuickConfigurationGuide" title="Quick Configuration Guide">wiki</a>)</em></p>
+</blockquote>
+
+<p>因为 mod_wsgi 默认要求入口名称为 <code class="language-plaintext highlighter-rouge">application</code> 所以我们需要对自己的 python web 应用做一些修改。</p>
+
+<p>假设我们使用 <a href="flask.pocoo.org">flask</a> 搭建的应用，而默认的入口名称为 <code class="language-plaintext highlighter-rouge">app</code>， 建立一个 <code class="language-plaintext highlighter-rouge">wsgi_handler.wsgi</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>import sys, os
+sys.path.insert(0, os.path.dirname(__file__)) 
+from application import app as application
+</code></pre></div></div>
+
+<h2 id="下载安装-httpd">下载安装 httpd</h2>
+
+<p>应用的入口修改好之后，就需要安装 apache 和 mod_wsgi 了，<strong>我使用的是32位的系统，64位系统下载的安装包可能
+与32位的不同。</strong></p>
+
+<p>打开页面 <a href="http://apache.dataguru.cn//httpd/binaries/win32/">http://apache.dataguru.cn//httpd/binaries/win32/</a>，下载 <code class="language-plaintext highlighter-rouge">httpd-2.2.22-win32-x86-no_ssl.msi</code>，
+下载后运行程序，按提示安装，具体过程这里不详述。</p>
+
+<h2 id="安装并配置-mod_wsgi">安装并配置 mod_wsgi</h2>
+
+<p>目前 Windows 下对 python 支持的最好的应该就是 [mod_wsgi][mw] 了。</p>
+
+<p>下载 <a href="https://code.google.com/p/modwsgi/downloads/detail?name=mod_wsgi-win32-ap22py27-3.3.so">https://code.google.com/p/modwsgi/downloads/detail?name=mod_wsgi-win32-ap22py27-3.3.so</a></p>
+
+<p>将下载的文件重命名为 <code class="language-plaintext highlighter-rouge">mod_wsgi.so</code> 后移动到 apache 的 <code class="language-plaintext highlighter-rouge">modules</code> 目录:</p>
+
+<p>在 <code class="language-plaintext highlighter-rouge">conf/httpd.conf</code> 中加入如下配置</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LoadModule wsgi_module  modules/mod_wsgi.so
+</code></pre></div></div>
+
+<h2 id="配置应用-vhost">配置应用 vhost</h2>
+
+<p>在 <code class="language-plaintext highlighter-rouge">conf/httpd.conf</code> 中启用 vhosts 配置文件</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Virtual hosts
+Include conf/extra/httpd-vhosts.conf
+</code></pre></div></div>
+
+<p>编辑 <code class="language-plaintext highlighter-rouge">conf\extra\httpd-vhosts.conf</code> 删除无效的示例代码，并加入应用的配置</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NameVirtualHost *:5000
+&lt;VirtualHost *:5000&gt;
+    ServerName localhost 
+    WSGIScriptAlias / E:\Projects\ga-data\wsgi_handler.wsgi
+    &lt;Directory E:\Projects\ga-data&gt;
+            Order deny,allow
+            Allow from all
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;
+</code></pre></div></div>
+
+<p>其中 <code class="language-plaintext highlighter-rouge">E:\Projects\ga-data</code> 替换成应用真实的路径，<strong>尽量避免将应用放在中文或者有包含空格的路径中</strong></p>
+
+<p>接下来启动 Apache 并访问 <a href="http://localhost:5000">http://localhost:5000</a> 即可。</p>
+
+<h2 id="参考资料">参考资料</h2>
+
+<ul>
+  <li><a href="http://flask.pocoo.org/docs/deploying/mod_wsgi/">Flask Documentation - mod_wsgi (Apache)</a></li>
+  <li><a href="https://code.google.com/p/modwsgi/wiki/InstallationOnWindows">mod_wsgi wiki - Installation On Windows</a></li>
+  <li><a href="https://code.google.com/p/modwsgi/wiki/QuickConfigurationGuide">mod_wsgi wiki - Quick Configuration Guide</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/149-deploy-python-webapp-on-windows-with-apache-and-mod-wsgi/';
+  this.page.identifier = '/post/149-deploy-python-webapp-on-windows-with-apache-and-mod-wsgi/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

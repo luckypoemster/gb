@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Windows下设置删除文件不显示提示框</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Windows下设置删除文件不显示提示框</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2010-12-10 00:00:00 +0000">2010年12月10日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>帮女朋友整理文献，她把文献都存在 Gmail 的草稿箱里面，我每整理出来一篇，就 Discard Draft 了，
+后来我整理U盘时不小心将整理的文献都删掉了（之前设置了删除文件时不显示确认对话框），而且没有经过回收站，
+虽然尝试过数据恢复，但可耻的失败了，后来的事，你懂的。</p>
+
+<p>顺便说下 Windows XP 下设置删除文件不显示确认框的方法：</p>
+
+<p>打开 <strong>回收站</strong> 的 <strong>属性</strong> 对话框，取消 <strong>显示删除确认对话框</strong> 后点击确定。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/4343a19f-9690-4e8f-915d-e0a35f3c13c6" alt="回收站属性设置" /></p>
+
+<p>如果该项为灰色不可用，则先执行以下操作：</p>
+
+<ol>
+  <li>开始 &gt; 运行 &gt; 输入 <code class="language-plaintext highlighter-rouge">gpedit.msc</code> 打开 <strong>组策略</strong></li>
+  <li>依次展开 用户配置 &gt; 管理模板 &gt; Windows组件 &gt; Windows资源管理器</li>
+  <li>在右侧列表中 <strong>禁用</strong> 掉 <strong>不要将已删除的文件移至回收站</strong> 和 <strong>删除文件时显示确认对话框</strong></li>
+</ol>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/a370fa84-b102-47b0-b95b-dc18a03ffb6a" alt="Windows删除文件" /></p>
+
+<p><strong>不要将已删除的文件移至回收站</strong> 最好禁用掉，万一悲剧一下，得不偿失呀，如果想直接删除，可以按住 <code class="language-plaintext highlighter-rouge">Shift</code> 键再删除。</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#windows" class="tag">Windows</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/42-delete-without-confirm-in-windows/';
+  this.page.identifier = '/post/42-delete-without-confirm-in-windows/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

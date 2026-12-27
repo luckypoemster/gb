@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PyCharm 中配置 python 库的导入路径</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">PyCharm 中配置 python 库的导入路径</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-10-29 00:00:00 +0000">2012年10月29日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="http://www.jetbrains.com/pycharm/">PyCharm</a> 是一个非常棒的 Python IDE，它提供了完整的项目开发、调试、版本控制、代码着色、自动完成等功能，
+比 <a href="http://pydev.org/">PyDev</a> 好用不是一点半点。</p>
+
+<p>之前朋友申请了一个 PyCharm 了的开源授权帐号，我从而有幸用到如此强大的 Python IDE，用于开发 Python 项目，非常高效。</p>
+
+<p>这里介绍一个 PyCharm 的小技巧。</p>
+
+<p>对于我们通过 <code class="language-plaintext highlighter-rouge">sys.path.insert(...)</code> 导入的库，PyCharm 自然是无法识别的，编辑器会提示错误。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/4835bcef-1aaf-4224-81e3-1414b281e227" alt="pycharm-error" /></p>
+
+<blockquote>
+  <p>Unresolved reference ‘scriptfan’ less… (Ctrl+F1) This inspection detects names that should resolve but don’t. 
+Due to dynamic dispatch and duck typing, this is possible in a limited but useful number of cases. Top-level 
+and class-level items are supported better than instance items.</p>
+</blockquote>
+
+<p>解决这样的问题，可以通过更改项目的配置项来解决。</p>
+
+<p>打开 <strong>File -&gt; Settings -&gt; Project Settings -&gt; Python Intercepter -&gt; Python Intercepters</strong> 在 <strong>Paths</strong> 
+选项卡的列表中添加自定义的导入路径即可。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/37364871-ac7e-408d-9b32-d9b5647be149" alt="配置路径" /></p>
+
+<p>应用配置后，即可消除 Unresolved Reference 错误。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/140-pycharm-setup-package-path/';
+  this.page.identifier = '/post/140-pycharm-setup-package-path/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

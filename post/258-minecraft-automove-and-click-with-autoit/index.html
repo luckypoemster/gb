@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AutoIt 实现 MineCraft 自动行走长按鼠标左右键</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">AutoIt 实现 MineCraft 自动行走长按鼠标左右键</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2024-10-12 00:00:00 +0000">2024年10月12日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><img src="https://github.com/user-attachments/assets/576027e3-7cdd-4d20-8d1a-95eb1b24f0bd" alt="Minecraft 洞穴" /></p>
+
+<p>玩我的世界已经有很多年了，虽然版本更新了很多，但是最喜欢的玩法还是探索天然洞穴，现在的版本，洞穴太丰富了，彻底清空一个洞穴，往往需要花费我几个月的时间，挖矿，赶路，自然都变成了一件异乎频繁的操作。</p>
+
+<p>为了解放双手，我自己写了一个 <a href="https://www.autoitscript.com/site/autoit/">AutoIt</a>脚本，实现自动操作。</p>
+
+<p>主要功能：</p>
+
+<ul>
+  <li>按 <code class="language-plaintext highlighter-rouge">c</code> 键 开启/关闭 自动行走（主要用于赶路和游泳）</li>
+  <li>按 <code class="language-plaintext highlighter-rouge">[</code> 键 开启/关闭 长按鼠标左键（用于挖矿和砍树）</li>
+  <li>按 <code class="language-plaintext highlighter-rouge">]</code> 键 开启/关闭 长按鼠标右键（用于铺路和开垦农田）</li>
+</ul>
+
+<p>脚本源码：</p>
+
+<pre><code class="language-au3">#cs ----------------------------------------------------------------------------
+
+ AutoIt Version: 3.3.16.0
+ Author:         greatghoul
+
+ Script Function:
+	Minecraft auto right click &amp; left click &amp; move
+
+#ce ----------------------------------------------------------------------------
+
+; Script Start - Add your code below here
+
+#include &lt;WinAPIProc.au3&gt;
+
+Local $mouseDown = Null
+Local $moving = False
+
+While 1
+	If IsGameActive() Then
+		HotKeySet("[", "ToggleMouseLeftDown")
+		HotKeySet("]", "ToggleMouseRightDown")
+		HotKeySet("c", "ToggleAutoWalk")
+	Else
+		HotKeySet("[")
+		HotKeySet("]")
+		HotKeySet("c")
+	EndIf
+
+	Sleep(100)
+WEnd
+
+Func ToggleMouseLeftDown()
+	ConsoleWrite("[ pressed" &amp; @CRLF)
+	If $mouseDown Then
+		SendMouseUp()
+	Else
+		SendMouseDown("Left")
+	EndIf
+EndFunc
+
+Func ToggleMouseRightDown()
+	If $mouseDown Then
+		SendMouseUp()
+	Else
+		SendMouseDown("Right")
+	EndIf	
+EndFunc
+
+Func ToggleAutoWalk()
+	If $moving Then
+		Send("{w up}")
+		$moving = False
+	Else
+		Send("{w down}")
+		$moving = True
+	EndIf	
+EndFunc
+
+Func IsGameActive()
+	Local $processName = _WinAPI_GetProcessName(WinGetProcess("[ACTIVE]"))
+	Return $processName == "javaw.exe"
+EndFunc
+
+Func SendMouseDown($button)
+	MouseDown($button)
+	$mouseDown = $button
+	ConsoleWrite("Mouse is down: " &amp; $mouseDown &amp; @CRLF)
+EndFunc
+
+Func SendMouseUp()
+	MouseUp($mouseDown)
+	ConsoleWrite("Mouse is up: " &amp; $mouseDown &amp; @CRLF)
+	$mouseDown = Null
+EndFunc
+</code></pre>
+
+<p>安装 AutoIt 后，将脚本保存为 <code class="language-plaintext highlighter-rouge">Minecraft.au3</code> 后双击文件即可运行，我对脚本做了优化，如果没有激活游戏窗口，快捷键是不会起作用的。</p>
+
+<p>我玩的 Java 版，如果是其它版本的 MC，需要自己修改 <code class="language-plaintext highlighter-rouge">IsGameActive</code> 方法里面的进程名。</p>
+
+<p>具体游玩中，我发现其实 <code class="language-plaintext highlighter-rouge">[</code> 和 <code class="language-plaintext highlighter-rouge">]</code> 离得比较远，所以我给我的罗技鼠标也单独设置了快捷键，挖起来非常方便。
+<img src="https://github.com/user-attachments/assets/ca2eafed-a0ee-44e8-9036-7a1de28dfce7" alt="鼠标快捷键设定" /></p>
+
+<p>对于自动行走，我之前有用一个叫 <a href="https://www.curseforge.com/minecraft/mc-mods/ydms-auto-run">YDM’s Auto-Run</a> 的 Mod，除了不能更改快捷键外，其实也蛮方便的。 YDM’s Auto-Run 的快捷键是 <code class="language-plaintext highlighter-rouge">v</code> ，而我安装的 <a href="https://www.curseforge.com/minecraft/mc-mods/travelers-backpack">Traveler’s Backpack</a>  的快捷键是 <code class="language-plaintext highlighter-rouge">b</code> ，两个离得太近了，好几次我打开背包时误触，自动跑到悬崖下面摔死了（虽然关闭了死亡掉落，但是得重跑很多路就很烦）</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#automation" class="tag">Automation</a>
+        
+          <a href="#minecraft" class="tag">Minecraft</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/258-minecraft-automove-and-click-with-autoit/';
+  this.page.identifier = '/post/258-minecraft-automove-and-click-with-autoit/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

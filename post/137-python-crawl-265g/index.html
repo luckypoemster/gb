@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>python批量下载265g美图</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">python批量下载265g美图</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-09-27 00:00:00 +0000">2012年09月27日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>看到同事看某游戏网站的<a href="http://bg.265g.com/1209/114289.html">游戏MM宣传</a>，尺度很大，不过现在的这些图集的帖子，一般都是多多分页来拉流量，
+一页就只能看一两张图，很是麻烦，于是打算使用 python 抓取 <a href="http://bg.265g.com/yxmn/">http://bg.265g.com/yxmn/</a> 中的美图。</p>
+
+<p>对于图片抓取，其实过程很简单：</p>
+
+<ol>
+  <li>抓取第一页，获取标题及当页图片</li>
+  <li>获取下一页地址，下载该页源码并获取图片</li>
+  <li>重复步骤2直至最后一页</li>
+</ol>
+
+<p>因为是单文件脚本，所以不打算非 python 标准库，所以只能使用文件分析利器 – <a href="http://deerchao.net/tutorials/regex/regex.htm">正则表达式</a></p>
+
+<h2 id="代码">代码：</h2>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#-*- coding: utf-8 -*-
+</span><span class="kn">import</span> <span class="n">urllib</span><span class="p">,</span> <span class="n">re</span><span class="p">,</span> <span class="n">os</span><span class="p">,</span> <span class="n">argparse</span>
+
+<span class="n">RE_NEXT_URL</span> <span class="o">=</span> <span class="sa">ur</span><span class="sh">'</span><span class="s">&lt;a href=\"(?!javascript\:)([^\"]*?)</span><span class="sh">"</span><span class="s">&gt;下一页&lt;\/a&gt;</span><span class="sh">'</span>
+<span class="n">RE_PICTURE</span>  <span class="o">=</span> <span class="sa">ur</span><span class="sh">'</span><span class="s">&lt;p\s+(?:align=\"center\")&gt;\s*&lt;img.*?src=\"(.*?)\".*?\/?&gt;</span><span class="sh">'</span>
+<span class="n">RE_ARCTITLE</span> <span class="o">=</span> <span class="sa">ur</span><span class="sh">'</span><span class="s">var arctitle=\'(.*?)\';</span><span class="sh">'</span>
+
+<span class="k">def</span> <span class="nf">get_html</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">urllib</span><span class="p">.</span><span class="nf">urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">).</span><span class="nf">read</span><span class="p">().</span><span class="nf">decode</span><span class="p">(</span><span class="sh">'</span><span class="s">gbk</span><span class="sh">'</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">None</span>
+
+<span class="k">def</span> <span class="nf">get_next_url</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">html</span><span class="p">):</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="nf">search</span><span class="p">(</span><span class="n">RE_NEXT_URL</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">M</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">S</span><span class="p">)</span>
+    <span class="n">href</span> <span class="o">=</span> <span class="n">m</span> <span class="ow">and</span> <span class="n">m</span><span class="p">.</span><span class="nf">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">None</span>
+   
+    <span class="k">if</span> <span class="n">href</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">href</span><span class="p">.</span><span class="nf">startswith</span><span class="p">(</span><span class="sh">'</span><span class="s">/</span><span class="sh">'</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">re</span><span class="p">.</span><span class="nf">sub</span><span class="p">(</span><span class="sa">r</span><span class="sh">'</span><span class="s">(http\:\/\/[^\/]+)(.*)</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="se">\\</span><span class="s">1%s</span><span class="sh">'</span> <span class="o">%</span> <span class="n">href</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">re</span><span class="p">.</span><span class="nf">sub</span><span class="p">(</span><span class="sa">r</span><span class="sh">'</span><span class="s">([^\/]*)$</span><span class="sh">'</span><span class="p">,</span> <span class="n">href</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">None</span>
+
+<span class="k">def</span> <span class="nf">get_pictures</span><span class="p">(</span><span class="n">html</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">re</span><span class="p">.</span><span class="nf">findall</span><span class="p">(</span><span class="n">RE_PICTURE</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">M</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">S</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">get_title</span><span class="p">(</span><span class="n">html</span><span class="p">):</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="nf">search</span><span class="p">(</span><span class="n">RE_ARCTITLE</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">M</span><span class="o">|</span><span class="n">re</span><span class="p">.</span><span class="n">S</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">m</span> <span class="ow">and</span> <span class="n">m</span><span class="p">.</span><span class="nf">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">None</span>
+
+<span class="k">def</span> <span class="nf">download_pictures</span><span class="p">(</span><span class="n">dirname</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">html</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">picture</span> <span class="ow">in</span> <span class="nf">get_pictures</span><span class="p">(</span><span class="n">html</span><span class="p">):</span>
+        <span class="k">print</span> <span class="sh">'</span><span class="s">Downloading</span><span class="sh">'</span><span class="p">,</span> <span class="n">picture</span><span class="p">,</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">dirname</span><span class="p">,</span> <span class="n">picture</span><span class="p">.</span><span class="nf">split</span><span class="p">(</span><span class="sh">'</span><span class="s">/</span><span class="sh">'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">resp</span> <span class="o">=</span> <span class="n">urllib</span><span class="p">.</span><span class="nf">urlopen</span><span class="p">(</span><span class="n">picture</span><span class="p">)</span>
+            <span class="nf">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="sh">'</span><span class="s">wb+</span><span class="sh">'</span><span class="p">).</span><span class="nf">write</span><span class="p">(</span><span class="n">resp</span><span class="p">.</span><span class="nf">read</span><span class="p">())</span>
+            <span class="k">print</span> <span class="sh">'</span><span class="s"> [DONE]</span><span class="sh">'</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">print</span> <span class="sh">'</span><span class="s"> [FAIL]</span><span class="sh">'</span>
+    
+    <span class="n">next_url</span> <span class="o">=</span> <span class="nf">get_next_url</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">html</span><span class="p">)</span>
+    <span class="k">print</span> <span class="sh">'</span><span class="s">Fetching:</span><span class="sh">'</span><span class="p">,</span> <span class="n">next_url</span>
+    <span class="n">html</span> <span class="o">=</span> <span class="n">next_url</span> <span class="ow">and</span> <span class="nf">get_html</span><span class="p">(</span><span class="n">next_url</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">None</span>
+    <span class="n">html</span> <span class="ow">and</span> <span class="nf">download_pictures</span><span class="p">(</span><span class="n">dirname</span><span class="p">,</span> <span class="n">next_url</span><span class="p">,</span> <span class="n">html</span><span class="p">)</span>
+    
+<span class="k">def</span> <span class="nf">execute</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+    <span class="k">print</span> <span class="sh">'</span><span class="s">Fetching %s</span><span class="sh">'</span> <span class="o">%</span> <span class="n">url</span>
+    <span class="n">html</span> <span class="o">=</span> <span class="nf">get_html</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">html</span> <span class="ow">and</span> <span class="nf">get_title</span><span class="p">(</span><span class="n">html</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">None</span>
+    <span class="k">print</span> <span class="sh">'</span><span class="s">Title:</span><span class="sh">'</span><span class="p">,</span> <span class="n">title</span>
+    <span class="n">dirname</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="nf">sub</span><span class="p">(</span><span class="sa">r</span><span class="sh">'</span><span class="s">\/</span><span class="sh">'</span><span class="p">,</span> <span class="sh">''</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+    <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">exists</span><span class="p">(</span><span class="n">dirname</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="p">.</span><span class="nf">mkdir</span><span class="p">(</span><span class="n">dirname</span><span class="p">)</span>
+    <span class="n">title</span> <span class="ow">and</span> <span class="nf">download_pictures</span><span class="p">(</span><span class="n">dirname</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">html</span><span class="p">)</span>
+    <span class="n">os</span><span class="p">.</span><span class="nf">system</span><span class="p">(</span><span class="sh">'</span><span class="s">nautilus </span><span class="sh">"</span><span class="s">%s</span><span class="sh">"'</span> <span class="o">%</span> <span class="n">dirname</span><span class="p">.</span><span class="nf">encode</span><span class="p">(</span><span class="sh">'</span><span class="s">utf-8</span><span class="sh">'</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="sh">'</span><span class="s">__main__</span><span class="sh">'</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="p">.</span><span class="nc">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="sh">'</span><span class="s">Download 265g.com pictures.</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="p">.</span><span class="nf">add_argument</span><span class="p">(</span><span class="sh">'</span><span class="s">url</span><span class="sh">'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="sh">'</span><span class="s">Start url</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="p">.</span><span class="nf">parse_args</span><span class="p">()</span>
+    <span class="nf">execute</span><span class="p">(</span><span class="n">args</span><span class="p">.</span><span class="n">url</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="用法">用法：</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ python 265g_pics.py http://bg.265g.com/1209/114289.html
+</code></pre></div></div>
+
+<h2 id="注意">注意：</h2>
+
+<p>此段仅在 ubuntu 下测试过，如果没有安装 <a href="http://projects.gnome.org/nautilus/">nautilus</a>，将如下代码注释即可。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>os.system('nautilus "%s"' % dirname.encode('utf-8'))
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/137-python-crawl-265g/';
+  this.page.identifier = '/post/137-python-crawl-265g/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

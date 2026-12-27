@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ask and learn</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="row">
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/28-validate-file-name-with-regex/">用正则验证文件名是否合法(仅限win平台)</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      的 java 中用到文件操作时，经常要验证文件名是否合法。
+我以前都是用 File 类的 createNewFile() 方法。当然，这个方法的确很管用，但当要批量验证时，总不能一个个创建文件吧。
+
+于是想到了正则, 正则匹配的开销比创建文件小了不知道多少倍。Google 了一下 Window...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/28-validate-file-name-with-regex/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2009年03月14日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/27-filenamefilter/">FileNameFilter接口应用 - 指定多个扩展名过滤规则</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      学 java 的经常会写一些 FileNamesFilter 以方面自已获取文件列表.
+捉摩了下这个接口.也写了一个自已的应用来获取能匹配扩展名列表的文件集合.
+大家 pp 。
+
+用匿名实现
+
+/**
+ * Returns a list of files that the extension ...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/27-filenamefilter/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2009年03月14日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/26-java-splash-window/">Java启动画面类</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      最近编写了几个 java 桌面程序,打成jar后启动速度不是很理想,很长一段时间主窗口才能完全加载，于是想到加一个启动画面。
+在网上找了好久也没有找到一个满意的，于是自已写了一个，虽然简陋，但好歹可以用。
+
+构造方法：
+
+public GSplashWindow(String imgPath)...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/26-java-splash-window/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2009年02月23日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/25-remove-openoffice-field-shadings/">去掉 OpenOffice 中讨厌的灰格子</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      复制网页内容到 openoffice 时，有时会出现如下图的一些灰格子，非常影响阅读。
+这些灰格子是所谓的 Field Shadings，具体怎么翻译就不知道了.
+
+
+
+你可以通过 Options &gt; OpenOffice.org &gt; Appearance &gt; Text Do...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/25-remove-openoffice-field-shadings/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2009年02月18日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/24-100li/">经典c语言100例第3题新解法</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      最近室友突然对c语言100例感兴趣了，其中有这个一个例子。
+
+
+  【程序3】
+
+  题目：一个整数，它加上100后是一个完全平方数，再加上168又是一个完全平方数，请问该数是多少？
+
+  1.程序分析：在10万以内判断，先将该数加上100后再开方，再将该数加上268后再开方，如果开方后的结果...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/24-100li/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2008年11月28日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+
+<div class="paginator">
+  
+    <a href="/page/51/" class="btn btn-default">&laquo; 上一页</a>
+  
+  
+    <a href="/page/53/" class="btn btn-default">下一页 &raquo;</a>
+  
+</div>
+
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

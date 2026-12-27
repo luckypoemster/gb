@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SAE 中 Flask Blueprint 指定 template folder 无效问题分析</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">SAE 中 Flask Blueprint 指定 template folder 无效问题分析</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-12-01 00:00:00 +0000">2011年12月01日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>之前的 <a href="https://anl.gg/post/94-issue-flask-blueprint-template-folder-not-work-solved">解决 SAE 中 Flask Blueprint 指定 template folder 无效问题</a> 的方案中，是使用 <code class="language-plaintext highlighter-rouge">render_template_string()</code> 间接
+实现 <code class="language-plaintext highlighter-rouge">render_template()</code>，但是这一方案有一个很大的缺陷，就是会丢失 <code class="language-plaintext highlighter-rouge">jinja</code> 模板的一些特性，比如继承，<code class="language-plaintext highlighter-rouge">include</code> 等一些
+相关路径的操作，而且还要手动处理编码问题。</p>
+
+<p>在 flask 的邮件列表中，有一个比较细致的讨论 <a href="http://flask.pocoo.org/mailinglist/archive/2011/9/17/templates-for-blueprints/#b383c6c41f5bef3152cd7a179385d95b">Templates for blueprints</a> 以及 <a href="http://stackoverflow.com/a/8198325/260793">SO 中的规避的方案</a>：</p>
+
+<blockquote>
+  <p>Two options come to mind.</p>
+
+  <ul>
+    <li>Rename each of the index.html files to be unique (e.g. admin.html and main.html).</li>
+    <li>In each of the template folders, put each of the templates in a subdirectory of 
+the blueprint folder and then call the template using that subdirectory. 
+Your admin template, for example, would be <code class="language-plaintext highlighter-rouge">yourapp/admin/pages/admin/index.html</code>, 
+and then called from within the blueprint as <code class="language-plaintext highlighter-rouge">render_template('admin/index.html')</code>.</li>
+  </ul>
+</blockquote>
+
+<p>其实在<a href="http://flask.pocoo.org/docs/blueprints/#templates">官方的文档</a>中描述的也很明确：</p>
+
+<blockquote>
+  <p>The template folder is added to the searchpath of templates but with a lower priority 
+than the actual application’s template folder.</p>
+
+  <p>模板目录会添加到模板搜索路径中，但是相比于 app 的模板目录, 它的优先级比较低。</p>
+</blockquote>
+
+<p>在 <code class="language-plaintext highlighter-rouge">blueprint</code> 中请求 <code class="language-plaintext highlighter-rouge">render_template()</code> 时，<code class="language-plaintext highlighter-rouge">flask</code> 会优先搜索 <code class="language-plaintext highlighter-rouge">app</code> 的 <code class="language-plaintext highlighter-rouge">template_folder</code> 下的模板，
+如果找不到，再到其它路径中找。</p>
+
+<p>这个过程在 SAE 中会出一个问题：app 的 <code class="language-plaintext highlighter-rouge">template_folder</code> 不存在，那 SAE 在访问默认 <code class="language-plaintext highlighter-rouge">template_dir</code>，也就是 <code class="language-plaintext highlighter-rouge">templates</code> 
+目录时，会如 <a href="https://github.com/nkchenz">nkchenz</a> 所言，<a href="https://github.com/SAEPython/saepythondevguide/issues/2#issuecomment-2959987">报一个IOError</a>。</p>
+
+<p>比如我的应用根目录中根本 <code class="language-plaintext highlighter-rouge">templates</code> 文件夹，SAE 在试图访问 <code class="language-plaintext highlighter-rouge">..../greatghoul/1/templates/index.html</code> 时，就会 <code class="language-plaintext highlighter-rouge">IOError</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IOError: Permission denied: /data1/www/htdocs/562/greatghoul/1/templates/index.html
+</code></pre></div></div>
+
+<p>如果你建立一个空的 <code class="language-plaintext highlighter-rouge">templates</code> 目录，<code class="language-plaintext highlighter-rouge">flask</code> 便不会报错了，不过这还是不能解决模板搜索路径优先级的问题。</p>
+
+<p>我们先看下下 <code class="language-plaintext highlighter-rouge">flask</code> 对于优先级的处理:</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">DispatchingJinjaLoader</span><span class="p">(</span><span class="n">BaseLoader</span><span class="p">):</span>
+    <span class="sh">"""</span><span class="s">A loader that looks for templates in the application and all
+    the blueprint folders.
+    </span><span class="sh">"""</span>
+
+    <span class="c1"># ...
+</span>
+    <span class="k">def</span> <span class="nf">_iter_loaders</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">template</span><span class="p">):</span>
+        <span class="n">loader</span> <span class="o">=</span> <span class="n">self</span><span class="p">.</span><span class="n">app</span><span class="p">.</span><span class="n">jinja_loader</span>
+        <span class="k">if</span> <span class="n">loader</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">loader</span><span class="p">,</span> <span class="n">template</span>
+
+        <span class="c1"># old style module based loaders in case we are dealing with a
+</span>        <span class="c1"># blueprint that is an old style module
+</span>        <span class="k">try</span><span class="p">:</span>
+            <span class="n">module</span><span class="p">,</span> <span class="n">local_name</span> <span class="o">=</span> <span class="n">posixpath</span><span class="p">.</span><span class="nf">normpath</span><span class="p">(</span><span class="n">template</span><span class="p">).</span><span class="nf">split</span><span class="p">(</span><span class="sh">'</span><span class="s">/</span><span class="sh">'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">blueprint</span> <span class="o">=</span> <span class="n">self</span><span class="p">.</span><span class="n">app</span><span class="p">.</span><span class="n">blueprints</span><span class="p">[</span><span class="n">module</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="nf">blueprint_is_module</span><span class="p">(</span><span class="n">blueprint</span><span class="p">):</span>
+                <span class="n">loader</span> <span class="o">=</span> <span class="n">blueprint</span><span class="p">.</span><span class="n">jinja_loader</span>
+                <span class="k">if</span> <span class="n">loader</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+                    <span class="k">yield</span> <span class="n">loader</span><span class="p">,</span> <span class="n">local_name</span>
+        <span class="nf">except </span><span class="p">(</span><span class="nb">ValueError</span><span class="p">,</span> <span class="nb">KeyError</span><span class="p">):</span>
+            <span class="k">pass</span>
+
+        <span class="k">for</span> <span class="n">blueprint</span> <span class="ow">in</span> <span class="n">self</span><span class="p">.</span><span class="n">app</span><span class="p">.</span><span class="n">blueprints</span><span class="p">.</span><span class="nf">itervalues</span><span class="p">():</span>
+            <span class="n">loader</span> <span class="o">=</span> <span class="n">blueprint</span><span class="p">.</span><span class="n">jinja_loader</span>
+            <span class="k">if</span> <span class="n">loader</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+                <span class="k">yield</span> <span class="n">loader</span><span class="p">,</span> <span class="n">template</span>
+</code></pre></div></div>
+
+<p>通过代码可以看出来，搜索顺序为 <code class="language-plaintext highlighter-rouge">app -&gt; module(不推荐使用) -&gt; 各blurprint</code> ，给人的感觉是，<code class="language-plaintext highlighter-rouge">blueprint</code> 的模板设置，就像
+皇宫的二线嫔妃一样，正宫娘娘享受完了皇帝，才有她们的份。</p>
+
+<p>很明显 <code class="language-plaintext highlighter-rouge">app</code> 的优先级是最高的，那我们是不是可以在请求之前，将 <code class="language-plaintext highlighter-rouge">app</code> 的 <code class="language-plaintext highlighter-rouge">jinja_loader</code> 引用，更新为当前 <code class="language-plaintext highlighter-rouge">blueprint</code> 
+的 <code class="language-plaintext highlighter-rouge">jinja_loader</code> 呢?</p>
+
+<p>尝试后,不负责任的说,是可行的:</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">home</span> <span class="o">=</span> <span class="nc">Blueprint</span><span class="p">(</span><span class="sh">'</span><span class="s">home</span><span class="sh">'</span><span class="p">,</span> <span class="n">__name__</span><span class="p">,</span> 
+        <span class="n">url_prefix</span><span class="o">=</span><span class="sh">'</span><span class="s">/</span><span class="sh">'</span><span class="p">,</span>
+        <span class="n">static_folder</span><span class="o">=</span><span class="sh">'</span><span class="s">static</span><span class="sh">'</span><span class="p">,</span>
+        <span class="n">template_folder</span><span class="o">=</span><span class="sh">'</span><span class="s">templates</span><span class="sh">'</span><span class="p">)</span>
+
+<span class="nd">@home.before_request</span>
+<span class="k">def</span> <span class="nf">before_request</span><span class="p">():</span>  
+    <span class="c1"># 使用当前blueprint的jinja_loader替代app的jinja_loader
+</span>    <span class="n">ctx</span> <span class="o">=</span> <span class="n">_request_ctx_stack</span><span class="p">.</span><span class="n">top</span>
+    <span class="n">ctx</span><span class="p">.</span><span class="n">app</span><span class="p">.</span><span class="n">jinja_loader</span> <span class="o">=</span> <span class="n">home</span><span class="p">.</span><span class="n">jinja_loader</span>
+</code></pre></div></div>
+
+<p>这样在调用 <code class="language-plaintext highlighter-rouge">render_template()</code> 方法时，实际作用的 <code class="language-plaintext highlighter-rouge">jinja_loader</code> 是当前请求的<code class="language-plaintext highlighter-rouge">jinja_loader</code>，这样就会只优先读取当前 
+<code class="language-plaintext highlighter-rouge">blurprint</code> 下的模板文件了。</p>
+
+<p>但是我测试的只是单用户的情况，如果是多个用户并发访问，一个用户在访问 <code class="language-plaintext highlighter-rouge">blurprint</code> 时修改了 <code class="language-plaintext highlighter-rouge">app</code> 的 <code class="language-plaintext highlighter-rouge">jinja_loader</code> 
+引用，会不会影响到别的用户访问 <code class="language-plaintext highlighter-rouge">app</code> 时的模板处理行为？ 这个还需要考正。</p>
+
+<p>不过即使这种方法是可行的, 依然是不推荐使用的，因为它属于一种破坏性的行为，<strong>与其插上一手去影响 flask 的默认习惯，
+不如去适应它的哲学</strong>，采用官方推荐的方式布局应用。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#flask" class="tag">Flask</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/95-dive-into-sae-flask-blueprint-template-folder-not-work-issue/';
+  this.page.identifier = '/post/95-dive-into-sae-flask-blueprint-template-folder-not-work-issue/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

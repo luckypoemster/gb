@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chrome 划词翻译扩展 TransIt</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Chrome 划词翻译扩展 TransIt</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-12-30 00:00:00 +0000">2013年12月30日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <h2 id="无间断阅读">无间断阅读</h2>
+
+<p>在 <a href="https://plus.google.com/u/0/events/gallery/cbsicog4jbmbj12rircq5d9hg4c">西安 GDG DevFest 2013</a> 活动中，我和 <a href="http://weibo.com/yorzi" title="西安 Rubyists 组织者">andy</a> 聊到了目前我们用的 Chrome 翻译扩展进行划词翻译
+后都会在最<strong>显眼位</strong>置弹出翻译结果的浮层，甚至你还要手动关闭它，从而<strong>打断了阅读</strong>。</p>
+
+<p>我们只是想知道这个词的意思然后继续我们的阅读而已，甚至都不关心它怎么发音。所以，我们两个都需要一
+个对阅读打扰比较小的翻译扩展，正好 <a href="http://weibo.com/kingheaven" title="西安 GDG 组织者">david</a> 也有兴趣，所以后来我们专门聚了下，准备一起用业务时间做
+一个翻译扩展 <strong>TransIt</strong></p>
+
+<h2 id="transit">TransIt</h2>
+
+<p><strong>TransIt</strong> 是一款简单的划词翻译扩展，它的目的是划词翻译时尽可能的减小对阅读的影响。</p>
+
+<p>TransIt 目前的特性：</p>
+
+<ul>
+  <li>划词后在页面右上角显示简单的翻译结果，指定时间后自动消失</li>
+  <li>支持连续对多个单词进行划词翻译，翻译结果会顺序显示在页面上</li>
+  <li>在超链接上按住 Shift 键可以临时禁用该链接，方便对链接中的文本进行划词翻译</li>
+  <li>本地缓存已查询过的单词，再次查询时能够迅速返回翻译结果</li>
+  <li>可能通过设置开启/禁用页面划词、链接划词，也可以设置翻译结果显示的时间</li>
+  <li>更新设置后立即生效，不用再刷新页面</li>
+</ul>
+
+<p>扩展截图：</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/c2fddbc4-3892-4f36-93cd-93b915f28347" alt="image" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/c0f0d20f-e5b2-490f-b97e-7d6b679e122c" alt="image" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/ad3cbcf1-a385-4be9-83f1-1c5df845d385" alt="image" /></p>
+
+<p>扩展已经发布在 Webstore 上面</p>
+
+<p><a href="https://chrome.google.com/webstore/detail/transit/pfjipfdmbpbkcadkdpmacdcefoohagdc?utm_source=chrome-ntp-icon&amp;gl=CN&amp;hl=zh-CN">https://chrome.google.com/webstore/detail/transit/pfjipfdmbpbkcadkdpmacdcefoohagdc?utm_source=chrome-ntp-icon&amp;gl=CN&amp;hl=zh-CN</a></p>
+
+<p>欢迎试用，目前 TransIt 还有许多问题，我们会不断的改进它，如果你觉得它给你带来了便利或者它还有哪些缺陷，
+都欢迎在 Webstore 上进行反馈。</p>
+
+<h2 id="我们的团队">我们的团队</h2>
+
+<p>为了开发这个扩展，我们成立了<strong>微酷团队(Veaku)</strong>，以后还会给大家带来更多好用的小工具。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/172-transit-v1-released/';
+  this.page.identifier = '/post/172-transit-v1-released/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>给Chrome书签栏添加分隔线 </title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">给Chrome书签栏添加分隔线 </h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-04-23 00:00:00 +0000">2013年04月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>一直以来，Chrome 都没有像 Firefox 那样风骚的书签栏分隔线，以致管理仅以 favicon 显示的书签图标，显得杂乱无章。</p>
+
+<p><strong>杂乱的 Chrome 书签栏</strong></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/13cbba9c-b7fe-4436-a317-8953ed46ca6a" alt="Chrome Bookmarks" /></p>
+
+<p>如果能够使用像 Firefox 那样的分隔线来将书签分组，看起来就会有条理很多。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/f25cff96-4bb2-4f9b-bfc4-076d65abfddd" alt="Firefox Separator" /></p>
+
+<p>可惜的是， Chrome 并没有提供这样便利的功能，不过强大的网友却并不会因此而放弃，他们使用 favicon 模拟分隔线，效果很赞。</p>
+
+<p><strong>PS:</strong> 只要将书签的名称设置为空，则书签则只会以网站的图标显示，favicon 的实现就是利用了这一机制，将一个页面的图标设
+置为分隔线的样子，这样看起来就像一个分隔线了，太伟大了。</p>
+
+<p>访问 <a href="http://separator.mayastudios.com/">http://separator.mayastudios.com/</a> ，将里面的 <strong>me</strong> 链接拖动至书签样，就可以轻松添加一个分隔线了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/37f68432-bf04-40e7-80d7-809b502b40a1" alt="Chrome Separator" /></p>
+
+<p>真是太赞了！</p>
+
+<p>这个网站还提供水平分隔线，不过是通过将书签名称设置为一排 <code class="language-plaintext highlighter-rouge">-</code> 来实现的，效果上就不如 Firefox 的赞了。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/155-chrome-bookmark-separator/';
+  this.page.identifier = '/post/155-chrome-bookmark-separator/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

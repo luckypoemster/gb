@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HTA中两种方法转码文本文件</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">HTA中两种方法转码文本文件</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-07-14 00:00:00 +0000">2011年07月14日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>web这方面编码是一个相当头疼的问题，这两种方法进行编码转换（ie only）</p>
+
+<h2 id="方法一借助-vbscript-进行编码转换">方法一：借助 vbscript 进行编码转换</h2>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;SCRIPT</span> <span class="na">language=</span><span class="s">"VBScript"</span> <span class="na">type=</span><span class="s">"text/VBScript"</span><span class="nt">&gt;</span>
+Function bytes2BSTR(vIn)
+    strReturn = ""
+    For i = 1 To LenB(vIn)
+        ThisCharCode = AscB(MidB(vIn,i,1))
+        If ThisCharCode <span class="nt">&lt;</span> <span class="err">&amp;</span><span class="na">H80</span> <span class="na">Then</span>
+            <span class="na">strReturn = </span><span class="s">strReturn</span> <span class="err">&amp;</span> <span class="na">Chr</span><span class="err">(</span><span class="na">ThisCharCode</span><span class="err">)</span>
+        <span class="na">Else</span>
+            <span class="na">NextCharCode = </span><span class="s">AscB(MidB(vIn,i+1,1))</span>
+            <span class="na">strReturn = </span><span class="s">strReturn</span> <span class="err">&amp;</span> <span class="na">Chr</span><span class="err">(</span><span class="na">CLng</span><span class="err">(</span><span class="na">ThisCharCode</span><span class="err">)</span> <span class="na">*</span> <span class="err">&amp;</span><span class="na">H100</span> <span class="err">+</span> <span class="na">CInt</span><span class="err">(</span><span class="na">NextCharCode</span><span class="err">))</span>
+            <span class="na">i = </span><span class="s">i</span> <span class="err">+</span> <span class="err">1</span>
+        <span class="na">End</span> <span class="na">If</span>
+    <span class="na">Next</span>
+    <span class="na">bytes2BSTR = </span><span class="s">strReturn</span>
+<span class="na">End</span> <span class="na">Function</span>
+<span class="err">&lt;/</span><span class="na">script</span><span class="nt">&gt;</span>
+
+<span class="nt">&lt;script </span><span class="na">language=</span><span class="s">"javascript"</span><span class="nt">&gt;</span>
+<span class="kd">function</span> <span class="nf">GetData</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="nx">loadcontent</span><span class="p">.</span><span class="nx">innerText</span><span class="o">=</span><span class="nf">getDatal</span><span class="p">(</span><span class="dl">"</span><span class="s2">index.php</span><span class="dl">"</span><span class="p">)</span>
+    <span class="nf">setTimeout</span><span class="p">(</span><span class="dl">"</span><span class="s2">GetData()</span><span class="dl">"</span><span class="p">,</span><span class="mi">1000</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">function</span> <span class="nf">getDatal</span><span class="p">(</span><span class="nx">url</span><span class="p">){</span>  
+        <span class="kd">var</span> <span class="nx">xmlhttp</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ActiveXObject</span><span class="p">(</span><span class="dl">"</span><span class="s2">MSXML2.XMLHTTP.4.0</span><span class="dl">"</span><span class="p">);</span>
+        <span class="nx">xmlhttp</span><span class="p">.</span><span class="nf">open</span><span class="p">(</span><span class="dl">"</span><span class="s2">post</span><span class="dl">"</span><span class="p">,</span><span class="nx">url</span><span class="p">,</span><span class="kc">false</span><span class="p">);</span>   
+        <span class="nx">xmlhttp</span><span class="p">.</span><span class="nf">send</span><span class="p">();</span>              
+        <span class="k">return</span> <span class="nf">bytes2BSTR</span><span class="p">(</span><span class="nx">xmlhttp</span><span class="p">.</span><span class="nx">responsebody</span><span class="p">);</span>       
+        <span class="nx">xmlhttp</span><span class="o">=</span><span class="nx">nothing</span>
+<span class="p">}</span>  
+<span class="nt">&lt;/script&gt;</span>
+
+<span class="nt">&lt;BODY</span> <span class="na">onload=</span><span class="s">"javascript:GetData();"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;span</span> <span class="na">id=</span><span class="s">"loadcontent"</span><span class="nt">&gt;</span>数据载入中……<span class="nt">&lt;/span&gt;</span>
+<span class="nt">&lt;/BODY&gt;</span>
+</code></pre></div></div>
+
+<h2 id="方法二用adodbrecordset解决">方法二：用ADODB.RecordSet解决</h2>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;body</span> <span class="na">text=</span><span class="s">00ff00</span> <span class="na">bgcolor=</span><span class="s">black</span><span class="nt">&gt;&lt;/body&gt;</span>
+<span class="nt">&lt;script&gt;</span>
+    <span class="nx">xml</span><span class="o">=</span><span class="k">new</span> <span class="nc">ActiveXObject</span><span class="p">(</span><span class="dl">"</span><span class="s2">Microsoft.XmlHttp</span><span class="dl">"</span><span class="p">);</span>
+    <span class="nx">rs</span><span class="o">=</span><span class="k">new</span> <span class="nc">ActiveXObject</span><span class="p">(</span><span class="dl">"</span><span class="s2">ADODB.RecordSet</span><span class="dl">"</span><span class="p">);</span>
+    <span class="nx">xml</span><span class="p">.</span><span class="nf">open</span><span class="p">(</span><span class="dl">"</span><span class="s2">GET</span><span class="dl">"</span><span class="p">,</span><span class="dl">"</span><span class="s2">index.php</span><span class="dl">"</span><span class="p">,</span><span class="kc">false</span><span class="p">,</span><span class="dl">""</span><span class="p">,</span><span class="dl">""</span><span class="p">);</span>
+    <span class="nx">xml</span><span class="p">.</span><span class="nf">send</span><span class="p">();</span>
+    <span class="nx">rs</span><span class="p">.</span><span class="nx">fields</span><span class="p">.</span><span class="nf">append</span><span class="p">(</span><span class="dl">"</span><span class="s2">a</span><span class="dl">"</span><span class="p">,</span><span class="mi">201</span><span class="p">,</span><span class="mi">1</span><span class="p">);</span>
+    <span class="nx">rs</span><span class="p">.</span><span class="nf">open</span><span class="p">();</span>
+    <span class="nx">rs</span><span class="p">.</span><span class="nf">addNew</span><span class="p">();</span>
+    <span class="nf">rs</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="nf">appendChunk</span><span class="p">(</span><span class="nx">xml</span><span class="p">.</span><span class="nx">responseBody</span><span class="p">);</span>
+    <span class="nx">rs</span><span class="p">.</span><span class="nf">update</span><span class="p">();</span>
+    <span class="nb">document</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">innerText</span><span class="o">=</span><span class="nf">rs</span><span class="p">(</span><span class="dl">"</span><span class="s2">a</span><span class="dl">"</span><span class="p">).</span><span class="nx">value</span><span class="p">;</span>
+    <span class="nx">rs</span><span class="p">.</span><span class="nf">close</span><span class="p">();</span>
+    <span class="nb">document</span><span class="p">.</span><span class="nx">charset</span><span class="o">=</span><span class="dl">"</span><span class="s2">gbk</span><span class="dl">"</span><span class="p">;</span>
+<span class="nt">&lt;/script&gt;</span>
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/78-two-ways-to-convert-encodings-in-hta/';
+  this.page.identifier = '/post/78-two-ways-to-convert-encodings-in-hta/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

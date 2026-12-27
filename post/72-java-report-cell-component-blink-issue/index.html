@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>设置华表Cell插件外观时的“闪烁”问题</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">设置华表Cell插件外观时的“闪烁”问题</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-06-09 00:00:00 +0000">2011年06月09日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>使用<a href="http://www.cellsoft.cc/">华表Cell</a>插件时，经常要对插件的外观进行设置，比如说隐藏滚动条和页签什么的，这样就有一个问题了。</p>
+
+<p>在设置生效以前，插件的外观是默认的，设置使外观发生变化（一般是在文档加载完成时），插件会“闪”一下。</p>
+
+<p>解决这个问题有个比较简单的方法，就是初始时将插件设为隐藏</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;OBJECT</span> <span class="na">id=</span><span class="s">"Cell"</span> <span class="na">classid=</span><span class="s">"clsid:3F166327-8030-4881-8BD2-EA25350E574A"</span>
+    <span class="na">style=</span><span class="s">"HEIGHT: 100%; WIDTH: 100%; DISPLAY: NONE"</span><span class="nt">&gt;&lt;/OBJECT&gt;</span>
+</code></pre></div></div>
+
+<p>等设置完毕后，用js让它显示就行了。</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// ......</span>
+<span class="c1">// ......</span>
+<span class="nc">Cell</span><span class="o">.</span><span class="na">ShowSideLabel</span><span class="o">(</span><span class="mi">0</span><span class="o">,</span> <span class="mi">0</span><span class="o">);</span>
+<span class="c1">// 单元格A1获取焦点</span>
+<span class="nc">Cell</span><span class="o">.</span><span class="na">MoveToCell</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="mi">1</span><span class="o">);</span>
+<span class="c1">// 禁止修改数据</span>
+<span class="nc">Cell</span><span class="o">.</span><span class="na">ProtectSheet</span><span class="o">(</span><span class="mi">0</span><span class="o">,</span> <span class="err">''</span><span class="o">);</span>
+<span class="c1">// 设置完后再调用显示</span>
+<span class="nc">Cell</span><span class="o">.</span><span class="na">style</span><span class="o">.</span><span class="na">display</span> <span class="o">=</span> <span class="err">'</span><span class="n">block</span><span class="err">'</span><span class="o">;</span>
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/72-java-report-cell-component-blink-issue/';
+  this.page.identifier = '/post/72-java-report-cell-component-blink-issue/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

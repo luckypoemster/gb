@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ask and learn</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="row">
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/225-rspec-optional-loading-files/">RSpec 根据命令行参数选择性的加载</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      在运行 rspec 是，如果希望在指定了特定的命令行参数是才加载某个文件，或者执行某段代码，可以在代码中用 ARGV 来进行检测。
+
+比如
+
+rspec --format Rswag::Specs::SwaggerFormatter
+
+
+我希望在指定了 Rswag::Specs::Swagge...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/225-rspec-optional-loading-files/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2020年08月20日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/224-twitter-bookmarklet/">一个分享网页到 Twitter 的 Bookmarklet</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      Bookmarklet 是什么东西就不多作解释了，我之前用的一个分享页面到 twitter 的 bookmarklet 非常不好用，提取选中文本和解析网页标题时灵时不灵，Google 试用了一圈，也没有找到合适的，本来不是个什么复杂的东西，干脆自己写一个算了。
+
+(function() {
+ ...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/224-twitter-bookmarklet/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2020年02月06日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/223-rails-whenever-issue/">记一次排查 rails 项目 whenever 定时任务未运行问题</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      我的 Rails 项目中，设置了如下的 whenever 定时任务
+
+# config/schedule.rb
+
+every 1.hour do
+  runner "PostWeightUpdate.call"
+end
+
+
+添加日志，排查问题
+
+但是奇怪的是，部署到服务器后，定时任务从来都没有...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/223-rails-whenever-issue/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2020年02月06日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/222-capistrano-deploy-js-project/">使用 capistrano 实现本地编译部署 js 项目</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      最近一年多经历了两个前后端分离的产品，捷径社区 https://sharecuts.cn/ 和电鸭社区 https://eleduck.com/
+
+无一例外，都经历了 build 的烦恼，应用部署时需要 build，耗费很高的 CPU 和内存，但是应用跑起来后并不占用多少资源。这导致每次部署时...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/222-capistrano-deploy-js-project/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2019年11月27日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/221-two-js-problems-in-safari/">两则兼容老版本 Safari 的 JavaScript 问题记录</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      最近上线的远程工作者社区电鸭社区，是使用 nextjs 开发的，有的用户反馈在 safari 10 下面打开会报 500, 但其它浏览器却没有这个问题，有小伙伴给我报告了错误的控制台信息。
+
+TypeError: Attempted to assign to readonly property...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/221-two-js-problems-in-safari/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2019年11月19日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+
+<div class="paginator">
+  
+    <a href="/page/9/" class="btn btn-default">&laquo; 上一页</a>
+  
+  
+    <a href="/page/11/" class="btn btn-default">下一页 &raquo;</a>
+  
+</div>
+
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

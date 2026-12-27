@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>做一个记账应用 02 - 用 Automate 解析输入的文本</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">做一个记账应用 02 - 用 Automate 解析输入的文本</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-07-31 00:00:00 +0000">2022年07月31日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在<a href="https://anl.gg/post/249-build-a-ledger-app-01">上一步</a>中，我建立了 Notion 表格用于管理账目，并计划使用 Automate 来实现快速添加，提升记账的便捷性。</p>
+
+<p>比如 “早餐 7元 买饭”，自动解析出</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>项目：早餐
+金额： 7
+类型：买饭
+</code></pre></div></div>
+
+<p>然后再用结构化的信息去调用 Notion API, 本节我准备先做解析输入的文本这一步，先拿到数据，再考虑后续的步骤。</p>
+
+<p>我的主力手机是一部 Android 机，使用的自动化工具是我最喜欢的 <a href="https://play.google.com/store/apps/details?id=com.llamalab.automate&amp;hl=en&amp;gl=US">Automate</a>，当然也有其它选择，比如 <a href="https://tasker.joaoapps.com/">Tasker</a> 和 <a href="https://g.pro.autojs.org/">Auto.js</a>。如果你使用的是 iOS，可以尝试一下<a href="https://support.apple.com/zh-cn/guide/shortcuts/welcome/ios">快捷指令</a>，想当年，<a href="https://sharecuts.cn/">咱也玩过快捷指令</a>。</p>
+
+<p>Automate 是用“工作流”的形式组织自动化脚本的，优点是结构清晰，缺点吗，想要修改是非常痛苦，你得一个一个节点的挪动。期待哪天作者支持批量移动。</p>
+
+<h2 id="解析输入的文本">解析输入的文本</h2>
+
+<p>我使用 Automate 创建了一个Flow, 并加入了几个简单的步骤。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/3af60354-959f-4211-8bab-bb232a61782f" alt="image" /></p>
+
+<p>忽略掉 “Log Append” 的命令块，那是我用于调试的，其它的命令块分别为</p>
+
+<ol>
+  <li>
+    <p>显示一个输入框，接受用户（也就是我）输入文本</p>
+  </li>
+  <li>
+    <p>简单的清理一下文本，移除掉标点符号和空格（讯飞会自动加入句号什么的），简化解析</p>
+  </li>
+  <li>
+    <p>使用正则解析出项目、金额以及类型</p>
+  </li>
+</ol>
+
+<h3 id="1-显示输入框">1. 显示输入框</h3>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/5c52e8e8-3a43-41ec-bfd6-bf6ea90268d3" alt="image" /></p>
+
+<p>显示一个输入框，为了方便测试，我把默认值设置为 “早餐 7元 买饭。”，省得每次调试都要手动输入内容。</p>
+
+<p>这一步，我把输入的值保存在一个变量 <code class="language-plaintext highlighter-rouge">text</code> 里面，后面会用到。</p>
+
+<h3 id="2-清理文本">2. 清理文本</h3>
+
+<p>清理掉语音输入自动加的空格和标点等，这一步用了一个赋值命令。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/daa701f0-6a08-4036-b68a-0ab587e9b7b5" alt="image" /></p>
+
+<p>如果用编程语言表达的活，大致类似</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>text = text.replaceAll(/[，。 ]/, "")
+</code></pre></div></div>
+
+<p>对于 replaceAll，可以参考<a href="https://llamalab.com/automate/doc/function/replace_all.html">官方文档</a></p>
+
+<h3 id="3-正则匹配出结果">3. 正则匹配出结果</h3>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/4116a5c9-6516-4344-8007-e8c0bfbe9012" alt="image" /></p>
+
+<p>这一步对清理后的文本进行解析，用到的正则很简单。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findAll(text, "^(.*)(\\d+)元?(.*)$")
+</code></pre></div></div>
+
+<p>正则表达式中的三个括号分别代表：项目、金额以及类型，这里 <code class="language-plaintext highlighter-rouge">元?</code> 是为了兼容语音输入和自己手动输入，输入时“元”字可有可无（有时候周围人太多，可能不方便用语音输入，打字就没有必要专门多打一个字了）</p>
+
+<p>如果上一步没有做清理，那正则可能要变成下面这样，另外还得额外的去处理末尾句号。句号也可以用 <code class="language-plaintext highlighter-rouge">。?</code> 的方法去处理，不求完美，能工作就好。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findAll(text, "^\\s*(.*)\\s*(\\d+)\\s*元\\s*(.*)\\s*$")
+</code></pre></div></div>
+
+<h3 id="运行结果">运行结果</h3>
+
+<p>综合上面的处理，我们就可以拿到文本对应的结构化数据了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/4b7a2519-e4ed-4467-840b-42c373fff11b" alt="" /></p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>07-31 15:29:23.722 I 32366@1: Flow beginning
+07-31 15:29:23.722 I 32366@2: Dialog input?
+07-31 15:29:25.423 I 32366@5: Variable set
+07-31 15:29:25.425 U 32366@4: 早餐7元买饭
+07-31 15:29:25.425 I 32366@3: Variable set
+07-31 15:29:25.427 U 32366@6: 早餐7元买饭, 早餐, 7, 买饭
+07-31 15:29:25.429 I 32366@0: Stopped at end
+</code></pre></div></div>
+
+<p>最后得到的匹配结果是一个数组，可以用 matches[1] matches[2] matches[3] 分别取到正则中三个捕获组对应的内容。</p>
+
+<h3 id="参考资料">参考资料</h3>
+
+<ul>
+  <li>
+    <p><a href="https://deerchao.cn/tutorials/regex/regex.htm#grouping">正则表达式教程</a></p>
+  </li>
+  <li>
+    <p><a href="https://llamalab.com/automate/doc">Automate 官方文档</a></p>
+  </li>
+</ul>
+
+<h2 id="下一步">下一步</h2>
+
+<p>Notion 已经在之前的更新中开放了 API, 这使得他有了无限的可能，对于个人开发者而言，完全可以当一个数据库来使用了。</p>
+
+<p>这次拿到了结构化的数据，那么接下来就是调用 Notion API 创建记录的事情了。</p>
+
+<p>https://developers.notion.com/reference/post-page</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/15678eb5-5746-4bbf-9017-b3573c78fd13" alt="image" /></p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#regexp" class="tag">RegExp</a>
+        
+          <a href="#automation" class="tag">Automation</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/250-build-a-ledger-app-02/';
+  this.page.identifier = '/post/250-build-a-ledger-app-02/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

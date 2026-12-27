@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>python发送文件夹内容到邮箱</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">python发送文件夹内容到邮箱</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-12-03 00:00:00 +0000">2011年12月03日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>由于我经常需要备份文件夹下的内容到邮件里面，每个打开邮件，上传文件，发送，太过麻烦，其实每次发送的文件都是放在固定
+置的，只是邮件标题不同而已，于是用 python 为自己写了个发送文件到邮箱的小工具，在任意目录下执行该脚本，并指定邮件标
+，就将指定文件夹下的文件发送到邮箱中备份起来 。</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#!/usr/bin/env python
+# coding: utf-8
+</span>
+<span class="kn">from</span> <span class="n">smtplib</span> <span class="kn">import</span> <span class="n">SMTP</span><span class="p">,</span> <span class="n">quotedata</span><span class="p">,</span> <span class="n">CRLF</span><span class="p">,</span> <span class="n">SMTPDataError</span>
+<span class="kn">from</span> <span class="n">email.MIMEMultipart</span> <span class="kn">import</span> <span class="n">MIMEMultipart</span>
+<span class="kn">from</span> <span class="n">email.MIMEBase</span> <span class="kn">import</span> <span class="n">MIMEBase</span>
+<span class="kn">from</span> <span class="n">email.MIMEText</span> <span class="kn">import</span> <span class="n">MIMEText</span>
+<span class="kn">from</span> <span class="n">email</span> <span class="kn">import</span> <span class="n">Encoders</span>
+<span class="kn">from</span> <span class="n">sys</span> <span class="kn">import</span> <span class="n">stderr</span><span class="p">,</span> <span class="n">stdout</span>
+<span class="kn">import</span> <span class="n">os</span>
+<span class="kn">import</span> <span class="n">sys</span>
+
+<span class="k">class</span> <span class="nc">ExtendedSMTP</span><span class="p">(</span><span class="n">SMTP</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">data</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="nf">putcmd</span><span class="p">(</span><span class="sh">"</span><span class="s">data</span><span class="sh">"</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="n">repl</span><span class="p">)</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="nf">getreply</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">self</span><span class="p">.</span><span class="n">debuglevel</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="p">:</span> <span class="k">print</span> <span class="o">&gt;&gt;</span> <span class="n">stderr</span><span class="p">,</span> <span class="sh">"</span><span class="s">data:</span><span class="sh">"</span><span class="p">,</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">repl</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">!=</span> <span class="mi">354</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="nc">SMTPDataError</span><span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="n">repl</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="nf">quotedata</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">CRLF</span><span class="p">:</span>
+                <span class="n">q</span> <span class="o">=</span> <span class="n">q</span> <span class="o">+</span> <span class="n">CRLF</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="n">q</span> <span class="o">+</span> <span class="sh">"</span><span class="s">.</span><span class="sh">"</span> <span class="o">+</span> <span class="n">CRLF</span>
+
+            <span class="c1"># begin modified send code
+</span>            <span class="n">chunk_size</span> <span class="o">=</span> <span class="mi">2048</span>
+            <span class="n">bytes_sent</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="k">while</span> <span class="n">bytes_sent</span> <span class="o">!=</span> <span class="nf">len</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
+                <span class="n">chunk</span> <span class="o">=</span> <span class="n">q</span><span class="p">[</span><span class="n">bytes_sent</span><span class="p">:</span><span class="n">bytes_sent</span><span class="o">+</span><span class="n">chunk_size</span><span class="p">]</span>
+                <span class="n">self</span><span class="p">.</span><span class="nf">send</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                <span class="n">bytes_sent</span> <span class="o">+=</span> <span class="nf">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nf">hasattr</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="sh">"</span><span class="s">callback</span><span class="sh">"</span><span class="p">):</span>
+                    <span class="n">self</span><span class="p">.</span><span class="nf">callback</span><span class="p">(</span><span class="n">bytes_sent</span><span class="p">,</span> <span class="nf">len</span><span class="p">(</span><span class="n">q</span><span class="p">))</span>
+            <span class="c1"># end modified send code
+</span>
+            <span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="n">msg</span><span class="p">)</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="nf">getreply</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">self</span><span class="p">.</span><span class="n">debuglevel</span> <span class="o">&gt;</span><span class="mi">0</span> <span class="p">:</span> <span class="k">print</span><span class="o">&gt;&gt;</span><span class="n">stderr</span><span class="p">,</span> <span class="sh">"</span><span class="s">data:</span><span class="sh">"</span><span class="p">,</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="n">msg</span><span class="p">)</span>
+            <span class="nf">return </span><span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="n">msg</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">callback</span><span class="p">(</span><span class="n">progress</span><span class="p">,</span> <span class="n">total</span><span class="p">):</span>
+    <span class="n">percent</span> <span class="o">=</span> <span class="mf">100.</span> <span class="o">*</span> <span class="n">progress</span> <span class="o">/</span> <span class="n">total</span>
+    <span class="n">stdout</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="sh">'</span><span class="se">\r</span><span class="sh">'</span><span class="p">)</span>
+    <span class="n">stdout</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="sh">"</span><span class="s">%s bytes sent of %s [%2.0f%%]</span><span class="sh">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">progress</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">percent</span><span class="p">))</span>
+    <span class="n">stdout</span><span class="p">.</span><span class="nf">flush</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">percent</span> <span class="o">&gt;=</span> <span class="mi">100</span><span class="p">:</span> <span class="n">stdout</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="sh">'</span><span class="se">\n</span><span class="sh">'</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">sendmail</span><span class="p">(</span><span class="n">subject</span><span class="p">):</span>
+    <span class="n">MAIL_FROM</span> <span class="o">=</span> <span class="sh">'</span><span class="s">mymail@qq.com</span><span class="sh">'</span>
+    <span class="n">MAIL_TO</span> <span class="o">=</span> <span class="p">[</span><span class="sh">'</span><span class="s">mymail@qq.com</span><span class="sh">'</span><span class="p">]</span>
+    <span class="n">BAK_DIR</span> <span class="o">=</span> <span class="sh">'</span><span class="s">/path/to/bak/folder</span><span class="sh">'</span>
+
+    <span class="n">msg</span> <span class="o">=</span> <span class="nc">MIMEMultipart</span><span class="p">()</span>
+    <span class="n">msg</span><span class="p">[</span><span class="sh">'</span><span class="s">From</span><span class="sh">'</span><span class="p">]</span> <span class="o">=</span> <span class="n">MAIL_FROM</span>
+    <span class="n">msg</span><span class="p">[</span><span class="sh">'</span><span class="s">Subject</span><span class="sh">'</span><span class="p">]</span> <span class="o">=</span> <span class="n">subject</span>
+
+    <span class="n">msg</span><span class="p">.</span><span class="nf">attach</span><span class="p">(</span> <span class="nc">MIMEText</span><span class="p">(</span><span class="sh">'</span><span class="s">test send attachment</span><span class="sh">'</span><span class="p">)</span> <span class="p">)</span>
+    <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">os</span><span class="p">.</span><span class="nf">listdir</span><span class="p">(</span><span class="n">BAK_DIR</span><span class="p">):</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="nc">MIMEBase</span><span class="p">(</span><span class="sh">'</span><span class="s">application</span><span class="sh">'</span><span class="p">,</span> <span class="sh">"</span><span class="s">octet-stream</span><span class="sh">"</span><span class="p">)</span>
+        <span class="n">part</span><span class="p">.</span><span class="nf">set_payload</span><span class="p">(</span><span class="nf">open</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">BAK_DIR</span><span class="p">,</span> <span class="n">filename</span><span class="p">),</span><span class="sh">"</span><span class="s">rb</span><span class="sh">"</span><span class="p">).</span><span class="nf">read</span><span class="p">()</span> <span class="p">)</span>
+        <span class="n">Encoders</span><span class="p">.</span><span class="nf">encode_base64</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+        <span class="n">part</span><span class="p">.</span><span class="nf">add_header</span><span class="p">(</span><span class="sh">'</span><span class="s">Content-Disposition</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">attachment; filename=</span><span class="sh">"</span><span class="s">%s</span><span class="sh">"'</span> <span class="o">%</span> <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">basename</span><span class="p">(</span><span class="n">filename</span><span class="p">))</span>
+        <span class="n">msg</span><span class="p">.</span><span class="nf">attach</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">smtp</span> <span class="o">=</span> <span class="nc">ExtendedSMTP</span><span class="p">()</span>
+        <span class="n">smtp</span><span class="p">.</span><span class="n">callback</span> <span class="o">=</span> <span class="n">callback</span>
+        <span class="n">smtp</span><span class="p">.</span><span class="nf">connect</span><span class="p">(</span><span class="sh">'</span><span class="s">smtp.qq.com</span><span class="sh">'</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+        <span class="n">smtp</span><span class="p">.</span><span class="nf">login</span><span class="p">(</span><span class="sh">'</span><span class="s">mymail</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">mypwd</span><span class="sh">'</span><span class="p">)</span>
+        <span class="n">smtp</span><span class="p">.</span><span class="nf">sendmail</span><span class="p">(</span><span class="n">MAIL_FROM</span><span class="p">,</span> <span class="n">MAIL_TO</span><span class="p">,</span> <span class="n">msg</span><span class="p">.</span><span class="nf">as_string</span><span class="p">())</span>
+        <span class="n">smtp</span><span class="p">.</span><span class="nf">close</span><span class="p">()</span>
+        <span class="n">os</span><span class="p">.</span><span class="nf">system</span><span class="p">(</span><span class="sh">'</span><span class="s">rm -f %s/*</span><span class="sh">'</span> <span class="o">%</span> <span class="n">BAK_DIR</span><span class="p">)</span>
+    <span class="k">except</span> <span class="nb">Exception</span><span class="p">,</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">print</span> <span class="n">e</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="sh">'</span><span class="s">__main__</span><span class="sh">'</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nf">len</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">print</span> <span class="sh">'</span><span class="s">Please specific a subject</span><span class="sh">'</span>
+        <span class="k">print</span> <span class="sh">'</span><span class="s">Usage: send_files &lt;MAIL_SUBJECT&gt;</span><span class="sh">'</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nf">sendmail</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><strong>安装：</strong></p>
+
+<p>配置好收件人，发件人，smtp地址，用户名，密码及要发送文件所在的路径。</p>
+
+<p>将文件保存为 <code class="language-plaintext highlighter-rouge">send_files</code>，保存到 <code class="language-plaintext highlighter-rouge">/usr/bin</code> 下面。</p>
+
+<p>然后设置文件权限为可执行：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ chmod +x send_files
+</code></pre></div></div>
+
+<p><strong>用法：</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ send_files '邮件标题'
+</code></pre></div></div>
+
+<p>还带有进度条哦～～</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/96-send-files-in-dir-with-python/';
+  this.page.identifier = '/post/96-send-files-in-dir-with-python/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

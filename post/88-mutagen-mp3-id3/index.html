@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>python-mutagen操作MP3的ID3信息</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">python-mutagen操作MP3的ID3信息</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-09-15 00:00:00 +0000">2011年09月15日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>python 的 mutagen 库提供了便捷的 mp3 处理功能，操作 ID3 就像操作 dict 一样方便。</p>
+
+<p>值得一提的是，mutagen 的信息都是采用的 unicode，这样在处理不同语言的 ID3信息就很方便了。同事每个字段都是支持多值的。</p>
+
+<p>官方对于两个特性的描述：</p>
+
+<blockquote>
+  <p><strong>Unicode</strong> <a href="http://code.google.com/p/mutagen/wiki/Tutorial#Unicode">http://code.google.com/p/mutagen/wiki/Tutorial#Unicode</a></p>
+
+  <p>Mutagen has full Unicode support for all formats. When you assign text strings, we strongly recommend using Python 
+unicode objects rather than str objects. If you use str objects, Mutagen will assume they are in UTF-8.</p>
+
+  <p>(This does not apply to strings that must be interpreted as bytes, for example filenames. Those should be passed as 
+str objectss, and will remain str objects within Mutagen.)</p>
+
+  <p><strong>Multiple Values</strong></p>
+
+  <p>Most tag formats support multiple values for each key, so when you access then (e.g. audio[“title”]) you will get 
+a list of strings rather than a single one ([u”An example”] rather than u”An example”). Similarly, you can assign 
+a list of strings rather than a single one.</p>
+</blockquote>
+
+<p>下面是一个读写 ID3 信息的例子：</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#!/usr/bin/env python
+#-*- coding:utf-8 -*-
+</span>
+<span class="kn">from</span> <span class="n">mutagen.mp3</span> <span class="kn">import</span> <span class="n">MP3</span>
+<span class="kn">import</span> <span class="n">mutagen.id3</span>
+<span class="kn">from</span> <span class="n">mutagen.easyid3</span> <span class="kn">import</span> <span class="n">EasyID3</span>
+
+<span class="k">def</span> <span class="nf">print_id3</span><span class="p">(</span><span class="n">id3</span><span class="p">):</span>
+    <span class="k">print</span>
+    <span class="k">print</span> <span class="sh">'</span><span class="s">%-13s</span><span class="se">\t</span><span class="s">%s</span><span class="sh">'</span> <span class="o">%</span> <span class="p">(</span><span class="sh">'</span><span class="s">Field</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">Value</span><span class="sh">'</span><span class="p">)</span>
+    <span class="k">print</span> <span class="sh">'</span><span class="s">-</span><span class="sh">'</span> <span class="o">*</span> <span class="mi">70</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">id3info</span><span class="p">.</span><span class="nf">items</span><span class="p">():</span>
+        <span class="k">print</span> <span class="sh">'</span><span class="s">%-13s</span><span class="se">\t</span><span class="s">%s</span><span class="sh">'</span> <span class="o">%</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">and</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="sh">'</span><span class="s">__main__</span><span class="sh">'</span><span class="p">:</span>
+    <span class="n">id3info</span> <span class="o">=</span> <span class="nc">MP3</span><span class="p">(</span><span class="sa">u</span><span class="sh">'</span><span class="s">/home/greatghoul/Musics/刘若英/听说/It Just Be - 刘若英.mp3</span><span class="sh">'</span><span class="p">,</span> <span class="n">ID3</span><span class="o">=</span><span class="n">EasyID3</span><span class="p">)</span>
+    <span class="nf">print_id3</span><span class="p">(</span><span class="n">id3info</span><span class="p">)</span>
+
+    <span class="c1"># change the title.
+</span>    <span class="n">old_title</span> <span class="o">=</span> <span class="n">id3info</span><span class="p">[</span><span class="sh">'</span><span class="s">title</span><span class="sh">'</span><span class="p">]</span>
+    <span class="n">id3info</span><span class="p">[</span><span class="sh">'</span><span class="s">title</span><span class="sh">'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">u</span><span class="sh">'</span><span class="s">new title</span><span class="sh">'</span>
+    <span class="n">id3info</span><span class="p">.</span><span class="nf">save</span><span class="p">()</span>
+    <span class="nf">print_id3</span><span class="p">(</span><span class="n">id3info</span><span class="p">)</span>
+
+    <span class="c1"># change the title back.
+</span>    <span class="n">id3info</span><span class="p">[</span><span class="sh">'</span><span class="s">title</span><span class="sh">'</span><span class="p">]</span> <span class="o">=</span> <span class="n">old_title</span>
+    <span class="n">id3info</span><span class="p">.</span><span class="nf">save</span><span class="p">()</span>
+    <span class="nf">print_id3</span><span class="p">(</span><span class="n">id3info</span><span class="p">)</span><span class="o">&lt;/</span><span class="n">pre</span><span class="o">&gt;</span>
+</code></pre></div></div>
+
+<p>输出结果：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Field        	Value
+----------------------------------------------------------------------
+date         	2004-10-13 00:00:00
+tracknumber  	5
+album        	听说
+genre        	华语流行音乐【Chinese Pop Music】,流行音乐【Pop Music】
+artist       	刘若英
+title        	It Must Be
+
+Field        	Value
+----------------------------------------------------------------------
+date         	2004-10-13 00:00:00
+tracknumber  	5
+album        	听说
+genre        	华语流行音乐【Chinese Pop Music】,流行音乐【Pop Music】
+artist       	刘若英
+title        	new title
+
+Field        	Value
+----------------------------------------------------------------------
+date         	2004-10-13 00:00:00
+tracknumber  	5
+album        	听说
+genre        	华语流行音乐【Chinese Pop Music】,流行音乐【Pop Music】
+artist       	刘若英
+title        	It Must Be
+</code></pre></div></div>
+
+<p>然而奇怪的是，mutagen 用这种方法并无法读取出 ID3 的 comment 字段，这首mp3应该还有一个 comment 字段</p>
+
+<p><strong>WWW.TOP100.CN 巨鲸音乐网</strong></p>
+
+<p><strong>muagen 项目主页：</strong> <a href="http://code.google.com/p/mutagen/">http://code.google.com/p/mutagen/</a></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/88-mutagen-mp3-id3/';
+  this.page.identifier = '/post/88-mutagen-mp3-id3/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Struts2上传文件并限定文件类型和大小</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Struts2上传文件并限定文件类型和大小</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-12-24 00:00:00 +0000">2011年12月24日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="http://struts.apache.org/2.x/">Struts2</a> 为文件上传提供了非常使得的支持，你几乎不用至尊操作 io 流，就可以实现对文件的上传操作。其实为了跑起来 
+truts2，必须要引入一些 <a href="http://commons.apache.org/">apache-commons</a> 的包，这更为文件操作提供了捷径，完全没有必要自己去操作流并处理 io 异常。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/66af657e-7652-4481-8f5e-9c188f8e1b75" alt="Struts工作机制" /></p>
+
+<p>在上传文件时，struts2 其实经历了如下几个过程：</p>
+
+<ol>
+  <li>用户发送上传文件的请求到 <code class="language-plaintext highlighter-rouge">FilterDispatcher</code></li>
+  <li><code class="language-plaintext highlighter-rouge">dispatcher </code>中转请求到拦截器</li>
+  <li>拦截器检验上传的文件，包括类型，大小等</li>
+  <li>如果检验失败，直接转到 <code class="language-plaintext highlighter-rouge">input</code>，并附加异常信息</li>
+  <li>如果检验成功，将文件交由 <code class="language-plaintext highlighter-rouge">Action </code>继续处理</li>
+  <li><code class="language-plaintext highlighter-rouge">Action </code>对文件进行后续处理，最后返回结果给客户端页面</li>
+</ol>
+
+<h2 id="配置拦截器">配置拦截器</h2>
+
+<p>要对上传的文件进行类型和大小等限制的检验，需要显式的引入 <code class="language-plaintext highlighter-rouge">defaultStack</code>，并且需要配置 <code class="language-plaintext highlighter-rouge">fileUpload</code>，定义 
+<code class="language-plaintext highlighter-rouge">allowedTypes</code> 及 <code class="language-plaintext highlighter-rouge">maximumSize</code></p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">**allowedTypes **</code>为一组用英文半角逗号分隔的 <a href="http://en.wikipedia.org/wiki/MIME">MIME Type</a>，不在列表中的文件类型会导致上传失败</li>
+  <li><code class="language-plaintext highlighter-rouge">**maximumSize **</code>为以 <code class="language-plaintext highlighter-rouge">byte </code>为单位的最大文件限制，超过这个限制的文件将会导致上传失败</li>
+</ul>
+
+<p>配置如下：</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE struts PUBLIC
+"-//Apache Software Foundation//DTD Struts Configuration 2.0//EN"
+"http://struts.apache.org/dtds/struts-2.0.dtd"&gt;</span>
+
+<span class="nt">&lt;struts&gt;</span>
+    <span class="nt">&lt;package</span> <span class="na">name=</span><span class="s">"default"</span> <span class="na">extends=</span><span class="s">"struts-default"</span><span class="nt">&gt;</span>
+        <span class="nt">&lt;action</span> <span class="na">name=</span><span class="s">"upload"</span> <span class="na">class=</span><span class="s">"g2w.struts2.FileUploadAction"</span><span class="nt">&gt;</span>
+            <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"fileUpload"</span><span class="nt">&gt;</span>
+                <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"allowedTypes"</span><span class="nt">&gt;</span>
+                text/plain,text/css,text/javascript
+                <span class="nt">&lt;/param&gt;</span>
+                <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"maximumSize"</span><span class="nt">&gt;</span>1000000<span class="nt">&lt;/param&gt;</span>
+            <span class="nt">&lt;/interceptor-ref&gt;</span>
+            <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"defaultStack"</span> <span class="nt">/&gt;</span>
+            <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"savePath"</span><span class="nt">&gt;</span>/uploads<span class="nt">&lt;/param&gt;</span>
+            <span class="nt">&lt;result</span> <span class="na">name=</span><span class="s">"success"</span><span class="nt">&gt;</span>/success.jsp<span class="nt">&lt;/result&gt;</span>
+            <span class="nt">&lt;result</span> <span class="na">name=</span><span class="s">"error"</span><span class="nt">&gt;</span>/failure.jsp<span class="nt">&lt;/result&gt;</span>
+            <span class="nt">&lt;result</span> <span class="na">name=</span><span class="s">"input"</span><span class="nt">&gt;</span>/failure.jsp<span class="nt">&lt;/result&gt;</span>
+        <span class="nt">&lt;/action&gt;</span>
+    <span class="nt">&lt;/package&gt;</span>
+<span class="nt">&lt;/struts&gt;</span>
+</code></pre></div></div>
+
+<h2 id="编写-action">编写 Action</h2>
+
+<p>配置了拦截器，就可以编写 <code class="language-plaintext highlighter-rouge">Action </code>以对文件进行后续的操作了，我们需要做的就是定义几个成员变量，写几个 <code class="language-plaintext highlighter-rouge">setter</code>,
+<code class="language-plaintext highlighter-rouge">getter </code>而已。</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">package</span> <span class="nn">g2w.struts2</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">java.io.File</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.io.IOException</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">org.apache.commons.io.FileUtils</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.apache.struts2.ServletActionContext</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">com.opensymphony.xwork2.ActionSupport</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">FileUploadAction</span> <span class="kd">extends</span> <span class="nc">ActionSupport</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="kt">long</span> <span class="n">serialVersionUID</span> <span class="o">=</span> <span class="mi">1L</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="nc">File</span> <span class="n">file</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">fileContentType</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">fileFileName</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">savePath</span><span class="o">;</span>
+
+    <span class="c1">// setters &amp;amp; getters</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">execute</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">try</span>  <span class="o">{</span>
+            <span class="nc">File</span> <span class="n">destFile</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">getSavePath</span><span class="o">(),</span> <span class="n">fileFileName</span><span class="o">);</span>
+            <span class="nc">FileUtils</span><span class="o">.</span><span class="na">copyFile</span><span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">file</span><span class="o">,</span> <span class="n">destFile</span><span class="o">);</span>
+            <span class="c1">// ....</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">this</span><span class="o">.</span><span class="na">setMessage</span><span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+            <span class="k">return</span> <span class="nc">ActionSupport</span><span class="o">.</span><span class="na">ERROR</span><span class="o">;</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="no">SUCCESS</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>struts2 默认会将文件上传至一个临时目录，比如</p>
+
+<p><code class="language-plaintext highlighter-rouge">.../tomcat/work/Catalina/localhost/Struts2/upload__605bceb9_1346ba7a~0000.tmp</code></p>
+
+<p>并将该临时文件的引用赋值给你所定义的文件对象，比如 <code class="language-plaintext highlighter-rouge">file </code>。</p>
+
+<p>需要注意的一点是，如果你的文件对象的变量名为 <code class="language-plaintext highlighter-rouge">file</code>，那它对应的 <code class="language-plaintext highlighter-rouge">contentType</code> 及 <code class="language-plaintext highlighter-rouge">fileName</code> 属性的变量名应该为 
+<code class="language-plaintext highlighter-rouge">**file**ContentType</code> 及 <code class="language-plaintext highlighter-rouge">**file**FileName</code>，以保证文件的类型和文件名正确的设置到属性里。</p>
+
+<p>有了这个文件对象，接下来的事，就随你的便了，比如你可以利用 <a href="http://commons.apache.org/io/">apache-commons-io</a> 包里的 <a href="https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/FileUtils.html#copyFile(java.io.File,java.io.File)">FileUtils</a> 将文件
+制到指定的路径下</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">File</span> <span class="n">destFile</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">getSavePath</span><span class="o">(),</span> <span class="n">fileFileName</span><span class="o">);</span>
+<span class="nc">FileUtils</span><span class="o">.</span><span class="na">copyFile</span><span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">file</span><span class="o">,</span> <span class="n">destFile</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>这里你完全没有必要自已去操作io流，apache-commons 已经替你做了你能想到的很多事，甚至在复制文件时，如果目标路径不存
+，自动创建该路径对应的文件夹！</p>
+
+<h2 id="编写form">编写Form</h2>
+
+<p>当然你还需要写一个上传页面，你必须保证你的 <code class="language-plaintext highlighter-rouge">form</code> 标签定义了 <code class="language-plaintext highlighter-rouge">enctype="multipart/form-data"</code> 并设置了提交方式为 <code class="language-plaintext highlighter-rouge">POST</code></p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;s:form</span> <span class="na">action=</span><span class="s">"upload.action"</span> <span class="na">method=</span><span class="s">"POST"</span> <span class="na">enctype=</span><span class="s">"multipart/form-data"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;s:file</span> <span class="na">name=</span><span class="s">"file"</span> <span class="na">label=</span><span class="s">"File"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;s:submit</span> <span class="na">label=</span><span class="s">"Upload"</span> <span class="nt">/&gt;</span>
+<span class="nt">&lt;/s:form&gt;</span>
+</code></pre></div></div>
+
+<p>除此之外，你还需要编写一些结果页面，包括一个 <code class="language-plaintext highlighter-rouge">input </code>结果页面，因为如果拦截器检验不通过，将会返回到这个页面，并提示
+误信息， <a href="http://www.kuaipan.cn/index.php?ac=file&amp;oid=1206417658743244">详见附件</a></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#java" class="tag">Java</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/97-struts2-simple-upload-file/';
+  this.page.identifier = '/post/97-struts2-simple-upload-file/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

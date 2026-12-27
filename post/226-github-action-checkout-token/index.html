@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Github Action Checkout 私有库时使用 token 的奇葩问题</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Github Action Checkout 私有库时使用 token 的奇葩问题</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2020-09-14 00:00:00 +0000">2020年09月14日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><strong>这个问题，后面又试了几次，有神奇的不存在了。</strong></p>
+
+<hr />
+
+<p>在配置 github action 检出非当前库的私有库时，需要配置一个 github personal access token，但是我按照<a href="https://github.com/marketplace/actions/checkout#checkout-multiple-repos-private">官方文档</a>的配置，并没有成功的运行</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>- name: Checking out ror
+  uses: actions/checkout@v2
+  with:
+    repository: foo/bar
+    ref: master
+    token: ***
+    path: bar
+</code></pre></div></div>
+
+<p>而是给出了如下的错误</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[error]Input required and not supplied: token
+</code></pre></div></div>
+
+<p>后来在这个 <a href="https://github.com/actions/create-release/issues/36">issue</a> 中看到可以使用 ENV 的写法</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>env:
+  GITHUB_TOKEN: $
+</code></pre></div></div>
+
+<p>但是尝试后，依然不能检出私有库，问题到底出在哪里呢？<br />
+打算再改回 token 的形式试一试，这次无意间把 token 参数放在第一个，神奇般的就通过了。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>- name: Checking out ror
+  uses: actions/checkout@v2
+  with:
+    token: ***
+    repository: foo/bar
+    ref: master
+    path: bar
+</code></pre></div></div>
+
+<p><strong>太奇葩了。</strong></p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#github" class="tag">Github</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/226-github-action-checkout-token/';
+  this.page.identifier = '/post/226-github-action-checkout-token/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

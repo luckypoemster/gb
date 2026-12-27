@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Archlinux下安装onering-desktop</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Archlinux下安装onering-desktop</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-03-23 00:00:00 +0000">2012年03月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="http://code.google.com/p/onering-desktop">onering</a> 是一个以开发 web 应用的方式开发桌面应用的框架，使用 html5 和 css 构造UI，
+使用python或者其它语言实现软件功能，使用一个封闭的js来操作 web 页与操作系统间的通信，
+<a href="http://douban.fm/app#desktop">豆瓣FM桌面版</a>就是使用 onering 开发的。</p>
+
+<p>官方的安装手册中没有 archlinux 的，只有 ubuntu (<a href="http://code.google.com/p/onering-desktop/wiki/InstallationOnUbuntu">wiki1</a>, <a href="http://code.google.com/p/onering-desktop/wiki/RunDemo">wiki2</a>&lt;/a&gt;)的，不过大同小异。</p>
+
+<h2 id="安装-onering">安装 onering</h2>
+
+<p>1) 安装 qt 和 qtwebkit</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ sudo pacman -S qt qtwebkit
+</code></pre></div></div>
+
+<p>2) 下载 onering 源代码 (没有 <a href="http://mercurial.selenic.com/">hg</a> 的自行下载)</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ hg clone https://code.google.com/p/onering-desktop/
+</code></pre></div></div>
+
+<p>3) 安装 onering</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ cd onering-desktop
+$ mkdir build
+$ cd build
+$ qmake ..
+$ make
+</code></pre></div></div>
+
+<p>make 成功后拷备 onering 库到系统目录</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ sudo cp libOneRing.so /usr/lib/libOneRing1.so
+$ sudo cp libOneRing.so.1 /usr/lib/libOneRing.so.1
+</code></pre></div></div>
+
+<p>4) 安装python-binding</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ cd bindings/python
+$ sudo python setup.py install --record=setup.log
+</code></pre></div></div>
+
+<h2 id="运行-demo">运行 Demo</h2>
+
+<p>1) 安装依赖</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ sudo easy_install web.py
+$ sudo easy_install mako
+</code></pre></div></div>
+
+<p>2) 运行Demo</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ cd demo
+$ python demo.py
+</code></pre></div></div>
+
+<p>Demo运行效果</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/f875518a-e92d-4b7e-97f6-c9a34718732a" alt="onering-desktop-demo" /></p>
+
+<h2 id="资源">资源</h2>
+
+<ul>
+  <li><a href="http://code.google.com/p/onering-desktop">OneRing 项目地址</a></li>
+  <li><a href="https://groups.google.com/forum/?fromgroups#!forum/onering-desktop">OneRing讨论组</a> (加入讨论：向 <a href="mailto:onering-desktop+subscribe@googlegroups.com?subject=申请加入&amp;body=申请加入">onering-desktop+subscribe@googlegroups.com</a> 发送任意内容的邮件订阅列表)</li>
+  <li>类似技术：<a href="http://pyjs.org/">pyjamas-desktop</a>、<a href="http://www.appcelerator.com/">appcelerator</a>、<a href="http://msdn.microsoft.com/en-us/library/ms536496(v=vs.85).aspx">HTA</a></li>
+  <li>PPT: <a href="http://www.slideshare.net/hongqn/onering-oscamp-2010">OneRing @ OSCamp 2010</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/112-install-onering-desktop-on-archlinux/';
+  this.page.identifier = '/post/112-install-onering-desktop-on-archlinux/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

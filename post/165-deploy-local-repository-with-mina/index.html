@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用 Mina 部署本地仓库的 Rails 应用</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用 Mina 部署本地仓库的 Rails 应用</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2013-09-17 00:00:00 +0000">2013年09月17日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>众所周知，<a href="https://github.com/nadarei/mina">mina</a> 是一个非常方便的 Rails 应用部署工具，简单一条命令就可以完成应用部署，
+并且相比 <a href="https://github.com/capistrano/capistrano/">capistrano</a> 更加易于学习和使用。但是 mina 不像 cap 那样，<a href="http://stackoverflow.com/a/5538027/260793">支持使用本地仓库部署</a></p>
+
+<p>我们公司的 Rails 代码仓库在公司局域网中，而要部署 Rails 的服务器却访问不到这个局域网中的仓库，
+VPN 应该能够解决，但是太麻烦，所以只能寻找其它解决方法。</p>
+
+<p>mina 虽然不支持原生的本地仓库部署，但我们可以使用一些绕路的方式，虽然稍微麻烦一些，但是还是能
+在付出较小代价的情况下将本地仓库的 Rails 应用通过 mina 部署到外部服务器上去。</p>
+
+<p>这个 <a href="https://github.com/nadarei/mina/issues/54">issue</a> 中提到的解决方法给了很好的指引，<strong>我们可以先在服务上建立一个临时的仓库，然后在部署前
+将本地代码 push 到这个临时仓库时，然后以服务器上的这个仓库作为部署的仓库来拉代码。</strong></p>
+
+<h2 id="建立临时仓库">建立临时仓库</h2>
+
+<p>登陆到要部署应用的服务器上建立一个临时的仓库</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh username@servername -p 2222
+mkdir -p /path/to/your/repository.git
+cd /path/to/your/repository.git
+git init --bare
+</code></pre></div></div>
+
+<h2 id="添加临时仓库">添加临时仓库</h2>
+
+<p>将服务器上的的临时仓库添加到本地仓库的 remote 中</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote add server ssh://username@servername:2222/path/to/your/repository.git
+</code></pre></div></div>
+
+<h2 id="修正-deploy-配置">修正 deploy 配置</h2>
+
+<p>然后你就可以修改 <code class="language-plaintext highlighter-rouge">config/deploy.rb</code> 将服务器上的临时仓库作为部署的仓库了</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>set :repository, '/path/to/your/repository.git'
+</code></pre></div></div>
+
+<p>当然，我们还有件重要的事，在执行部署前将本地的代码推送到临时仓库中</p>
+
+<p>修改 <code class="language-plaintext highlighter-rouge">config/deploy.rb</code> 定义如下的 task</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>desc "Push repository to the remote server"
+task :before_clone do
+    system "git push server #{branch}"
+end
+</code></pre></div></div>
+
+<p>然后在部署前调用这个 task</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>desc "Deploys the current version to the server."
+task :deploy =&gt; :environment do
+  deploy do
+    # Put things that will set up an empty directory into a fully set-up
+    # instance of your project.
+    invoke :before_clone # &lt;-- push本地仓库到服务器
+
+    invoke :'git:clone'
+    invoke :'deploy:link_shared_paths'
+    invoke :'bundle:install'
+    invoke :'rails:db_migrate'
+    invoke :'rails:assets_precompile'
+
+    to :launch do
+      # queue "touch #{deploy_to}/tmp/restart.txt"
+      queue "service httpd restart"
+    end
+  end
+end
+</code></pre></div></div>
+
+<p>做完这些，你就可以开始你熟悉的 <code class="language-plaintext highlighter-rouge">mina deploy</code> 了！</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/165-deploy-local-repository-with-mina/';
+  this.page.identifier = '/post/165-deploy-local-repository-with-mina/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

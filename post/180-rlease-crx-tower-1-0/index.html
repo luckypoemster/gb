@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chrome 扩展 Tower.im Plus 发布</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Chrome 扩展 Tower.im Plus 发布</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-02-24 00:00:00 +0000">2014年02月24日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <h2 id="towerim-富文本编辑器的缺陷">Tower.im 富文本编辑器的缺陷</h2>
+
+<p>最近与朋友合作开发一些小东西，作为远程工作的体验，工具嘛，选择了国内的一个协作工具 <a href="https://tower.im">Tower.im</a></p>
+
+<p><strong>Tower</strong> 的确是一个非常不错的协作工具，<a href="http://mycolorway.com/">彩程</a>一贯的好设计，任务、讨论及上传文件都很方便。</p>
+
+<p>因为 Tower 不是专门为开发人员设计的，所以并没有全面的支持 Markdown 编辑，而是使用了传统的
+富文本编辑器，而这个富文本编辑器的功能还相当基础，支持的功能也比较少。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/a0941a6a-19d7-4775-988b-1f6389a91d41" alt="image" /></p>
+
+<p>甚至不支持为选中的文字插入链接，虽然 Tower 为自己内部的地址做了短链接，但学是感觉不方便，
+尤其是一些带有中文的链接，直接贴在正文里简直无法直视。我曾经向 Tower 反馈过这个问题，
+我有向他们反馈过这个问题，但 Tower 更新的速度自然没有办法满足我的预期的，于是就自己动手了。</p>
+
+<h2 id="编辑器功能增强">编辑器功能增强</h2>
+
+<p>目前实现了以下的扩展功能：</p>
+
+<ul>
+  <li>添加插入链接的功能</li>
+  <li>添加缩进和取消缩进的功能</li>
+  <li>为讨论的编辑器中也添加水平分豁线的功能</li>
+</ul>
+
+<p>此扩展仅是暂时补完一些 Tower.im 目前不完善的功能，希望彩程能够慢慢的把 Tower.im 做的更好，
+这个扩展的也将功能越来越少。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/c994feab-23c4-472b-9e83-338b5bc3e736" alt="image" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/a7549ae8-f365-4b5e-bdea-6d74194932db" alt="image" /></p>
+
+<h2 id="安装与反馈">安装与反馈：</h2>
+
+<p>在 Webstore 中安装：</p>
+
+<p><a href="https://chrome.google.com/webstore/detail/twoerim-plus/dfhmgoomjkcdlfclkpjpmhjgpdakijke">https://chrome.google.com/webstore/detail/twoerim-plus/dfhmgoomjkcdlfclkpjpmhjgpdakijke</a></p>
+
+<p>安装后打开 <a href="https://tower.im">Tower.im</a> 就可以使用了，本扩展只是一个内容增强脚本，
+所以并不会在你浏览器中占据一个图标的位置。</p>
+
+<p>本扩展是开源的：</p>
+
+<p><a href="https://github.com/GDG-Xian/crx-tower">https://github.com/GDG-Xian/crx-tower</a></p>
+
+<p>有问题欢迎在 Issue 中提出。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/180-rlease-crx-tower-1-0/';
+  this.page.identifier = '/post/180-rlease-crx-tower-1-0/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

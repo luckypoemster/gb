@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gnome中建立Open Terminal Here右键菜单</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Gnome中建立Open Terminal Here右键菜单</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-06-23 00:00:00 +0000">2011年06月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>破机子装上了 <a href="http://www.archlinux.org/">archlinux</a> ，桌面起初使用的是 <a href="http://www.xfce.org/">xfce</a> ，结果因搞不定 terminal 中的中文显示，当了逃兵，换了 gnome3。</p>
+
+<p>不过 gnome3 并未提供方便的打开 terminal 的入口，只好自己加了，不会写 shell，就只有借助软件了  – <a href="http://www.nautilus-actions.org/">Nautilus-Actions</a></p>
+
+<blockquote>
+  <p>Nautilus-Actions is a Nautilus extension whose principal function is to allow the user to add arbitrary actions to 
+the file manager context menus. These actions may be organized in menus and submenus, exported and shared with other 
+desktop environments.</p>
+</blockquote>
+
+<h2 id="1-安装-nautilus-actions">1. 安装 nautilus-actions</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ sudo pacman -S nautilus-actions
+</code></pre></div></div>
+
+<h2 id="2-添加-open-terminal-here-的-action">2. 添加 Open Terminal Here 的 Action</h2>
+
+<p>打开 Nautilus-Actions Configuration Tool 添加一个 action，在 Action 标签页中填写菜单名及Tip提示，
+例如： <strong>Open Gnome-Terminal Here</strong></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/d194db7c-2bf8-436e-8133-64d00e9189c4" alt="添加 Action ，编辑菜单名称" /></p>
+
+<p>切换到 Command 选项卡</p>
+
+<p>在 <strong>Path</strong> 中输入 terminal 应用程序的路径，如：<code class="language-plaintext highlighter-rouge">gnome-terminal</code></p>
+
+<p>在 <strong>Parameters</strong> 中输入参数 <code class="language-plaintext highlighter-rouge">--working-directory=%f</code></p>
+
+<p>在 <strong>Working Directory</strong> 中输入 <code class="language-plaintext highlighter-rouge">%d</code></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/7c109620-59a7-4d11-9dff-37d1bcd52513" alt="Action的Command设置" /></p>
+
+<p>参数可参考：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ gnome-terminal --help-terminal-options
+</code></pre></div></div>
+
+<p>填写好后保存 Nautilus-Action Configuration Tool 设置</p>
+
+<h2 id="3-配置-nautilus-actions-不使用子菜单">3. 配置 Nautilus-Actions 不使用子菜单</h2>
+
+<p>默认情况下，nautilus-actions 会将你的 actions 放在一个 Nautilus Actions 菜单下，每次执行 action，还得先点开这个菜单，
+很麻烦，好在 nautilus-actions 提供了相关的配置。</p>
+
+<p>打开 Nautilus-Actions-Configuration Tool 的 Preferences，在 Runtime Preferences 下面，可以看到这样的配置。
+<strong>Create a root ‘Nautilus-Actions’ menu</strong> 取消勾选后保存即可。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/fb1b06e3-c7b6-4bac-b09e-d04e56513b61" alt="Nautilus Actions Configuration Tool Preferences" /></p>
+
+<p>现在在任意目录中展开你的右键菜单，大功告成。（为了使配置生效，可能还需要重启下X）</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/f7981dc9-44b3-43bd-8901-347637cfbaef" alt="Open Terminal Here 效果预览" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/76-open-terminal-here-in-gnome-context-menu/';
+  this.page.identifier = '/post/76-open-terminal-here-in-gnome-context-menu/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

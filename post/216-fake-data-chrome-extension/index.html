@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FakeData - 测试网页表单的好帮手</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">FakeData - 测试网页表单的好帮手</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2019-04-25 00:00:00 +0000">2019年04月25日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>荐哥是一个程序员，具体点说，是一个写 Web 的程序员，这样难免要和一些表单打交道，写了一个表单，要测试时，因为有表单验证的关系，需要输入各种各样的资料。</p>
+
+<p>当然了，大部分都是 asdf asdf 这样的无意义字符，尽管 asdf 很好输入，无脑滚键盘就可以达成，但是这样还是蛮累的，而且经常输入的数据还不正确。比如表单上面需要一个邮件地址， asdf 后你还要构思一个域名，这不是浪费时间嘛！</p>
+
+<p>鉴于写自动化测试用到的 faker 工具，我找到了 Chrome 浏览器上一个快速输入测试数据的扩展 Fake Data。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e85ed986-1609-4f83-9887-1b947eb76b4d" alt="image" /></p>
+
+<p>这个扩展启用后，在输入框中按住 Cmd 或者 Ctrl 键双击鼠标，它就能根据表单输入框的 name 和 class 等属性，自动猜测内容的类型并填充，比如邮箱，电话，电话号码等等，如果它猜错了，你还可以在输入框上右键选择你期望的类型，选择后，它会对这个输入框记住你的偏好，下次自动填充。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/b752e908-79c5-4e8c-96fb-b3c076819057" alt="image" /></p>
+
+<p>如果内置的类型不能满足你，你还可以在扩展设置里面写自己的生成器（你得会写几句 JS）</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/eef7a14e-8b84-414f-8290-dbc74bf13ceb" alt="image" /></p>
+
+<p>除了逐个填充表单外，这个扩展扩展也支持一键填充整个表单，十分方便。</p>
+
+<p>下载地址</p>
+
+<p><a href="https://chrome.google.com/webstore/detail/fake-data-a-form-filler-y/gchcfdihakkhjgfmokemfeembfokkajj/">https://chrome.google.com/webstore/detail/fake-data-a-form-filler-y/gchcfdihakkhjgfmokemfeembfokkajj/</a></p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#chrome-extension" class="tag">Chrome Extension</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/216-fake-data-chrome-extension/';
+  this.page.identifier = '/post/216-fake-data-chrome-extension/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ask and learn</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="row">
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/58-sum-tasks-memories-in-windows-by-python/">取得windows系统当前进程列表，并计算占用的内存总值</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      用 os.popen() 上了瘾，再来一段，计算 windows 进程列表中所有进程的内存占用总和，不过结果相当不准确。
+
+# coding: utf-8
+"""
+取得windows系统当前进程列表，并计算占用的内存总值
+"""
+
+import os
+import re
+
+memo_in_to...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/58-sum-tasks-memories-in-windows-by-python/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2011年02月09日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/57-python-threading-ping/">python并发的应用：ping一个网段，并列出结果</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      年前大多数外地的同事都提前请假回家，我家是西安的，所以一直上班到2月1号，其实后来那几天人已经很少了。闲得实在无聊，
+于是就想看看网段中有多少机子开着机，但是手头又没有现成的 LAN 工具。于是打算用 python 玩一下。
+
+我工作在 windows 系统下，不知道 python 中有没有现...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/57-python-threading-ping/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2011年02月09日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/56-list-all-dlls/">python遍历C盘下的所有dll文件</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      python 的 fnmatch 还真是省心，相比于 java 中的 FilenameFilter ，真是好太多了，你完全不需要去实现什么接口。
+
+fnmatch 配合 os.walk() 或者 os.listdir() ，你能做的事太多了，而且用起来相当 easy。
+
+# coding: u...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/56-list-all-dlls/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2011年02月09日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/55-javascript-string-format/">javascript简单实现String.format()</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      在 java 中有 String.format()，而 python 和 c, c++, php 中，都有自己优雅的实现，而 javascript 中就没有现成的函数了。
+
+我写了个超简陋的，能实现最简单的功能，但离完善还相当遥远，不过也可以简化不少工作了。
+
+function str() {...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/55-javascript-string-format/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2011年02月09日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/54-install-aliedit-for-linux/">linux下安装支付宝安全控件</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      过年了，本来打算团购个做头发的给女友，无奈最近刚换到 ubuntu 上来，没有办法支付，找了半天，发现支付宝是支持 
+linux 系统的。于是网上搜索到了linux下firefox支付插件安装方法。
+
+我这人向来马虎，竟然没有注意这篇日志是08年的，结果装上后 firefox 只要一激活支付宝...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/54-install-aliedit-for-linux/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2011年01月25日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+
+<div class="paginator">
+  
+    <a href="/page/45/" class="btn btn-default">&laquo; 上一页</a>
+  
+  
+    <a href="/page/47/" class="btn btn-default">下一页 &raquo;</a>
+  
+</div>
+
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

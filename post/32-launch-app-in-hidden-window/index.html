@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>利用VBScript在隐藏窗口中运行应用程序</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">利用VBScript在隐藏窗口中运行应用程序</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2010-07-26 00:00:00 +0000">2010年07月26日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><strong>起因</strong></p>
+
+<p>使用 <a href="http://moinmo.in/DesktopEdition">MoinMoin Desktop Edition</a> 已经有一段时间了，每次开机都得运行 <code class="language-plaintext highlighter-rouge">wikiserver.py</code>，而且总会有一个命令行的黑框，
+很碍眼。折腾了半晌，终于可以干掉黑框，让 <code class="language-plaintext highlighter-rouge">wikiserver.py</code> 在后台运行了。</p>
+
+<p>其实这种方法同样可以用于其它需要保持运行，但又不想看见窗口的软件。</p>
+
+<p><strong>原理</strong></p>
+
+<p>利用 VBScript 创建 <code class="language-plaintext highlighter-rouge">wscript.shell</code> 对象，运行一个应用程序，设置窗口为不可见。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>createobject("wscript.shell").run "要运行程序的路径",vbhide
+</code></pre></div></div>
+
+<p><strong>方案一：批处理BAT</strong></p>
+
+<p>新建一个文件 <code class="language-plaintext highlighter-rouge">moin-start.bat</code>，编辑内容如下：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@echo off
+if not "%1" == "h" mshta vbscript:createobject("wscript.shell").run("E:\\moin-1.9.2\\wikiserver.py",0)(window.close)&amp;amp;&amp;amp;exit
+</code></pre></div></div>
+
+<p>使用这种方式，命令行窗口会一闪而过，但之后可以达到隐藏窗口运行的目的。</p>
+
+<p><strong>方案二：VBS脚本</strong></p>
+
+<p>新建一个文件 <code class="language-plaintext highlighter-rouge">moin-start.vbs</code>，编辑内容如下：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>createobject("wscript.shell").run "E:\\moin-1.9.2\\wikiserver.py",vbhide
+wscript.quit
+</code></pre></div></div>
+
+<p>使用这种方式，不会出现控制台的窗口，可以完美得实现隐藏窗口运行。</p>
+
+<p><strong>方案三：快捷方式</strong></p>
+
+<p>建立一个快捷方式 <code class="language-plaintext highlighter-rouge">moin-start</code>，在【目标】一栏填写：</p>
+
+<p>%windir%\system32\mshta.exe vbscript:createobject(“wscript.shell”).run(“E:\moin-1.9.2\wikiserver.py”,0)(window.close)</p>
+
+<p>这种方式同样不会出现控制台窗口，推荐使用。</p>
+
+<p><strong>开机自动运行</strong></p>
+
+<p>将建立的文件丢在【开始】 -&gt; 【所有程序】 -&gt; 【启动】下面，下次开机，就可以自动在后台运行指定的程序了。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#windows" class="tag">Windows</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/32-launch-app-in-hidden-window/';
+  this.page.identifier = '/post/32-launch-app-in-hidden-window/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

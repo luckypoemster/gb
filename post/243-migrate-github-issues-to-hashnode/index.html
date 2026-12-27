@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>迁移 Github Issues 博客到 Hashnode</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">迁移 Github Issues 博客到 Hashnode</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-01-20 00:00:00 +0000">2022年01月20日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>受到数字游民部落<a href="https://jarodise.com/the-best-free-blogging-platform-in-2021-with-free-custom-domain-hashnode">这篇文章</a>的影响，我也把播客迁移到 Hashnode 了，最看重的还是自动备份以及免费绑定顶级域名，还自动配置 SSL。</p>
+
+<p><a href="https://anl.gg/post/238-github-issues-as-blog">之前的博客</a>是写在 Github 私有库的 Issues 里面的，算作是博客的数据库，前端是一个简单的 nextjs 程序，用 vercel 托管的。虽然也能用，但是没有 Hashnode 这么方便，比如旧文章没法设置准确的发布日期，只能用 YAML Front Matter 来 hack，最终还是决定迁移了。</p>
+
+<p>开始先是手动迁移了二十几篇（我其实还是挺喜欢手动迁移的），无奈最近太忙，没有多少空闲享受这份回顾旧文章的安逸，索性就自动导入吧。Hashnode 支持 Markdown 文件导入，就很方便了，自己写个脚本，把 Issues 到处成 markdown 文件，再搭配上 Hashnode 所需要的 Front Matter 格式。打个 zip 上传，就可以静静等待导入完成了。等待的过程，顺便记录下这篇文章。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/acfc1a87-93e0-43bc-87b1-396994aca525" alt="image" /></p>
+
+<p>下面是我导出 issues 所用到的 Ruby 脚本。</p>
+
+<p>https://replit.com/@greatghoul/export-github-issues</p>
+
+<p>如果你也有类似的需求，可以 fork 后简单修改下，需要配置一个自己的 Github Token.</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/3ef8dc45-cb94-4880-9c7a-caba9d334227" alt="image" /></p>
+
+<p>个人建议在导入前，先批量修改一下 Slug.</p>
+
+<hr />
+
+<p>参考链接</p>
+
+<ul>
+  <li><a href="https://docs.github.com/en/rest/reference/issues#list-repository-issues">Github API -  List repository issues</a></li>
+  <li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token">Creating a personal access token</a></li>
+  <li><a href="https://gist.github.com/thesowah/0ca5e1b4b3c61bfe8e13">Parse link headers from Github API in Ruby</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#github" class="tag">Github</a>
+        
+          <a href="#ruby" class="tag">Ruby</a>
+        
+          <a href="#blog" class="tag">Blog</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/243-migrate-github-issues-to-hashnode/';
+  this.page.identifier = '/post/243-migrate-github-issues-to-hashnode/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

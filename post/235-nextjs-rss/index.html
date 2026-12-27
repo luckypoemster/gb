@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>给 next.js 添加 rss 订阅</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">给 next.js 添加 rss 订阅</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2021-08-03 00:00:00 +0000">2021年08月03日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>我的<a href="https://anl.gg/github-issues-as-blog">博客程序是用 next.js 写的</a>，之前一直没有做订阅功能，今天晚上心血来潮，整了一整。</p>
+
+<p>这里借助的是 feed 这个 package.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>yarn add feed
+</code></pre></div></div>
+
+<p>在 pages 下面创建一个 feed.xml.js 的文件。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// ...</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">Feed</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">"</span><span class="s2">feed</span><span class="dl">"</span>
+
+<span class="kd">const</span> <span class="nx">Page</span> <span class="o">=</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="p">{}</span>
+
+<span class="k">export</span> <span class="k">async</span> <span class="kd">function</span> <span class="nf">getServerSideProps</span><span class="p">(</span><span class="nx">context</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">res</span> <span class="o">=</span> <span class="nx">context</span><span class="p">.</span><span class="nx">res</span>
+  <span class="k">if </span><span class="p">(</span><span class="o">!</span><span class="nx">res</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span>
+  <span class="p">}</span>
+
+  <span class="kd">const</span> <span class="nx">posts</span> <span class="o">=</span> <span class="k">await</span> <span class="nf">getRecentPosts</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="nx">feed</span> <span class="o">=</span> <span class="nf">createFeed</span><span class="p">(</span><span class="nx">posts</span><span class="p">)</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nf">setHeader</span><span class="p">(</span><span class="dl">"</span><span class="s2">Content-Type</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">text/xml</span><span class="dl">"</span><span class="p">)</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="nx">feed</span><span class="p">.</span><span class="nf">rss2</span><span class="p">())</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nf">end</span><span class="p">()</span>
+
+  <span class="k">return</span> <span class="p">{</span>
+    <span class="na">props</span><span class="p">:</span> <span class="p">{}</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="nx">Page</span>
+</code></pre></div></div>
+
+<p>这里是需要 <code class="language-plaintext highlighter-rouge">getServerSideProps</code> 来服务端渲染这个 xml 格式的响应内容，另外两点需要注意的是</p>
+
+<ol>
+  <li>你需要 export 一个空的 <code class="language-plaintext highlighter-rouge">Page</code>, 不然请求会报错</li>
+  <li>需要设置 <code class="language-plaintext highlighter-rouge">Content-Type</code> 为 <code class="language-plaintext highlighter-rouge">text/html</code>, 然后通过 <code class="language-plaintext highlighter-rouge">res.write</code> 生成的 xml 写入 response body.</li>
+  <li><code class="language-plaintext highlighter-rouge">getServerSideProps</code> 需要返回一个空的 <code class="language-plaintext highlighter-rouge">props</code>, 不然会有一个 warning</li>
+</ol>
+
+<p>createFeed 方法的实现如下</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">createFeed</span> <span class="o">=</span> <span class="nx">posts</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">siteURL</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">https://anl.gg</span><span class="dl">"</span>
+  <span class="kd">const</span> <span class="nx">date</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Date</span><span class="p">()</span>
+  <span class="kd">const</span> <span class="nx">author</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="na">name</span><span class="p">:</span> <span class="dl">"</span><span class="s2">greatghoul</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">email</span><span class="p">:</span> <span class="dl">"</span><span class="s2">greatghoul@gmail.com</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">link</span><span class="p">:</span> <span class="dl">"</span><span class="s2">https://github.com/greatghoul</span><span class="dl">"</span><span class="p">,</span>
+  <span class="p">}</span>
+
+  <span class="kd">const</span> <span class="nx">feed</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Feed</span><span class="p">({</span>
+    <span class="na">title</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Ask and Learn</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">description</span><span class="p">:</span> <span class="dl">"</span><span class="s2">greatghoul 的博客，记录开发心得，分享有趣的应用和服务</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">id</span><span class="p">:</span> <span class="nx">siteURL</span><span class="p">,</span>
+    <span class="na">link</span><span class="p">:</span> <span class="nx">siteURL</span><span class="p">,</span>
+    <span class="na">favicon</span><span class="p">:</span> <span class="s2">`</span><span class="p">${</span><span class="nx">siteURL</span><span class="p">}</span><span class="s2">/favicon.ico`</span><span class="p">,</span>
+    <span class="na">copyright</span><span class="p">:</span> <span class="s2">`All rights reserved </span><span class="p">${</span><span class="nx">date</span><span class="p">.</span><span class="nf">getFullYear</span><span class="p">()}</span><span class="s2">, greatghoul`</span><span class="p">,</span>
+    <span class="na">updated</span><span class="p">:</span> <span class="nx">date</span><span class="p">,</span>
+    <span class="na">feedLinks</span><span class="p">:</span> <span class="p">{</span>
+      <span class="na">rss2</span><span class="p">:</span> <span class="s2">`</span><span class="p">${</span><span class="nx">siteURL</span><span class="p">}</span><span class="s2">/feed.xml`</span>
+    <span class="p">},</span>
+    <span class="nx">author</span>
+  <span class="p">})</span>
+
+  <span class="nx">posts</span><span class="p">.</span><span class="nf">forEach</span><span class="p">((</span><span class="nx">post</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">url</span> <span class="o">=</span> <span class="s2">`</span><span class="p">${</span><span class="nx">siteURL</span><span class="p">}</span><span class="s2">/posts/</span><span class="p">${</span><span class="nx">post</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span><span class="s2">`</span>
+
+    <span class="nx">feed</span><span class="p">.</span><span class="nf">addItem</span><span class="p">({</span>
+      <span class="na">title</span><span class="p">:</span> <span class="nx">post</span><span class="p">.</span><span class="nx">title</span><span class="p">,</span>
+      <span class="na">id</span><span class="p">:</span> <span class="nx">url</span><span class="p">,</span>
+      <span class="na">link</span><span class="p">:</span> <span class="nx">url</span><span class="p">,</span>
+      <span class="na">description</span><span class="p">:</span> <span class="nx">post</span><span class="p">.</span><span class="nx">brief</span><span class="p">,</span>
+      <span class="na">content</span><span class="p">:</span> <span class="nx">post</span><span class="p">.</span><span class="nx">content</span><span class="p">,</span>
+      <span class="na">author</span><span class="p">:</span> <span class="p">[</span><span class="nx">author</span><span class="p">],</span>
+      <span class="na">contributor</span><span class="p">:</span> <span class="p">[</span><span class="nx">author</span><span class="p">],</span>
+      <span class="na">date</span><span class="p">:</span> <span class="k">new</span> <span class="nc">Date</span><span class="p">(</span><span class="nx">post</span><span class="p">.</span><span class="nx">published_at</span><span class="p">),</span>
+    <span class="p">})</span>
+  <span class="p">})</span>
+
+  <span class="k">return</span> <span class="nx">feed</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>其实 feed 这个 package 除了 rss2，还支持其他格式，详见<a href="https://github.com/jpmonette/feed#example">官方文档</a></p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="nx">feed</span><span class="p">.</span><span class="nf">rss2</span><span class="p">());</span>
+<span class="c1">// Output: RSS 2.0</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="nx">feed</span><span class="p">.</span><span class="nf">atom1</span><span class="p">());</span>
+<span class="c1">// Output: Atom 1.0</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="nx">feed</span><span class="p">.</span><span class="nf">json1</span><span class="p">());</span>
+<span class="c1">// Output: JSON Feed 1.0</span>
+</code></pre></div></div>
+
+<p>上面这些做好后，我们还是只能通过 url 来访问 feed，你可能还需要添加页面链接以及 head link.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;a</span> <span class="na">href=</span><span class="s">"/feed.xml"</span><span class="nt">&gt;</span>FEED<span class="nt">&lt;/a&gt;</span>
+</code></pre></div></div>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;Head&gt;</span>
+  <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"alternate"</span> <span class="na">type=</span><span class="s">"application/rss+xml"</span> <span class="na">title=</span><span class="s">"Feed for Ask and Learn"</span> <span class="na">href=</span><span class="s">"/feed.xml"</span> <span class="nt">/&gt;</span>
+<span class="nt">&lt;/Head&gt;</span>
+</code></pre></div></div>
+
+<h3 id="参考资料">参考资料</h3>
+
+<ul>
+  <li><a href="https://sreetamdas.com/blog/rss-for-nextjs">RSS Feed in a Next.js site — Sreetam Das </a></li>
+  <li><a href="https://dev.to/kendalmintcode/create-a-next-js-rss-feed-for-your-static-website-210p">Create a Next.js RSS feed for your static website - DEV Community</a></li>
+  <li><a href="https://ashleemboyer.com/how-i-added-an-rss-feed-to-my-nextjs-site">How I Added an RSS Feed to My Next.js Site</a></li>
+</ul>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#next-js" class="tag">Next.js</a>
+        
+          <a href="#rss" class="tag">RSS</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/235-nextjs-rss/';
+  this.page.identifier = '/post/235-nextjs-rss/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

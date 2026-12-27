@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>油猴脚本Google Code Filter发布</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">油猴脚本Google Code Filter发布</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-09-01 00:00:00 +0000">2011年09月01日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>我经常会在 [Google Code][ga] 上寻找一些开源项目，不过并不是所有项目都有比较高的活跃度，于是我最初写了一个 bookmarklet 
+于去除活跃度较低的项目。</p>
+
+<p>今天，我将这个脚本写成了 userscript，以便用在 firefox(需要安装 <a href="http://www.greasespot.net/">Greasemonkey</a>) 或者 chrome 上面，用于在搜索结果中
+滤不同活跃度的开源项目。</p>
+
+<p>我将这格脚本放在了 github 上供大家使用，希望能够喜欢： <a href="https://github.com/greatghoul/GoogleCodeFilter">GoogleCodeFilter@github</a></p>
+
+<h2 id="google-code-filter-简介">Google Code Filter 简介</h2>
+
+<p>Google Code Filter 是一个 userscript 脚本，用于按照项目活跃度，过滤 google code 项目托管的搜索结果，目前可以过滤四种
+跃度：Hight、Media、Low 和 None</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/78daf744-2a7e-499d-af70-416c0e872745" alt="image" /></p>
+
+<h2 id="安装-google-code-filter">安装 Google Code Filter</h2>
+
+<p>下载 <a href="https://github.com/greatghoul/GoogleCodeFilter/raw/master/google-code-filter.user.js">google-code-filter.user.js</a></p>
+
+<ul>
+  <li>firefox 下安装：<a href="http://www.howtogeek.com/howto/24790/beginner-guide-for-greasemonkey-scripts-in-google-chrome/">Beginner Guide for Greasemonkey Scripts in Google Chrome</a></li>
+  <li>chrome 下安装：<a href="http://www.howtogeek.com/howto/16470/replace-extensions-with-user-scripts-in-firefox/">The Beginner’s Guide to Greasemonkey User Scripts in Firefox</a></li>
+</ul>
+
+<h2 id="改进计划">改进计划</h2>
+
+<ul>
+  <li>记忆过滤选项的状态，页面跳转时不需要重新点击过滤</li>
+  <li>在工具栏中以下拉框的形式按照项目的被收藏数过滤</li>
+  <li>根据项目的活跃度，为搜索结果条目设置不同的背景色</li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#userscript" class="tag">UserScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/86-google-code-filter/';
+  this.page.identifier = '/post/86-google-code-filter/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

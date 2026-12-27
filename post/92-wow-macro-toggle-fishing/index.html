@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>魔兽世界切换战斗和钓鱼模式宏</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">魔兽世界切换战斗和钓鱼模式宏</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-11-28 00:00:00 +0000">2011年11月28日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在玩 wow 时, 发现渔点后,我经常需要做的操作是</p>
+
+<ul>
+  <li>装备上钓杆</li>
+  <li>切换动作条到第二页(钓鱼技能放在第二页的1号位置)</li>
+  <li>开始钓鱼</li>
+  <li>切换动作条到第一页</li>
+  <li>装备原先的武器</li>
+</ul>
+
+<p>虽然整个过程太繁琐了,于是想着用宏来搞定,参考 <a href="http://www.wowwiki.com/">WowWiki</a> 的教程后,写了一个切换钓鱼模式的宏.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/script if (GetMouseButtonClicked() == 'LeftButton') then EquipItemByName('纳特·帕格的超级钓鱼竿FC-5000型');ChangeActionBarPage(2); else EquipItemByName('纠结长杖'); ChangeActionBarPage(1); end
+</code></pre></div></div>
+
+<p><strong>大致作用为：</strong> 如果在宏上左键点击，则装备钓杆，切换动作条到第二页，如果是右键点击，则装备武器，切换动作条到第一页
+此过程在未脱离战斗的状态下无效)</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">ChangeActionBarPage(index)</code> 切换动作条 index代表页数</li>
+  <li><code class="language-plaintext highlighter-rouge">EquipItemByName(item) </code> 装备道具, item代表道具名称</li>
+</ul>
+
+<p>替换代码中钓杆,武器,及动作条页数即可适应各自的需要了.</p>
+
+<p><strong>参考文章：</strong></p>
+
+<ul>
+  <li><a href="http://www.wowwiki.com/Shrinking_a_macro">Shrinking a macro</a></li>
+  <li><a href="http://www.wowwiki.com/World_of_Warcraft_API">World of Warcraft API</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#game" class="tag">Game</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/92-wow-macro-toggle-fishing/';
+  this.page.identifier = '/post/92-wow-macro-toggle-fishing/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

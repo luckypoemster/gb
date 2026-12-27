@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>XT800搭配QQ主动远程协助</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">XT800搭配QQ主动远程协助</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2010-11-14 00:00:00 +0000">2010年11月14日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>做项目时经常需要远程维护客户的机器，如果该计算机可以通过IP在外网访问，还可以使用windows自带的远程桌面，
+否则用的最多的，大概就只有QQ的远程协助最方便了。不过QQ的远程桌面必须需要对方发起，并且要确认后才能连接，
+如果客户那边没有人的话，就很不方便了。</p>
+
+<p>我找了许多能够主动进行连接的软件，虽然能够达到客户机上无人职守的要求，不过连接的效果却欠佳，不是很卡，
+就是画面质量很差。不过既然qq连接效果这么好，那搭配起来用不就能解决问题了嘛。</p>
+
+<p>最关键的是选一个做初始连接的软件，试用了 <a href="http://www.symantec.com/zh/cn/business/pcanywhere">PCAnyWhere</a> 和 <a href="http://xt800.cn/download">XT800</a> 这两款软件，还是感觉 XT800 效果要好一些。
+国产而且速度不错，如果要求不高，甚至 XT800 已经足够做基本维护了。</p>
+
+<p>XT800 和 QQ 搭配进行远程维护其实很简单。</p>
+
+<h2 id="配置被控机">配置被控机</h2>
+
+<ol>
+  <li>下载安装 <a href="http://xt800.cn/download">XT800个人版</a></li>
+  <li>运行 XT800，打开<strong>设置窗口</strong>，在 <strong>常规</strong> 选项卡中，勾选 <strong>当计算机启动后自动运行</strong>。<br />
+<img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e7cf3bcf-653e-49c1-9b32-7cd6016f4bd5" alt="配置常规选项卡" /></li>
+  <li>在 <strong>安全策略</strong> 选项卡中，勾选 <strong>允许远程用户访问我的计算机</strong>，勾选 <strong>设置私密授权码</strong>，
+设置一个固定授权码，方便主控机连接。<br />
+<img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/6f2f4ab5-7eb3-4734-b2ee-f63dc79dad10" alt="配置安全策略选项卡" /></li>
+  <li>点击 <strong>确定</strong> 保存设置。</li>
+  <li>下载安装 QQ，设置随 windows 启动，用帐号A登陆并记住帐号密码并设置自动登陆。</li>
+</ol>
+
+<h2 id="配置主控机">配置主控机</h2>
+
+<ol>
+  <li>下载安装 <a href="http://xt800.cn/download">XT800个人版</a></li>
+  <li>下载安装 QQ，用 <strong>帐号B</strong> 登陆（<strong>帐号A</strong> 和 <strong>帐号B</strong> 需要互为好友）。</li>
+  <li>运行 XT800，填写被控机 XT800 的帐号，使用 <strong>通过授权码控制对方计算机</strong> 开始连接。
+（被控机帐号可以在被控机的 XT800 主界面的 <strong>我的帐号</strong> 处获得）</li>
+  <li>打开远程桌面后控制客户机的 QQ 向主控机 QQ 发起远程协助邀请，连接成功后关闭 XT800 即可。</li>
+</ol>
+
+<p>也许还有其它比较好的主动远程协助的方案，欢迎大家探讨。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#windows" class="tag">Windows</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/33-xt800-qq-remote-assistance/';
+  this.page.identifier = '/post/33-xt800-qq-remote-assistance/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用 Sprockets Processor 剔除 CSS 中的 Google Font</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用 Sprockets Processor 剔除 CSS 中的 Google Font</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2016-05-27 00:00:00 +0000">2016年05月27日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>使用 Rails 做 Web 应用时，基本上都会遇到使用第三方前端组件的情况，相比于自己手动 Copy 组件的文件到 Assets 中，使用一些别人封装好的 Gem，或者借助 <a href="https://github.com/rharriso/bower-rails">bower-rails</a> 等工具，可以更省心的管理这些依赖文件。</p>
+
+<p>一些组件的 CSS 中可能通过一些 CDN @import 引入一些依赖，比如 <a href="https://www.google.com/fonts">Google Fonts</a>。这对开发者来说，本来是件极便利的事，但因为一些众所周知的原因，一些通过 URL 引入的样式文件无法访问或者访问很慢，而样式一般是在网页头部引入，这导致整个网页加载异常缓慢，因为无法访问的样式表请求一直 Block 在那里，直到出错或者加载完成。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@import url('https://fonts.googleapis.com/css?family=Open+Sans');
+</code></pre></div></div>
+
+<p>以前我的做法是 Fork 组件的代码，从中去除这些影响访问的资源引入，然后通过 GIT 地址引入到项目中，但这样做非常不优雅：</p>
+
+<ul>
+  <li>一个项目用的第三方组件可能很多，一个个 Fork 很费事</li>
+  <li>通过 Git 引入的依赖在安装时一般很慢，这一定程度上影响了部署的速度</li>
+  <li>不能及时更新组件的新版本</li>
+</ul>
+
+<p>怎么办呢？在查阅了 Sprockets 的资料后，发现有个叫 <a href="https://github.com/rails/sprockets#processor-interface">Processor</a> 的东西，似乎能派上用场。Processor 的 <code class="language-plaintext highlighter-rouge">call</code> 方法可以返回一个包含 <code class="language-plaintext highlighter-rouge">:data</code> 的  Hash，用于传递处理过的 Asset 内容到下一个 Processor。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>def self.call(input)
+  input[:cache].fetch("my:cache:key:v1") do
+    # Remove all semicolons from source
+    input[:data].gsub(";", "")
+  end
+end
+</code></pre></div></div>
+
+<p><strong>注：</strong>直接返回字符串相当于返回 <code class="language-plaintext highlighter-rouge">{ data: str }</code></p>
+
+<p><strong>这下有得玩了！</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>class ChinaSprocketsProcessor
+  GOOGLE_FONT_PAT = /@import\s+url\(.*?googleapis.*?\);?/
+  BOOTCDN_PAT = /@import\s+url\(.*?bootstrapcdn.*?\);?/
+
+  def self.call(input)
+    data = input[:data].gsub(GOOGLE_FONT_PAT, '').gsub(BOOTCDN_PAT, '')
+
+    { data: data }
+  end
+end
+
+Sprockets.register_postprocessor 'text/css', ChinaSprocketsProcessor
+</code></pre></div></div>
+
+<p>将这段代码添加到 <code class="language-plaintext highlighter-rouge">config/initializers/assets.rb</code> 中，这样 CSS 文件中 googleapis 的引用和 bootstrapcdn 的引用都会被干掉了，即不用自己修改组件的代码，还符合了国情，真是太好了👏🏻。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/10-use-sprockets-processor-in-assets/';
+  this.page.identifier = '/post/10-use-sprockets-processor-in-assets/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

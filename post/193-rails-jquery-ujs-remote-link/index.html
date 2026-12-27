@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>解决 rails 的 data-remote 链接生效前用户误触的问题</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">解决 rails 的 data-remote 链接生效前用户误触的问题</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2015-07-17 00:00:00 +0000">2015年07月17日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="https://github.com/rails/jquery-ujs">jquery_ujs</a> 对 rails 来说，是一个非常重要的组件，它包含在 rails 的默认组件之中。</p>
+
+<p>jquery ujs 包含一些非常便捷的功能，比如确认对话框、触发 ajax、自动禁用表单提交按钮等，本文主要讨论的是触发 ajax 的功能。</p>
+
+<p>通过添加简单的标签属性，jquery ujs 可以把一个普通的链接或者表单转换成 ajax 提交，而不需要写 JavaScript 代码。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;%= link_to '关闭项目', close_project_path(project), remote: true, method: :post %&gt;
+</code></pre></div></div>
+
+<p>上面的代码会生成如下的代码</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;a href="/projects/1/close" data-remote="true" data-method="post"&gt;关闭项目&lt;/a&gt;
+</code></pre></div></div>
+
+<p>当用户点击后，它会触发一个指向地址 <code class="language-plaintext highlighter-rouge">/projects/1/close</code>，method 为 post 的 ajax 请求，而不是 get 的 普通请求，这样使得实现 ajax 调用变得非常便捷。</p>
+
+<h2 id="网速慢导致的问题">网速慢导致的问题</h2>
+
+<p>事情并不都是美好的，在网速比较慢的时候，jquery ujs 的这个实现会出问题，如果文档还没有加载完成，用户就点击了链接，页面会发起一个到链接地址的 GET 请求，页面会跳转，但指向该地址的 GET 请求可以并不存在，这样就会出错。</p>
+
+<p>有用户有提过一个<a href="https://github.com/rails/jquery-ujs/issues/353">相关的 Issue</a>，但是开发者并没有受理，然而网速慢是中国的国情，问题我们还是得处理，借助于 CSS3 的一些特性，这个问题其实也不难解决。</p>
+
+<h2 id="pointer-events">pointer-events</h2>
+
+<blockquote>
+  <p><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events">pointer-events: none;</a></p>
+
+  <p>The element is never the target of mouse events; however, mouse events may target its descendant elements if those descendants have pointer-events set to some other value. In these circumstances, mouse events will trigger event listeners on this parent element as appropriate on their way to/from the descendant during the event capture/bubble phases.</p>
+</blockquote>
+
+<p>这个属性可以禁止元素的点击事件，因为一般 CSS 是先加载的，我们只要控制在页面加载完成之前给 jquery ujs 相关的元素应用 <code class="language-plaintext highlighter-rouge">pointer-events: none;</code> 样式，在页面加载完成后再去除该样式，就可以解决网速慢的情况下，页面没有加载完成时用户点击 rmote 链接导致的错误了。</p>
+
+<h2 id="解决方案">解决方案</h2>
+
+<p>添加如下的全局样式，默认情况下含有 <code class="language-plaintext highlighter-rouge">data-remote</code> 和 <code class="language-plaintext highlighter-rouge">data-method</code> 属性的标签不可点击，除非 body 元素含有名为 <code class="language-plaintext highlighter-rouge">ready</code> 的 css class。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[data-remote], [data-method] {
+  pointer-events: none;
+
+  button, input[type=submit] {
+    pointer-events: none;
+  }
+}
+
+body.ready {
+  [data-remote], [data-method] {
+    pointer-events: auto;
+
+    button, input[type=submit] {
+      pointer-events: auto;
+    }
+  }
+}
+</code></pre></div></div>
+
+<p>然后通过段简单的脚本让页面加载后给 body 元素添加 <code class="language-plaintext highlighter-rouge">ready</code> class</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$(document).ready -&gt;
+  $('body').addClass('ready')
+</code></pre></div></div>
+
+<hr />
+
+<p>于是，问题轻松的就解决了。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#ruby-on-rails" class="tag">Ruby on Rails</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/193-rails-jquery-ujs-remote-link/';
+  this.page.identifier = '/post/193-rails-jquery-ujs-remote-link/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ask and learn</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="row">
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/115-vim-command-m/">Not an editor command: ^M</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      五一假期在家里修改了 .vimrc 的配置,结果回到租住的地方同步配置后启动 vim 就报错了。
+
+E492: Not an editor command: ^M
+
+
+原因是在家里用的是 xp 的系统，放在 linux 下换行符不一致导致不兼容了。
+
+修复的方法吗,自然是用 dos2unix ...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/115-vim-command-m/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年05月01日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/114-use-gvim-in-git-bash/">在 git-bash 配置 gvim</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      windows 平台下安装 msysgit 后，在 git-bash 看使用 gvim 编辑器，需要做一些配置。
+
+打开 git-bash，在 /usr/bin 路径下建立一个 gvim 脚本
+
+#!/bin/sh
+exec /d/Vim/vim73/gvim.exe "$@" &amp;
+
+...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/114-use-gvim-in-git-bash/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年04月30日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/113-window-git-bash/">另类方法解决windows下git-bash中文输入的乱码问题</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      对于 windows 下的 git 用户来说，msysgit 再熟悉不过了，不过它对中文的支持问题也一直困扰着我们。
+
+20120409 1.7.10 这版已经加了 unicode  的 patch，但是按照传统方法进行配置后，在 git-bash 
+中 ls 可以正常显示中文，但输入中文时却...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/113-window-git-bash/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年04月18日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/112-install-onering-desktop-on-archlinux/">Archlinux下安装onering-desktop</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      onering 是一个以开发 web 应用的方式开发桌面应用的框架，使用 html5 和 css 构造UI，
+使用python或者其它语言实现软件功能，使用一个封闭的js来操作 web 页与操作系统间的通信，
+豆瓣FM桌面版就是使用 onering 开发的。
+
+官方的安装手册中没有 archl...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/112-install-onering-desktop-on-archlinux/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年03月23日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/111-tank-online-3d/">游戏推荐：Tank Online 3D</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      游戏简介
+
+Chrome 网上应用商店中有许多非常不错的游戏，今天就发现了一款多人的3D网页游戏 Tank Online。
+
+起初我只以为这款只是一个简单的3D坦克对战游戏，但玩了一段时间后才发现，大错特错！TankOnline 有着非常完备的系统配置，
+从地图、即时战役、聊天系统、坦克定制系...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/111-tank-online-3d/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年03月13日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+
+<div class="paginator">
+  
+    <a href="/page/33/" class="btn btn-default">&laquo; 上一页</a>
+  
+  
+    <a href="/page/35/" class="btn btn-default">下一页 &raquo;</a>
+  
+</div>
+
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Google Maps 搜索建议和地标拖动示例</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Google Maps 搜索建议和地标拖动示例</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-11-16 00:00:00 +0000">2012年11月16日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><strong>功能：</strong> 通过输入框输入联想地址，选择地址后在地图中添加地标，地标可以拖动以细调 LatLng 
+（与豆瓣的<a href="http://www.douban.com/event/create?loc=xian">发动活动</a>的功能类似)</p>
+
+<p>因为 <a href="https://github.com/kingheaven/ScriptFan.com">ScriptFan</a> 官网开发中需要选择活动地点的功能，所以开发了这个例子，参考了 Google 官方示例 
+<a href="https://google-developers.appspot.com/maps/documentation/javascript/examples/marker-animations">Google Maps JavaScript API v3 Example: Marker Animations</a> ，并参考 <strong>力王(@LeeWong)</strong> 同学的<a href="http://leewonggit.github.com/CoordinateCatcher/">代码</a>，
+增加了相对当前地图范围的搜索建议。</p>
+
+<p>在线演示 <a href="http://greatghoul.github.com/google-maps-samples/address-marker/">http://greatghoul.github.com/google-maps-samples/address-marker/</a></p>
+
+<h2 id="设置自动完成搜索建议控件">设置自动完成搜索建议控件</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Initialize autocomplete instance</span>
+<span class="kd">var</span> <span class="nx">ac_options</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="na">bounds</span><span class="p">:</span> <span class="nx">map</span><span class="p">.</span><span class="nf">getBounds</span><span class="p">(),</span>
+    <span class="na">types</span><span class="p">:</span> <span class="p">[</span><span class="dl">'</span><span class="s1">establishment</span><span class="dl">'</span><span class="p">]</span>
+<span class="p">};</span>
+<span class="nx">input_address</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nf">getElementById</span><span class="p">(</span><span class="dl">'</span><span class="s1">address</span><span class="dl">'</span><span class="p">);</span>
+<span class="nx">autocomplete</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">google</span><span class="p">.</span><span class="nx">maps</span><span class="p">.</span><span class="nx">places</span><span class="p">.</span><span class="nc">Autocomplete</span><span class="p">(</span><span class="nx">input_address</span><span class="p">,</span> <span class="nx">ac_options</span><span class="p">);</span>
+<span class="nx">autocomplete</span><span class="p">.</span><span class="nf">bindTo</span><span class="p">(</span><span class="dl">'</span><span class="s1">bounds</span><span class="dl">'</span><span class="p">,</span> <span class="nx">map</span><span class="p">);</span>
+<span class="nx">autocomplete</span><span class="p">.</span><span class="nf">addListener</span><span class="p">(</span><span class="dl">'</span><span class="s1">place_changed</span><span class="dl">'</span><span class="p">,</span> <span class="nx">place_changed</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">autocomplete.addListener('place_changed', place_changed);</code> 可以监听地址的选择事件，在地址变更后，更新地标、
+居中地图并显示坐标。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nf">place_changed</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kd">var</span> <span class="nx">position</span> <span class="o">=</span> <span class="nx">autocomplete</span><span class="p">.</span><span class="nf">getPlace</span><span class="p">().</span><span class="nx">geometry</span><span class="p">.</span><span class="nx">location</span><span class="p">;</span>
+    <span class="nf">show_position</span><span class="p">(</span><span class="nx">position</span><span class="p">);</span>
+    <span class="nx">marker</span><span class="p">.</span><span class="nf">setPosition</span><span class="p">(</span><span class="nx">position</span><span class="p">);</span>
+    <span class="nx">marker</span><span class="p">.</span><span class="nf">setMap</span><span class="p">(</span><span class="nx">map</span><span class="p">);</span>
+    <span class="c1">// map.setCenter(position);</span>
+    <span class="nx">map</span><span class="p">.</span><span class="nf">panTo</span><span class="p">(</span><span class="nx">position</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>使用 <code class="language-plaintext highlighter-rouge">map.panTo(position);</code> 可以在跳转地图地点时平常移动。</p>
+
+<h2 id="设置地标">设置地标</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Initialize marker instance</span>
+<span class="nx">marker</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">google</span><span class="p">.</span><span class="nx">maps</span><span class="p">.</span><span class="nc">Marker</span><span class="p">({</span>
+    <span class="c1">// map:map,</span>
+    <span class="na">draggable</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+    <span class="na">animation</span><span class="p">:</span> <span class="nx">google</span><span class="p">.</span><span class="nx">maps</span><span class="p">.</span><span class="nx">Animation</span><span class="p">.</span><span class="nx">DROP</span>
+    <span class="c1">// position: xian</span>
+<span class="p">});</span>
+<span class="nx">marker</span><span class="p">.</span><span class="nf">addListener</span><span class="p">(</span><span class="dl">'</span><span class="s1">dragend</span><span class="dl">'</span><span class="p">,</span> <span class="nx">marker_dragend</span><span class="p">);</span>
+<span class="nx">google</span><span class="p">.</span><span class="nx">maps</span><span class="p">.</span><span class="nx">event</span><span class="p">.</span><span class="nf">addListener</span><span class="p">(</span><span class="nx">marker</span><span class="p">,</span> <span class="dl">'</span><span class="s1">click</span><span class="dl">'</span><span class="p">,</span> <span class="nx">toggle_bounce</span><span class="p">);</span><span class="o">&lt;</span><span class="sr">/pre</span><span class="err">&gt;
+</span></code></pre></div></div>
+
+<p>使用 <code class="language-plaintext highlighter-rouge">marker.addListener('dragend', marker_dragend);</code> 可以监听地标的拖动事件，在拖动结束后可以更新坐标。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nf">marker_dragend</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kd">var</span> <span class="nx">position</span> <span class="o">=</span> <span class="nx">marker</span><span class="p">.</span><span class="nf">getPosition</span><span class="p">();</span>
+    <span class="nf">show_position</span><span class="p">(</span><span class="nx">position</span><span class="p">);</span>
+    <span class="c1">// map.setCenter(position);</span>
+    <span class="nx">map</span><span class="p">.</span><span class="nf">panTo</span><span class="p">(</span><span class="nx">position</span><span class="p">);</span> <span class="c1">// smoothly</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>使用 <code class="language-plaintext highlighter-rouge">google.maps.event.addListener(marker, 'click', toggle_bounce);</code> 可以监听地点的点击事件，从而可以显示信息或者显示
+标的跳动动画效果。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nf">toggle_bounce</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">if </span><span class="p">(</span><span class="nx">marker</span><span class="p">.</span><span class="nf">getAnimation</span><span class="p">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="p">)</span> <span class="p">{</span>
+        <span class="nx">marker</span><span class="p">.</span><span class="nf">setAnimation</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+        <span class="nx">marker</span><span class="p">.</span><span class="nf">setAnimation</span><span class="p">(</span><span class="nx">google</span><span class="p">.</span><span class="nx">maps</span><span class="p">.</span><span class="nx">Animation</span><span class="p">.</span><span class="nx">BOUNCE</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="参考资料">参考资料：</h2>
+
+<ul>
+  <li><a href="https://developers.google.com/maps/documentation/javascript/reference#Marker">google.maps.Marker</a></li>
+  <li><a href="https://google-developers.appspot.com/maps/documentation/javascript/examples/marker-animations">Google Maps JavaScript API v3 Example: Marker Animations</a></li>
+  <li><a href="https://developers.google.com/maps/documentation/javascript/reference#Autocomplete">google.maps.places.Autocomplete</a></li>
+  <li><a href="http://leewonggit.github.com/CoordinateCatcher/">CoordinateCatcher</a></li>
+</ul>
+
+<p>目地址： <a href="https://github.com/greatghoul/google-maps-samples">https://github.com/greatghoul/google-maps-samples</a></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/143-google-maps-address-autocomplete-and-marker-drag/';
+  this.page.identifier = '/post/143-google-maps-address-autocomplete-and-marker-drag/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

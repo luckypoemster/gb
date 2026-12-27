@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>做一个记账应用 03 - Automate 添加记录到 Notion</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">做一个记账应用 03 - Automate 添加记录到 Notion</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-08-03 00:00:00 +0000">2022年08月03日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>在<a href="https://anl.gg/post/250-build-a-ledger-app-02">上一步</a>中，我做了一个简单的 Automate 脚本从文本中解析出记账的结构化数据，这一次，我要把解析出来的数据添加到 Notion 中。</p>
+
+<h2 id="建立一个-integration">建立一个 Integration</h2>
+
+<p>要使用 Notion API，首先需要建立一个 Integration。</p>
+
+<p>可以从 Settings 进入。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/91e8f844-5c5c-4121-83a1-9061590cf091" alt="Integrations" /></p>
+
+<p>也可以直接访问 https://www.notion.so/my-integrations</p>
+
+<p>我建立了一个名为 Ledger App 的 Integration, 权限至少需要 Insert Content, 因为要添加记录嘛。不过反正是自用，多点权限也 ok。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/090dba74-2c9a-41d7-98fa-fe7a85bb8e72" alt="Capabilities" /></p>
+
+<p>建立的 Integration 会有一个 Secret Token，记下它备用。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/48c268a7-d3b5-47db-acd5-15e38bd6a192" alt="Integration" /></p>
+
+<p>接下来，将这个 Integration 加入到表格中就好了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/8336ae0b-dbbd-464a-8bc2-20f64a73cec0" alt="Add Integration" /></p>
+
+<h2 id="测试插入数据">测试插入数据</h2>
+
+<p>从 Notion 的 <a href="https://developers.notion.com/reference/post-page">API 文档</a>中，了解到添加数据是下面这样的。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="s1">'https://api.notion.com/v1/pages'</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s1">'Authorization: Bearer '</span><span class="s2">"</span><span class="nv">$NOTION_API_KEY</span><span class="s2">"</span><span class="s1">''</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Notion-Version: 2022-06-28"</span> <span class="se">\</span>
+  <span class="nt">--data</span> <span class="s1">'{
+	"parent": { "database_id": "d9824bdc84454327be8b5b47500af6ce" },
+  "icon": {
+  	"emoji": "🥬"
+  },
+	"cover": {
+		"external": {
+			"url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Tuscankale.jpg"
+		}
+	},
+	"properties": {
+		"Name": {
+			"title": [
+				{
+					"text": {
+						"content": "Tuscan Kale"
+					}
+				}
+			]
+		},
+		"Description": {
+			"rich_text": [
+				{
+					"text": {
+						"content": "A dark green leafy vegetable"
+					}
+				}
+			]
+		},
+		"Food group": {
+			"select": {
+				"name": "Vegetable"
+			}
+		},
+		"Price": { "number": 2.5 }
+	},
+	"children": [
+		{
+			"object": "block",
+			"type": "heading_2",
+			"heading_2": {
+				"rich_text": [{ "type": "text", "text": { "content": "Lacinato kale" } }]
+			}
+		},
+		{
+			"object": "block",
+			"type": "paragraph",
+			"paragraph": {
+				"rich_text": [
+					{
+						"type": "text",
+						"text": {
+							"content": "Lacinato kale is a variety of kale with a long tradition in Italian cuisine, especially that of Tuscany. It is also known as Tuscan kale, Italian kale, dinosaur kale, kale, flat back kale, palm tree kale, or black Tuscan palm.",
+							"link": { "url": "https://en.wikipedia.org/wiki/Lacinato_kale" }
+						}
+					}
+				]
+			}
+		}
+	]
+}'</span>
+</code></pre></div></div>
+
+<p>这里面有几个关键的参数</p>
+
+<ul>
+  <li>
+    <p>NOTION_API_KEY - 也就是上面建立 Integration 后拿到的 Secret Token</p>
+  </li>
+  <li>
+    <p>parent.database_id 这个是指要插入数据的表格的 id, 这个在表格的网址里面很容易就找到了</p>
+
+    <p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/892eba6d-4552-40c7-8857-d856903e430d" alt="image" /></p>
+  </li>
+  <li>
+    <p>properties - 即要添加的记录的字段内容啦，这个东西有一定的格式，具体要看<a href="https://developers.notion.com/reference/property-value-object">文档</a>。</p>
+  </li>
+</ul>
+
+<p>剩下的那个 children 是指表格记录正文里的内容，我不用关心。</p>
+
+<p>简单梳理一下，改成我的账本需要的格式。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="s2">"https://api.notion.com/v1/pages"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer secret_RYKdQ..............tBKK"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Notion-Version: 2022-06-28"</span> <span class="se">\</span>
+  <span class="nt">--data</span> <span class="s1">'{
+  "parent": { "database_id": "4d93fd200d6c40a0bf888798eff41b29" },
+  "properties": {
+    "项目": {
+      "title": [
+        {
+          "text": {
+            "content": "测试"
+          }
+        }
+      ]
+    },
+    "金额": {
+      "number": -1
+    },
+    "分类": {
+      "select": {
+        "name": "测试"
+      }
+    },
+    "日期": {
+      "date": {
+        "start": "2022-08-03"
+      }
+    }
+  }
+}'</span>
+</code></pre></div></div>
+
+<p>终端里面运行下，竟一次成功。</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="nl">"object"</span><span class="p">:</span><span class="s2">"page"</span><span class="p">,</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"5a6421b3-f398-4ae5-8112-2ba34b54a30a"</span><span class="p">,</span><span class="nl">"created_time"</span><span class="p">:</span><span class="s2">"2022-08-03T11:28:00.000Z"</span><span class="p">,</span><span class="nl">"last_edited_time"</span><span class="p">:</span><span class="s2">"2022-08-03T11:28:00.000Z"</span><span class="p">,</span><span class="nl">"created_by"</span><span class="p">:{</span><span class="nl">"object"</span><span class="p">:</span><span class="s2">"user"</span><span class="p">,</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"d036a84d-e6f1-43b0-aa48-1ed84f38a00e"</span><span class="p">},</span><span class="nl">"last_edited_by"</span><span class="p">:{</span><span class="nl">"object"</span><span class="p">:</span><span class="s2">"user"</span><span class="p">,</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"d036a84d-e6f1-43b0-aa48-1ed84f38a00e"</span><span class="p">},</span><span class="nl">"cover"</span><span class="p">:</span><span class="kc">null</span><span class="p">,</span><span class="nl">"icon"</span><span class="p">:</span><span class="kc">null</span><span class="p">,</span><span class="nl">"parent"</span><span class="p">:{</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"database_id"</span><span class="p">,</span><span class="nl">"database_id"</span><span class="p">:</span><span class="s2">"4d93fd20-0d6c-40a0-bf88-8798eff41b29"</span><span class="p">},</span><span class="nl">"archived"</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nl">"properties"</span><span class="p">:{</span><span class="nl">"分类"</span><span class="p">:{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"Axg%3B"</span><span class="p">},</span><span class="nl">"日期"</span><span class="p">:{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"PszJ"</span><span class="p">},</span><span class="nl">"金额"</span><span class="p">:{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"Rixk"</span><span class="p">},</span><span class="nl">"备注"</span><span class="p">:{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"fA%5E%3C"</span><span class="p">},</span><span class="nl">"收支"</span><span class="p">:{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"maGe"</span><span class="p">},</span><span class="nl">"项目"</span><span class="p">:{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"title"</span><span class="p">}},</span><span class="nl">"url"</span><span class="p">:</span><span class="s2">"https://www.notion.so/5a6421b3f3984ae581122ba34b54a30a"</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>甚至自动建立了不存在的分类 ”测试”</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/866c81ab-93ad-41ee-ab8a-1d0a2144baa3" alt="image" /></p>
+
+<p>顺带一提，我给表格做了日期分组和金额汇总，方便查看。</p>
+
+<p>既然 API 验证无误，就接着下一步吧。</p>
+
+<h2 id="automate-调用-api">Automate 调用 API</h2>
+
+<p>这一步其实很简单，在 Automate 中建立一个 HTTP Request 类型的 Block，然后配置上上面测试 ok 的请求信息即可，为了方便验证，顺便 log 一下返回的 Response 内容。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/438b5e21-671f-492b-af02-7c3524b86b96" alt="新增的两个 Block" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/12865879-20a1-42bf-99ea-9fb8e818722e" alt="HTTP Request Block" /></p>
+
+<p>这里请求的 Header 与 Body 一样，也需要设置成 JSON 格式, Automate 才能识别。</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Authorization"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bearer secret_RYKdQ....zItBKK"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Content-Type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"application/json"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Notion-Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2022-06-28"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>在替换成我具体的输入内容前，我再验证一下试试。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/65234fb1-1725-4055-a97e-272a9c9aeee8" alt="运行日志" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/8f76ee39-1c78-4fbf-81fb-cf282e9e4fd6" alt="表格记录" /></p>
+
+<p>运行良好！</p>
+
+<h2 id="替换测试内容">替换测试内容</h2>
+
+<p>就剩下最后一件事了：替换 Request Body。</p>
+
+<p><a href="https://anl.gg/post/250-build-a-ledger-app-02">上一步</a> 中，我解析出了数据，那么这里就可以直接用了。</p>
+
+<blockquote>
+  <p>07-31 15:29:25.427 U 32366@6: 早餐7元买饭, 早餐, 7, 买饭</p>
+</blockquote>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="s2">"早餐7元买饭"</span><span class="p">,</span><span class="w"> </span><span class="s2">"早餐"</span><span class="p">,</span><span class="w"> </span><span class="s2">"7"</span><span class="p">,</span><span class="w"> </span><span class="s2">"买饭"</span><span class="p">]</span><span class="w">
+</span></code></pre></div></div>
+
+<p>用下面的内容替换 Request Body。</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"parent"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"database_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4d93fd200d6c40a0bf888798eff41b29"</span><span class="w"> </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"项目"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"title"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+          </span><span class="nl">"text"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+            </span><span class="nl">"content"</span><span class="p">:</span><span class="w"> </span><span class="err">matches</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w">
+          </span><span class="p">}</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+      </span><span class="p">]</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"金额"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"number"</span><span class="p">:</span><span class="w"> </span><span class="err">-matches</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"分类"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"select"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="err">matches</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"日期"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"date"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"start"</span><span class="p">:</span><span class="w"> </span><span class="err">dateFormat(now</span><span class="p">,</span><span class="w"> </span><span class="s2">"yyyy-MM-dd"</span><span class="err">)</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>这里面有几个特殊的格式</p>
+
+<ul>
+  <li>
+    <p><code class="language-plaintext highlighter-rouge">matches[1]</code> 用于访问数组元素</p>
+  </li>
+  <li>
+    <p><code class="language-plaintext highlighter-rouge">-matches[2]</code> 用于将字符串 “7” 转为数字并转为负数（如果是仅仅转为数字，使用 <code class="language-plaintext highlighter-rouge">+matches[2]</code>）<br />
+  参考：https://llamalab.com/automate/doc/expression.html#to_number_operator</p>
+  </li>
+  <li>
+    <p><code class="language-plaintext highlighter-rouge">dateFormat(now, "yyyy-MM-dd")</code> 把今天的日期格式化为 “2022-08-03” 的字符串<br />
+  参考：https://llamalab.com/automate/doc/function/date_format.html</p>
+  </li>
+</ul>
+
+<p>替换好之后，再次运行，又毫无悬念的成功了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e7544e43-65b2-47db-9132-6497dc2e8e37" alt="运行结果" /></p>
+
+<p>最后，去掉输入框的预设值，再在末尾插入一个 toast block，运行，提示记账成功！</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/1527fde7-7adc-4b1f-ab61-9e3e0e41f35e" alt="运行过程" /></p>
+
+<p>然而，高兴的太早了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/454913cc-4f11-4266-b7fc-4f488c3474c6" alt="结果错误" /></p>
+
+<p>”猪肉23做饭“ 识别成了 “猪肉2, 3, 做饭”，这显然是正则表达式写的有问题。</p>
+
+<p>这是个小问题, 给 “项目” 的捕获组匹配模式做成<a href="https://www.liaoxuefeng.com/wiki/1252599548343744/1306046731649057">非贪婪</a>就好了。</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findAll(text, "^(.*)(\\d+)元?(.*)$")
+</code></pre></div></div>
+
+<p>改为</p>
+
+<div class="language-erb highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findAll(text, "^(.*?)(\\d+)元?(.*)$")
+</code></pre></div></div>
+
+<p>再次运行，舒适了！</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/246d1acd-78a2-4a09-a0de-c7af19992330" alt="结果正确" /></p>
+
+<hr />
+
+<h2 id="下一步">下一步</h2>
+
+<p>我并不是总是使用手机记账，如果人刚好在电脑旁，那用网页 Notion 记账当然更加快捷，但是 Notion 不支持字段默认值，每次都得手动输入日期也挺烦的。</p>
+
+<p>看了一圈文档，发现 Notion 官方还没有发布 Webhook，虽然有一些第三方的，但是不想折腾那么多。而且只要输入一次日期，就可以从分组这里很方便的建立该日期下的记录了，勉强够用。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/201ea804-df06-49da-94a2-0f36889c1cc8" alt="建立分组下的记录" /></p>
+
+<p>所以我暂时打算跳过设置默认日期的步骤。</p>
+
+<p>下一步，我打算改进一下 Automate 脚本，让它可以一次添加多条记账，这会用到 Automate 一些高级的功能，以及脚本的重构，这正是编程迷人的部分。</p>
+
+<p>敬请期待。</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#automation" class="tag">Automation</a>
+        
+          <a href="#notion" class="tag">Notion</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/251-build-a-ledger-app-03/';
+  this.page.identifier = '/post/251-build-a-ledger-app-03/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

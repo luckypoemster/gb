@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JavaScript实现简单的文本模板函数</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">JavaScript实现简单的文本模板函数</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-07-10 00:00:00 +0000">2012年07月10日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <h2 id="背景">背景</h2>
+
+<p>在 javascript 开发中，如果要动态的构造一些 HTML 元素，经常需要拼接字符串，而对于一些的 HTML 片断，
+拼接字符串低效而且容易出错，所以通常我们需要使用一个前台的模板工具，比如 <a href="https://github.com/jonnyreeves/jquery-Mustache">jquery-mustache</a></p>
+
+<p>使用前台模板工具的好处显而易见，尤其是在复杂的 web 项目中，能给我们节省很可观的开发时间，但是如果
+是开发 jquery 插件这样的小东西，专门引入一个第三方的库就让人不能接受了，尤其是开发 UI 控件之类的
+应用时，就更需要频繁使用模板这样的东西了。</p>
+
+<p>我在开发公司项目中时有写一个 <a href="http://twitter.github.com/bootstrap/">bootstrap</a> 的插件，就苦恼这样的问题，于是我写了一个仅有一个方法的实现，
+需要使用时，把这个方法拷贝到你的 javascript 中即可。</p>
+
+<h2 id="代码">代码</h2>
+
+<p>最新的实现见：<a href="https://gist.github.com/3080410">https://gist.github.com/3080410</a></p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// 格式化字符串</span>
+<span class="c1">//</span>
+<span class="c1">// 用法：</span>
+<span class="c1">//</span>
+<span class="c1">// var s1 = '%{1} and %{2}!';</span>
+<span class="c1">// console.log('source: ' + s1);</span>
+<span class="c1">// console.log('target: ' + fmt(s1, 'ask', 'learn'));</span>
+<span class="c1">//</span>
+<span class="c1">// var s2 = "%{name} is %{age} years old, his son's name is %{sons[0].name}";</span>
+<span class="c1">// console.log('source: ' + s2);</span>
+<span class="c1">// console.log('target: ' + fmt(s2, { name: 'Lao Ming', age: 32, sons: [{ name: 'Xiao Ming' }]}));</span>
+<span class="kd">function</span> <span class="nf">fmt</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kd">var</span> <span class="nx">args</span> <span class="o">=</span> <span class="nx">arguments</span><span class="p">;</span>
+    <span class="k">return</span> <span class="nx">args</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nf">replace</span><span class="p">(</span><span class="sr">/%</span><span class="se">\{(</span><span class="sr">.*</span><span class="se">?)</span><span class="sr">}/g</span><span class="p">,</span> <span class="kd">function</span><span class="p">(</span><span class="nx">match</span><span class="p">,</span> <span class="nx">prop</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="kd">function</span><span class="p">(</span><span class="nx">obj</span><span class="p">,</span> <span class="nx">props</span><span class="p">)</span> <span class="p">{</span>
+            <span class="kd">var</span> <span class="nx">prop</span> <span class="o">=</span> <span class="sr">/</span><span class="se">\d</span><span class="sr">+/</span><span class="p">.</span><span class="nf">test</span><span class="p">(</span><span class="nx">props</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="p">?</span> <span class="nf">parseInt</span><span class="p">(</span><span class="nx">props</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="p">:</span> <span class="nx">props</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+            <span class="k">if </span><span class="p">(</span><span class="nx">props</span><span class="p">.</span><span class="nx">length</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span> <span class="nx">arguments</span><span class="p">.</span><span class="nf">callee</span><span class="p">(</span><span class="nx">obj</span><span class="p">[</span><span class="nx">prop</span><span class="p">],</span> <span class="nx">props</span><span class="p">.</span><span class="nf">slice</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+            <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+                <span class="k">return</span> <span class="nx">obj</span><span class="p">[</span><span class="nx">prop</span><span class="p">];</span>
+            <span class="p">}</span>
+        <span class="p">}(</span><span class="k">typeof</span> <span class="nx">args</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">===</span> <span class="dl">'</span><span class="s1">object</span><span class="dl">'</span> <span class="p">?</span> <span class="nx">args</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">:</span> <span class="nx">args</span><span class="p">,</span> <span class="nx">prop</span><span class="p">.</span><span class="nf">split</span><span class="p">(</span><span class="sr">/</span><span class="se">\.</span><span class="sr">|</span><span class="se">\[</span><span class="sr">|</span><span class="se">\]\[</span><span class="sr">|</span><span class="se">\]\.</span><span class="sr">/</span><span class="p">));</span>
+    <span class="p">});</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="用法">用法</h2>
+
+<p>1) 如果都是简单参数，则直接使用参数表的形式传递模板变量：</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">var</span> <span class="nx">s1</span> <span class="o">=</span> <span class="dl">'</span><span class="s1">%{1} and %{2}!</span><span class="dl">'</span><span class="p">;</span>
+<span class="nf">fmt</span><span class="p">(</span><span class="nx">s1</span><span class="p">,</span> <span class="dl">'</span><span class="s1">ask</span><span class="dl">'</span><span class="p">,</span> <span class="dl">'</span><span class="s1">learn</span><span class="dl">'</span><span class="p">);</span>  <span class="c1">// 输出：ask and learn!</span>
+</code></pre></div></div>
+
+<p>2) 如果需要将某个对象的变量注入到模板中，可以这样用：</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">var</span> <span class="nx">s2</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">%{name} is %{age} years old, his son's name is %{sons[0].name}</span><span class="dl">"</span><span class="p">;</span>
+<span class="nf">fmt</span><span class="p">(</span><span class="nx">s2</span><span class="p">,</span> <span class="p">{</span> <span class="na">name</span><span class="p">:</span> <span class="dl">'</span><span class="s1">Lao Ming</span><span class="dl">'</span><span class="p">,</span> <span class="na">age</span><span class="p">:</span> <span class="mi">32</span><span class="p">,</span> <span class="na">sons</span><span class="p">:</span> <span class="p">[{</span> <span class="na">name</span><span class="p">:</span> <span class="dl">'</span><span class="s1">Xiao Ming</span><span class="dl">'</span> <span class="p">}]});</span>
+<span class="c1">// 输出：Lao Ming is 32 years old, his son's name is Xiao Ming</span>
+</code></pre></div></div>
+
+<p>对于一般的应用，这个方法已经能大大的简化我们的操作了，不过暂且还不支持循环和 if 操作，要实现，
+可能会使方法变得复杂，还在思考中。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/127-javascript-simple-templating-method/';
+  this.page.identifier = '/post/127-javascript-simple-templating-method/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

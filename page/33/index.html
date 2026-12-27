@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ask and learn</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="row">
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/120-disable-cache-in-suds-webservice-client/">在使用 suds 开发 webservices 客户端时禁用缓存</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      最近由于工作需要，需要使用 rpclib 和 suds 开发 webservice 应用，因为开启阶段需要经常调试，
+接口变化比较频繁，导致在利用 suds 访问 webservice 时经常找不到方法或者参数不正确，经观察发现
+是缓存问题，suds 默认是开启了缓存的。
+
+因为 rpclib...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/120-disable-cache-in-suds-webservice-client/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年05月10日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/119-vim-exception-e73-tag-stack-empty/">vim 错误 E73 tag stack empty</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      更新了 .vimrc 文件后，启动 gvim 倒没有什么，但每次在终端下启动 vim 或者 git commit 时，
+都会报一个错误 E73: tag stack empty
+
+google 也没有找到解决方法，于是只能一行一行的禁用 .vimrc 设置，终于找到了出错的地方。
+
+" jum...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/119-vim-exception-e73-tag-stack-empty/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年05月08日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/118-ssh-key-git/">变更ssh key后git连接失败</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      变更了 ssh key 后，git clone 无法使用，提示信息如下：
+
+Agent admitted failure to sign using the key.
+Permission denied (publickey).
+
+
+起初以为是在 github 上填写key值时写错了，重新试了...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/118-ssh-key-git/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年05月08日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/117-mysql-python-windows/">mysql-python for python2.7 on windows 32bit & 64bit</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      不容易呀，终于找到了 适合 python 2.7 的 mysql-python 的 32位和64位版本
+
+看这里 http://www.codegood.com/archives/129/comment-page-2#comment-24971
+
+保险起见，我还备份了一份下载：
+
+
+  MyS...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/117-mysql-python-windows/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年05月03日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+  <article class="panel panel-default article">
+  <div class="panel-heading">
+    <h3 class="panel-title"><a href="/post/116-restore-deleted-file-in-git/">恢复 git 中误删的文件</a></h3>
+  </div>
+
+  <div class="panel-body">
+    
+
+    <div class="article-summary">
+      今天删除项目中一个无用的文件时打错字了，结果把有用的文件给删除了，而且顺手就给提交了，杯具。
+
+当然，既然是版本管理，那自然是可以恢复的。
+
+比如我说我们刚刚提交的 commit 是 f5810e08df0cb7cf82608d65cdb709cb430df2ea
+
+那么执行以下命令即可恢复删...
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <div class="article-meta">
+      <div class="pull-right">
+        <div class="meta meta-comment">
+          <a href="/post/116-restore-deleted-file-in-git/#disqus_thread">
+            <span class="icon-comments"></span> 发表评论
+          </a>  
+        </div>
+      </div>
+
+      <div class="meta meta-time">
+        <i class="fa fa-clock"></i>
+        <time datetime="">2012年05月01日</time>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+
+<div class="paginator">
+  
+    <a href="/page/32/" class="btn btn-default">&laquo; 上一页</a>
+  
+  
+    <a href="/page/34/" class="btn btn-default">下一页 &raquo;</a>
+  
+</div>
+
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

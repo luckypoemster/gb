@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AVG杀毒2012无法卸载的解决方法</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">AVG杀毒2012无法卸载的解决方法</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2011-10-01 00:00:00 +0000">2011年10月01日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/5f277bb1-42c2-49b6-9ca5-f40abf158a07" alt="AVG Antivirus Free 2012" /></p>
+
+<p>由于之前 wow 账号被盗（事实上由于自己比较穷，也没有什么好偷的），在我哥哥的PC上更换了杀毒软件，安装了 
+<a href="http://www.avg.com/cn-zh/china-avg-antivirus-free" title="AVG杀毒2012免费版">AVG杀毒2012免费版</a>，但是这款杀软广告所占的空间实在太大，还是换回<a href="http://www.ijinshan.com/duba/index.shtml" title="金山毒霸">金山毒霸</a>比较好，话说现在的免
+杀软真是越来越多了呀。</p>
+
+<p>当我试图卸载 AVG 时，问题出现了，卸载不成功，返回如下图的错误，<strong>无法删除服务“AVGIDSAgent”</strong>，重试了
+多次都无济无事，包括在安全模式下面，本来以为是安装程序不完整，重新安装或者修复后依然是老样子。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/d6784eb2-e5e0-4a62-b95e-14b342e66262" alt="卸载AVG FREE 2012 (1)" /></p>
+
+<p>网上搜了下，那些什么用优化大量强力卸载的方法纯粹都是扯蛋，还是自己动手比较靠谱，既然知道是服务无法删除，
+就把服务禁用掉吧，然后再试，于是禁用了 AVG 相关的两个服务：AVGIDSAgent 和 AVG WatchDog。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/60768164-80fb-4297-a036-648ef55bf60b" alt="卸载AVG FREE 2012 (2)" /></p>
+
+<p>重试后再次尝试卸载，很顺利就卸载完成了（AVG卸载程序的进度条就是个渣，根本提示不了进度，一直是保持在0%
+位置，不用去管它）。</p>
+
+<p><img src="http://pic.yupoo.com/greatghoul_v/BpqSbvl9/NPssA.png" alt="卸载AVG FREE 2012 (3)" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#windows" class="tag">Windows</a>
+        
+          <a href="#security" class="tag">Security</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/91-uninstall-avg-anti-virus-free-2012/';
+  this.page.identifier = '/post/91-uninstall-avg-anti-virus-free-2012/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

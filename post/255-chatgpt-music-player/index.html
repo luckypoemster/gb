@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用 ChatGPT 写一个简单的播放器</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用 ChatGPT 写一个简单的播放器</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2023-05-24 00:00:00 +0000">2023年05月24日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>作为一个普通程序员，听歌可以说是我的日常了，工作时听，学习时听，游戏时也要听。</p>
+
+<h3 id="我的听歌渠道">我的听歌渠道</h3>
+
+<p>我近几年没有使用网易云音乐的习惯，觉得杂音太多。</p>
+
+<h4 id="youtube">Youtube</h4>
+
+<p>一般用于听一些老歌集锦，有种上古时代听 CD 或者磁带的感觉。也会听一些动物吃东西的 ASMR。而且 Youtube 的推荐算是听符合口味了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/45303fd4-30a4-40eb-a912-8ced311d11f7" alt="image" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/d9321eae-c61e-4425-bb4a-7ebd6ecd0f50" alt="image" /></p>
+
+<h4 id="本地音乐">本地音乐</h4>
+
+<p>会通过一些网站下载喜欢的歌曲到本地磁盘，然后用播放器循环播放，我最常听的音乐都放在 Google Drive 里面，然后再电脑和手机上同步。</p>
+
+<p>电脑上使用 Google Drive 自己的客户端同步，手机上是使用 <a href="https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.full&amp;hl=en_US&amp;gl=US">FolderSync Pro</a>，就同步而言，可以说是很丝滑了。</p>
+
+<p>听歌应用的选择，手机上使用的是 <a href="https://play.google.com/store/apps/details?id=in.krosbits.musicolet&amp;hl=en_US&amp;gl=US">Musicolet</a> ，算是比较干净，体验也很好，电脑上面则没有什么好的选择，试了一些播放器，都设计的太复杂了，最近一段时间，使用的是 VLC。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/0f8b04e3-a8f7-4224-b9b7-8136963a1efd" alt="image" /></p>
+
+<h3 id="自己动手">自己动手</h3>
+
+<p>之前我试用过很多音乐播放器，无论是桌面的，浏览器扩展，还是网页应用，都没有能特别满足我的。</p>
+
+<p>网页办的应用，有使用过 <a href="https://gdrivemusic.com/">GDriveMusic</a>，直接从 GDrive 读取文件夹，网页里面播放，省去了同步到本地的麻烦，但是这个服务偶尔会抽风。最后不得已弃用了。不过它的简洁风格，我是很喜欢的。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/34f7f4d1-c034-448a-86d3-92c59f959ab4" alt="image" /></p>
+
+<p>最近一段时间，AI 大行其道，于是我萌生了让 AI 帮我写一个播放器的想法。我选择的开发工具是 Python 的 <a href="https://docs.python.org/3/library/tkinter.html">Tkinter</a>，因为 Python 自带，没有什么特殊的依赖，我对 UI 精美程度没有太高的期待，所以功能够用就好。</p>
+
+<p>起初我只是简单的帮我用 tkinter 写一个音乐播放器，加载给定的文件夹里面的歌曲。然后 AI 给出的代码竟然直接就可以运行。</p>
+
+<p>于是我就再按照自己的要求，调整了一下，它就给我生成了一段 Python 代码，运行后是一个大差不差的应用。</p>
+
+<blockquote>
+  <p>write a simple mp3 player in Tkinter, should include a simple playlist from folder “G:\我的云端硬盘\01 音乐” , it plays music in the playlist randomly until app exit, or user can double click a music to start playing it, the playlist only show the music information in “artist - title” format, if both artist and title are missing, use the filename instead, no need duration column, music in playing should be in bold font style. The app don’t have a menubar, instead a toolbar including play / pause / stop / next buttons will be shown at the foot of the window.</p>
+</blockquote>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/abdc3bf7-8ea0-4873-82d8-e11e81c73fc4" alt="image" /></p>
+
+<p>但是它其实没有正确处理自动播放下一曲的功能，这也难不住 AI，直接问它 pygame mixer 怎么检查歌曲播放结束，它给出了类似下面的示例代码。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">check_music_end</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">pygame</span><span class="p">.</span><span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">get_busy</span><span class="p">():</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">root</span><span class="p">.</span><span class="nf">after</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">check_music_end</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">pygame</span><span class="p">.</span><span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="n">queue</span><span class="p">:</span>
+            <span class="n">self</span><span class="p">.</span><span class="nf">next_music</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>稍微加入到代码中，调整调整，就正确的运行了。</p>
+
+<p>我自己又在生成的代码上微调了一下布局什么的，一个拥有小巧窗口的播放器就完成了，只有简单的播放列表和控制按钮，支持自动随机播放。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/a976d109-02dd-4858-af3f-259d4bc20a28" alt="image" /></p>
+
+<p>把 python 文件的后缀改为 .pyw 这样双击运行后不会有 Window 控制台的黑窗口，一切都很完美。</p>
+
+<p>最终代码如下。以后想加什么进度条之类的，可以继续通过 AI 调教它。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+<span class="kn">import</span> <span class="n">random</span>
+<span class="kn">import</span> <span class="n">tkinter</span> <span class="k">as</span> <span class="n">tk</span>
+<span class="kn">from</span> <span class="n">pygame</span> <span class="kn">import</span> <span class="n">mixer</span>
+
+<span class="k">class</span> <span class="nc">MusicPlayer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">root</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">manually_stopped</span> <span class="o">=</span> <span class="bp">False</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">root</span> <span class="o">=</span> <span class="n">root</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">root</span><span class="p">.</span><span class="nf">title</span><span class="p">(</span><span class="sh">"</span><span class="s">Simple MP3 Player</span><span class="sh">"</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">root</span><span class="p">.</span><span class="nf">geometry</span><span class="p">(</span><span class="sh">"</span><span class="s">500x400</span><span class="sh">"</span><span class="p">)</span>
+
+        <span class="c1"># initialize mixer
+</span>        <span class="n">mixer</span><span class="p">.</span><span class="nf">init</span><span class="p">()</span>
+
+        <span class="c1"># create playlist
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">music_folder</span> <span class="o">=</span> <span class="sa">r</span><span class="sh">"</span><span class="s">G:\\我的云端硬盘\\01 音乐</span><span class="sh">"</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="nb">file</span> <span class="ow">in</span> <span class="n">os</span><span class="p">.</span><span class="nf">listdir</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">music_folder</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">file</span><span class="p">.</span><span class="nf">endswith</span><span class="p">(</span><span class="sh">"</span><span class="s">.mp3</span><span class="sh">"</span><span class="p">):</span>
+                <span class="n">self</span><span class="p">.</span><span class="n">playlist</span><span class="p">.</span><span class="nf">append</span><span class="p">(</span><span class="nb">file</span><span class="p">)</span>
+
+        <span class="c1"># create playlist frame
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">playlist_frame</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Frame</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">root</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_frame</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">fill</span><span class="o">=</span><span class="sh">"</span><span class="s">both</span><span class="sh">"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">padx</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">pady</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+        <span class="c1"># create playlist treeview
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Listbox</span><span class="p">(</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">playlist_frame</span><span class="p">,</span>
+            <span class="n">selectmode</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">SINGLE</span>
+        <span class="p">)</span>
+        
+        <span class="c1"># create playlist scrollbar
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">playlist_scrollbar</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Scrollbar</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">playlist_frame</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="n">yview</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_scrollbar</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">side</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">RIGHT</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">Y</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">config</span><span class="p">(</span><span class="n">yscrollcommand</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">playlist_scrollbar</span><span class="p">.</span><span class="nb">set</span><span class="p">)</span>
+
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">fill</span><span class="o">=</span><span class="sh">"</span><span class="s">both</span><span class="sh">"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="c1"># set playlist items
+</span>        <span class="k">for</span> <span class="nb">file</span> <span class="ow">in</span> <span class="n">self</span><span class="p">.</span><span class="n">playlist</span><span class="p">:</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">insert</span><span class="p">(</span><span class="n">tk</span><span class="p">.</span><span class="n">END</span><span class="p">,</span> <span class="nb">file</span><span class="p">.</span><span class="nf">split</span><span class="p">(</span><span class="sh">"</span><span class="s">.mp3</span><span class="sh">"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+        <span class="c1"># bind click on playlist item
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">bind</span><span class="p">(</span><span class="sh">"</span><span class="s">&lt;Button-1&gt;</span><span class="sh">"</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">play_music</span><span class="p">)</span>
+
+        <span class="c1"># create control frame
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">control_frame</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Frame</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">root</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">control_frame</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">fill</span><span class="o">=</span><span class="sh">"</span><span class="s">both</span><span class="sh">"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">padx</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">pady</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+
+        <span class="c1"># create control buttons
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">play_button</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Button</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">control_frame</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="sh">"</span><span class="s">Play</span><span class="sh">"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">play_music</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">play_button</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">side</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">LEFT</span><span class="p">,</span> <span class="n">padx</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+        <span class="n">self</span><span class="p">.</span><span class="n">pause_button</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Button</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">control_frame</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="sh">"</span><span class="s">Pause</span><span class="sh">"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">pause_music</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">pause_button</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">side</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">LEFT</span><span class="p">,</span> <span class="n">padx</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+        <span class="n">self</span><span class="p">.</span><span class="n">stop_button</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Button</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">control_frame</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="sh">"</span><span class="s">Stop</span><span class="sh">"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">stop_music</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">stop_button</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">side</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">LEFT</span><span class="p">,</span> <span class="n">padx</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+        <span class="n">self</span><span class="p">.</span><span class="n">next_button</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Button</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">control_frame</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="sh">"</span><span class="s">Next</span><span class="sh">"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">next_music</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">next_button</span><span class="p">.</span><span class="nf">pack</span><span class="p">(</span><span class="n">side</span><span class="o">=</span><span class="n">tk</span><span class="p">.</span><span class="n">LEFT</span><span class="p">,</span> <span class="n">padx</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+        <span class="c1"># set current music index
+</span>        <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="o">=</span> <span class="bp">None</span>
+
+        <span class="c1"># play the first music
+</span>        <span class="n">self</span><span class="p">.</span><span class="nf">next_music</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">play_music</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">event</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">event</span><span class="p">:</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="o">=</span> <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">curselection</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="o">=</span> <span class="n">random</span><span class="p">.</span><span class="nf">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nf">len</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">playlist</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">load</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">music_folder</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">playlist</span><span class="p">[</span><span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span><span class="p">]))</span>
+        <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">play</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">selection_clear</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">tk</span><span class="p">.</span><span class="n">END</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">selection_set</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span><span class="p">)</span>
+
+        <span class="n">self</span><span class="p">.</span><span class="nf">check_music_end</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">check_music_end</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">self</span><span class="p">.</span><span class="n">manually_stopped</span><span class="p">:</span>
+          <span class="k">return</span>
+
+        <span class="k">if</span> <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">get_busy</span><span class="p">():</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">root</span><span class="p">.</span><span class="nf">after</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">self</span><span class="p">.</span><span class="n">check_music_end</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="n">queue</span><span class="p">:</span>
+            <span class="n">self</span><span class="p">.</span><span class="nf">next_music</span><span class="p">()</span>
+            
+    <span class="k">def</span> <span class="nf">pause_music</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">pause</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">manually_stopped</span> <span class="o">=</span> <span class="bp">True</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">pause_button</span><span class="p">.</span><span class="nf">configure</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="sh">"</span><span class="s">Resume</span><span class="sh">"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">resume_music</span><span class="p">)</span>
+    
+    <span class="k">def</span> <span class="nf">resume_music</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">unpause</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">manually_stopped</span> <span class="o">=</span> <span class="bp">False</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">pause_button</span><span class="p">.</span><span class="nf">configure</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="sh">"</span><span class="s">Pause</span><span class="sh">"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">self</span><span class="p">.</span><span class="n">pause_music</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">stop_music</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">mixer</span><span class="p">.</span><span class="n">music</span><span class="p">.</span><span class="nf">stop</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">manually_stopped</span> <span class="o">=</span> <span class="bp">True</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="o">=</span> <span class="bp">None</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">itemconfig</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">curselection</span><span class="p">(),</span> <span class="n">bg</span><span class="o">=</span><span class="sh">"</span><span class="s">white</span><span class="sh">"</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">next_music</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">itemconfig</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span><span class="p">,</span> <span class="n">bg</span><span class="o">=</span><span class="sh">"</span><span class="s">white</span><span class="sh">"</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span> <span class="o">=</span> <span class="n">random</span><span class="p">.</span><span class="nf">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nf">len</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">playlist</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">playlist_treeview</span><span class="p">.</span><span class="nf">see</span><span class="p">(</span><span class="n">self</span><span class="p">.</span><span class="n">current_music_index</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="nf">play_music</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="sh">"</span><span class="s">__main__</span><span class="sh">"</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">tk</span><span class="p">.</span><span class="nc">Tk</span><span class="p">()</span>
+    <span class="n">app</span> <span class="o">=</span> <span class="nc">MusicPlayer</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">root</span><span class="p">.</span><span class="nf">mainloop</span><span class="p">()</span>
+</code></pre></div></div>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#tkinter" class="tag">Tkinter</a>
+        
+          <a href="#aigc" class="tag">AIGC</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/255-chatgpt-music-player/';
+  this.page.identifier = '/post/255-chatgpt-music-player/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

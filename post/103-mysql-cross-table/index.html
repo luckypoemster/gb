@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用SQL实现交叉表</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用SQL实现交叉表</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-02-05 00:00:00 +0000">2012年02月05日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>年前去面试时，被问到这样一个 sql 题目：</p>
+
+<blockquote>
+  <p>有张表，统计了 部门、月份、盈利这三个主要数据，要求仅使用 SQL 作出一张以部门和月份为分组的交叉表。</p>
+</blockquote>
+
+<p>显然俺是被难住了，之前看项目组里一个大牛有写过，但也没有去记住细节，这个问题，要是把 12 个月份作为字段写死，其实倒
+还挺容易解决，不过意义不大，自然是要寻求一个能够通用的解决方法了。</p>
+
+<p>要想数据库中的值动态地构造列，使用简单的 sql 自然是无法达到的，必须得借助变量循环什么的才靠谱，几经摸索，搞出了 mysql 
+的实现。</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">set</span> <span class="o">@</span><span class="k">sql</span><span class="p">:</span><span class="o">=</span> <span class="s1">'select department '</span><span class="p">;</span>
+<span class="k">select</span> <span class="o">@</span><span class="k">sql</span><span class="p">:</span><span class="o">=</span><span class="n">concat</span><span class="p">(</span><span class="o">@</span><span class="k">sql</span><span class="p">,</span> <span class="s1">', sum(if(month=</span><span class="se">\'</span><span class="s1">'</span><span class="p">,</span> <span class="k">month</span><span class="p">,</span> <span class="s1">'</span><span class="se">\'</span><span class="s1">, income, 0)) as </span><span class="se">\'</span><span class="s1">'</span><span class="p">,</span> <span class="k">month</span><span class="p">,</span> <span class="s1">'</span><span class="se">\'</span><span class="s1">'</span><span class="p">)</span>
+<span class="k">from</span> <span class="p">(</span><span class="k">select</span> <span class="k">distinct</span> <span class="k">month</span> <span class="k">from</span> <span class="n">test</span> <span class="k">order</span> <span class="k">by</span> <span class="k">month</span><span class="p">)</span> <span class="n">t1</span><span class="p">;</span>
+<span class="k">set</span> <span class="o">@</span><span class="k">sql</span><span class="p">:</span><span class="o">=</span><span class="n">concat</span><span class="p">(</span><span class="o">@</span><span class="k">sql</span><span class="p">,</span> <span class="s1">' from test group by department;'</span><span class="p">);</span>
+<span class="k">prepare</span> <span class="k">statement</span> <span class="k">from</span> <span class="o">@</span><span class="k">sql</span><span class="p">;</span>
+<span class="k">execute</span> <span class="k">statement</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>查询结果：</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/562aa7b6-bb51-4b6d-9a4b-8a62d66ee6e6" alt="image" /></p>
+
+<p>没有在大数据量的情况下测试效率如何，不过如果要大量使用交叉表，还是借助专业的报表工具比较保险一些。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#sql" class="tag">SQL</a>
+        
+          <a href="#report-design" class="tag">Report Design</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/103-mysql-cross-table/';
+  this.page.identifier = '/post/103-mysql-cross-table/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

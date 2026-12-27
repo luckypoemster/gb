@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>python批量转换文件编码</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">python批量转换文件编码</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-02-03 00:00:00 +0000">2012年02月03日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>今天在 eclipse 中导入了个之前的 swing 项目，结果跑起来后乱码，检查代码发现竟然一部分 java 文件是 utf-8 编码，一部分却是 gb2312 的，而文件又比较多，一个一个去看显示太麻烦了，于是又该 python 出手了。</p>
+
+<p>这里需要用到一个 python 的库 <a href="http://pypi.python.org/pypi/chardet">chardet 1.0.1</a> ，用于自动检测文件的编码，使用起来非常方便。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; import chardet
+&gt;&gt;&gt; chardet.detect(open(r'E:\Workspaces\java\GCHMCreator\main\g2w\app\gchm\gui\ContentElement.java').read())
+{'confidence': 0.99, 'encoding': 'GB2312'}
+</code></pre></div></div>
+
+<p>detect 文件返回的是一个字典，其中 <code class="language-plaintext highlighter-rouge">encoding</code> 的值为检测到的编码类型，<code class="language-plaintext highlighter-rouge">confidence</code> 为该编码的符合度，</p>
+
+<p>我需要做这样的事：</p>
+
+<ol>
+  <li>遍历项目中所有的 <code class="language-plaintext highlighter-rouge">.java</code> 文件，并检测其编码</li>
+  <li>备份每个 <code class="language-plaintext highlighter-rouge">.java</code> 文件中 <code class="language-plaintext highlighter-rouge">.java.bak</code> 以便于恢复</li>
+  <li>将 .java 文件从检测到的编码格式转换成 utf-8 格式</li>
+  <li>提供一个恢复工具，在转换错误后能够恢复到原来的文件</li>
+  <li>提供一个清理工具，在确保文件转换正确后，可以清除备份的文件</li>
+</ol>
+
+<p>其中最关键的部分在第二条，利用 chardet 检测出文件的编码 <code class="language-plaintext highlighter-rouge">source_encoding</code>，将文本内容通过 <code class="language-plaintext highlighter-rouge">source_encoding</code> <code class="language-plaintext highlighter-rouge">decode</code> 成 unicode ，再利用 <a href="http://docs.python.org/library/codecs.html">codecs</a> 将文件输出成正确的编码格式。</p>
+
+<p><strong>完整代码</strong></p>
+
+<p>https://gist.github.com/greatghoul/3afcd608e328317a66be</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/102-python-batch-convert-file-encodings/';
+  this.page.identifier = '/post/102-python-batch-convert-file-encodings/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

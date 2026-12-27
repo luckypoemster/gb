@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WP插入代码插件 Prettify Button 发布</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">WP插入代码插件 Prettify Button 发布</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2010-11-19 00:00:00 +0000">2010年11月19日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>刚刚建起自己的WP没有多久，许多东西还都不熟悉，寻找了很多代码高亮效果，最后觉得<a href="http://code.google.com/p/google-code-prettify/" title="Google Code Prettify  Google Code">google-code-prettify</a>的高亮效果最好。</p>
+
+<p>不过似乎大部分高亮插件都没有提供一个比较好用的插入代码的按钮，有些提供了，却要弹出一个对话框，说实话，<a href="http://code.google.com/p/google-code-prettify/" title="Google Code Prettify  Google Code">TinyMCE</a>的虚拟对话框真的很慢。</p>
+
+<h2 id="关于-prettify-button">关于 Prettify Button</h2>
+
+<p>偶然看到了一篇<a href="http://brettterpstra.com/adding-a-tinymce-button/" title="ADDING A TINYMCE BUTTON TO WORDPRES">开发WP编辑器按钮插件的教程</a>，下定决心准备自己做一个插件，折腾了几个小时之后，插件就出炉了(一赞这篇教程写的好，二赞WP的扩展开发的灵活)。</p>
+
+<blockquote>
+  <p><strong>插件名称：</strong> Prettify Button<br />
+<strong>插件介绍：</strong> 为 TinyMCE 增加一个按钮，点击后将编辑器中选中的内容用 <code class="language-plaintext highlighter-rouge">&lt;pre class="prettyprint"&gt;&lt;/pre&gt;</code> 包裹起来。
+本插件只提供插入代码功能，不提供高亮功能，要使用 <code class="language-plaintext highlighter-rouge">google-code-prettify</code> 高亮，
+还需要安装其它插件（推荐 <a href="http://wordpress.org/extend/plugins/code-block-enabler/" title="Code Block Enabler WP插件">Code Block Enabler</a>）。<br />
+<strong>下载地址：</strong> <a href="http://www.uudisc.com/user/greatghoul/file/3700479">http://www.uudisc.com/user/greatghoul/file/3700479</a></p>
+</blockquote>
+
+<p>上传插件激活后即可使用</p>
+
+<h2 id="使用效果截图">使用效果截图</h2>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/b865ea9c-0616-4c75-bd45-e586e3a7abf7" alt="Prettify Button 插件使用效果图" /></p>
+
+<h2 id="一些遗憾">一些遗憾</h2>
+
+<p>最新版的WP会过滤掉HTML标签里面的一些属性，比如pre标签里面的class属性，这导致最初插入的脚本不能显示高亮，因为css类名prettyprint丢失了。</p>
+
+<p>后来找到了<a href="http://www.engfers.com/2008/10/16/how-to-allow-stripped-element-attributes-in-wordpress-tinymce-editor/" title="How To Allow Stripped Element Attributes in WordPress’ TinyMCE Editor">解决方法</a>，但却带来了<a href="http://wordpress.org/support/topic/wp-admin-issue-with-chrome-and-pasting-plain-text-in-visual-view" title="Topic: Why is Tiny MCE adding mce_style and mce_href tags?  ">副作用</a>，在 Webkit 内核的浏览器里面粘贴纯文本时，纯文本会被粘贴两次，第二次排版混乱，查看源代码发现文字被贴上了 <code class="language-plaintext highlighter-rouge">&lt;div id="_mcePaste"&gt;XXXX&lt;/div&gt;</code> 标签。对 Chrome 死忠的我来说，这的确有些让人难以接受，求助解决方法。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#php" class="tag">PHP</a>
+        
+          <a href="#wordpress" class="tag">Wordpress</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/37-wordpress-prettify-button/';
+  this.page.identifier = '/post/37-wordpress-prettify-button/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>用 Remarkjs 和 Markdown 写幻灯片</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">用 Remarkjs 和 Markdown 写幻灯片</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-11-21 00:00:00 +0000">2014年11月21日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <h2 id="什么是-remarkjs">什么是 RemarkJS</h2>
+
+<p><a href="http://remarkjs.com/">RemarkJS</a> 是一个直接使用网页渲染 <a href="http://daringfireball.net/projects/markdown/syntax">Markdown</a> 内容的幻灯片写作工具。
+这需要安装庞大的软件，也不需要通过命令行工具来执行 Markdown 转换的过程。
+你所需要的只是一个广本编辑器和一个支持 HTML5 的浏览器。</p>
+
+<h2 id="一个例子">一个例子</h2>
+
+<p>先来看一个例子</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>class: center, middle
+
+# Title
+
+---
+
+# Agenda
+
+1. Introduction
+2. Deep-dive
+3. ...
+
+---
+
+# Introduction
+
+bala bala bala
+</code></pre></div></div>
+
+<p>上面的 Markdown 内容经过 RemarkJS 的渲染，会变成下面的样子。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/9603e9f6-5e6b-4be5-a862-7d9e6f90e236" alt="image" />
+<img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/5c884361-0b42-435c-9c1b-badafa90acba" alt="image" />
+<img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/0cc63934-b18b-491f-aaca-a6b5f1c1fd53" alt="image" /></p>
+
+<p>具体的用法可以参考 <a href="https://github.com/gnab/remark/wiki">RemarkJS Wiki</a></p>
+
+<h2 id="remarkjs-的优势">RemarkJS 的优势</h2>
+
+<p>优秀的幻灯片软件很多，但 RemarkJS 的小巧让人格外的喜爱，同时，它还有如下的特性：</p>
+
+<ul>
+  <li>使用 Markdown 写作，可以专注于内容</li>
+  <li>支持语法高亮，程序员做幻灯片这个可不能少</li>
+  <li>自动适配各种屏幕，移动设备上也可以播放</li>
+  <li>支持触摸屏手势，比如手指滑动就是跳页</li>
+  <li>使用纯文本文件写作，方便与他人协作编辑（比如，通过 git)</li>
+  <li>静态文件方便分享，Dropbox, JSFiddle, Github Pages 等等</li>
+  <li>借助 Chrome 浏览器的打印功能，可以方便的将幻灯片保存为 PDF 文档</li>
+  <li>当然，它是开源的 <a href="https://github.com/gnab/remark">https://github.com/gnab/remark</a></li>
+</ul>
+
+<h2 id="相关的服务">相关的服务</h2>
+
+<ul>
+  <li>
+    <p>Markdowner - <a href="http://www.markdowner.com/">http://www.markdowner.com/</a><br />
+一个使用支持 RemarkJS 的在线 Markdown 编辑器</p>
+  </li>
+  <li>
+    <p>Remarks - <a href="http://remarks.sinaapp.com/">http://remarks.sinaapp.com/</a><br />
+一个播放 Github 仓库或者 Gist 中的 Markdown 幻灯片的服务</p>
+  </li>
+  <li>
+    <p>Remarkise - <a href="http://tripu.github.io/remark/remarkise">http://tripu.github.io/remark/remarkise</a><br />
+一个播放给定网址的 Markdown 文件的幻灯片服务，<strong>本文的示例就是使用的这个服务</strong>。</p>
+  </li>
+</ul>
+
+<h2 id="其它类似的工具">其它类似的工具</h2>
+
+<ul>
+  <li>DeckJS - <a href="http://imakewebthings.com/deck.js/">http://imakewebthings.com/deck.js/</a></li>
+  <li>HTML5 Presentation - <a href="http://slides.html5rocks.com/">http://slides.html5rocks.com/</a></li>
+  <li>Cleaver - <a href="https://github.com/jdan/cleaver">https://github.com/jdan/cleaver</a></li>
+  <li>ImpressJS - <a href="https://github.com/bartaz/impress.js/">https://github.com/bartaz/impress.js/</a></li>
+  <li>LandSlide - <a href="https://github.com/adamzap/landslide">https://github.com/adamzap/landslide</a></li>
+  <li>MarkdownPresenter - <a href="https://github.com/jsakamoto/MarkdownPresenter">https://github.com/jsakamoto/MarkdownPresenter</a></li>
+  <li>KeyDown - <a href="https://github.com/infews/keydown">https://github.com/infews/keydown</a></li>
+</ul>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#markdown" class="tag">Markdown</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/185-remarkjs-slides/';
+  this.page.identifier = '/post/185-remarkjs-slides/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

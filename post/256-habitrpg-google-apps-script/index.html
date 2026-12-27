@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HabitRPG 奶妈自动治疗脚本（Google Apps Script）</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">HabitRPG 奶妈自动治疗脚本（Google Apps Script）</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2023-03-25 00:00:00 +0000">2023年03月25日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>我在之前的<a href="https://anl.gg/eleduck-interview-working-remotely-for-8-years">电鸭访谈</a>中，简单介绍过我日常使用的 GTD 服务 <a href="https://habitica.com/">Habitica</a>，最近加入了一个新的冒险小队，这个小队人比较多，所以在打副本时，难免因为某个队员忘记做自己的每日任务，导致团队重伤，治疗不及时的话，可能会丧命，以至于损失所有金币。</p>
+
+<p>我之前的职业是战士，好几次都得自己花钱嗑药，虽然团队中有奶妈，但是可能因为大家时区不同，每日结算时间也不一样，治疗没有那么及时。所以我萌生了转职为奶妈的想法。</p>
+
+<p>之前构想过一个自动治疗的方案，就是在 Google Apps Script 上面托管一个脚本，然后定时执行，自动释放全员治疗法术 <a href="https://habitica.fandom.com/wiki/Healer#Blessing">Blessing</a>，参考了 <a href="https://developers.google.com/apps-script/reference/url-fetch/url-fetch-app?hl=zh-cn">Apps Script 文档</a>和 <a href="https://habitica.com/apidoc/">Habitica API</a> 后，心理大概有了设计。于是果断转生，在重新到达10级后，转职为奶妈。</p>
+
+<p>在闲暇时间，几经改进和调试，终于完善了脚本。</p>
+
+<p>https://github.com/greatghoul/gs-habitica-auto-blessing</p>
+
+<p>将 main.gs 中的 <code class="language-plaintext highlighter-rouge">USER_ID</code> 和 <code class="language-plaintext highlighter-rouge">USER_TOKEN</code> 换成自己的就可以了。</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">USER_ID</span> <span class="o">=</span> <span class="dl">'</span><span class="s1">&lt;your id&gt;</span><span class="dl">'</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">USER_TOKEN</span> <span class="o">=</span> <span class="dl">'</span><span class="s1">&lt;your token&gt;</span><span class="dl">'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>这两个东西可以在<a href="https://habitica.com/user/settings/api">设置页面</a>找到</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/f6f03cb4-3ac6-494f-b13b-47162b34aacc" alt="image" /></p>
+
+<p>在 Apps Script 里面安装后，可以<a href="https://www.youtube.com/watch?v=MiWfaCNRzsA">用 Triggers 设置每半个小时执行一次</a>。</p>
+
+<p>效果图</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/65b900b4-370d-4303-8a0d-76e777e00345" alt="" /></p>
+
+<p>Apps Script 里面也有有运行日志，可以参考。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/404711ea-15a5-49ef-8cce-dfffbc2fb0c2" alt="image" /></p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#google-apps-script" class="tag">Google Apps Script</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/256-habitrpg-google-apps-script/';
+  this.page.identifier = '/post/256-habitrpg-google-apps-script/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

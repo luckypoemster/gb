@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>不折腾</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">不折腾</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2014-05-29 00:00:00 +0000">2014年05月29日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>突然心血来潮，想要将博客从目前的 <a href="https://github.com/posativ/acrylamid">Acrylamid</a> 迁移到 <a href="http://jekyllrb.com/">Jekyll</a>，于是经历了一番折腾。</p>
+
+<p>两个 <a href="http://staticsitegenerators.net/">Static Site Generator</a> 所使用的文件结构和格式各不相同：</p>
+
+<ul>
+  <li><strong>文件结构不同</strong>
+Acrylamid 使用 <code class="language-plaintext highlighter-rouge">content/:year/:month/:slug.md</code> 的文件结构存储文章源文件，
+而 Jekyll 使用的是 <code class="language-plaintext highlighter-rouge">_source/:year-:month-:day-:slug.md</code> 的形式</li>
+  <li><strong>YAML Front Matter 不同</strong>
+Acrylamid 中会包含 slug 而 Jekyll 不会，而且 Jekyll 还要指定 layout</li>
+</ul>
+
+<p>而 Acrylamid 又没有提供导出的功能，而手工修改肯定不是咱大程序员的作风呀，因为只能借助
+脚本了，鉴于这两年来接触 Ruby On Rails 比较多，所以考虑使用 Ruby 脚本来操作迁移的过程。</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#!/usr/bin/env ruby</span>
+
+<span class="nb">require</span> <span class="s1">'yaml'</span>
+<span class="nb">require</span> <span class="s1">'fileutils'</span>
+
+<span class="no">SOURCE_DIR</span> <span class="o">=</span> <span class="s1">'/home/greatghoul/Workspace/greatghoul/blog/content/'</span>
+<span class="no">TARGET_DIR</span> <span class="o">=</span> <span class="s1">'/home/greatghoul/Workspace/blog/_posts/'</span>
+
+<span class="k">def</span> <span class="nf">parse_file</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+  <span class="nb">puts</span> <span class="s2">"Parsing </span><span class="si">#{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span>
+  <span class="n">content</span> <span class="o">=</span> <span class="no">File</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">match</span> <span class="o">=</span> <span class="n">content</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="sr">/^(?&lt;metadata&gt;---\s*\n.*?\n?)^(---\s*$\n?)/m</span><span class="p">)</span>
+    <span class="n">meta</span> <span class="o">=</span> <span class="no">YAML</span><span class="p">.</span><span class="nf">load</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="ss">:metadata</span><span class="p">])</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">match</span><span class="p">.</span><span class="nf">post_match</span>
+    <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">body</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">def</span> <span class="nf">jekyll_filename</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+  <span class="n">date</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="s1">'date'</span><span class="p">].</span><span class="nf">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">).</span><span class="nf">first</span>
+  <span class="n">slug</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="s1">'slug'</span><span class="p">].</span><span class="nf">strip</span>
+  <span class="no">File</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="no">TARGET_DIR</span><span class="p">,</span> <span class="s2">"</span><span class="si">#{</span><span class="n">date</span><span class="si">}</span><span class="s2">-</span><span class="si">#{</span><span class="n">slug</span><span class="si">}</span><span class="s2">.md"</span><span class="p">)</span>
+<span class="k">end</span>
+
+<span class="k">def</span> <span class="nf">jekyll_yaml_front_matter</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+  <span class="n">header</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'---'</span><span class="p">,</span> <span class="s1">'layout: post'</span><span class="p">,</span> <span class="s1">'---'</span><span class="p">]</span>
+  <span class="n">meta</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span> <span class="o">|</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="o">|</span>
+    <span class="k">case</span> <span class="n">k</span>
+    <span class="k">when</span> <span class="s1">'title'</span><span class="p">,</span> <span class="s1">'date'</span>
+      <span class="n">header</span><span class="p">.</span><span class="nf">insert</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"</span><span class="si">#{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">#{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">when</span> <span class="s1">'tags'</span>
+      <span class="n">header</span><span class="p">.</span><span class="nf">insert</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"</span><span class="si">#{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">#{</span><span class="n">v</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="s1">' '</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="n">header</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">end</span>
+
+<span class="k">def</span> <span class="nf">jekyll_content</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span>
+  <span class="n">jekyll_yaml_front_matter</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">body</span>
+<span class="k">end</span>
+
+<span class="no">Dir</span><span class="p">[</span><span class="s2">"</span><span class="si">#{</span><span class="no">SOURCE_DIR</span><span class="si">}</span><span class="s2">**/*.md"</span><span class="p">].</span><span class="nf">each</span> <span class="k">do</span> <span class="o">|</span><span class="n">filename</span><span class="o">|</span>
+  <span class="nb">puts</span> <span class="s2">"Processing </span><span class="si">#{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span>
+
+  <span class="n">meta</span><span class="p">,</span> <span class="n">body</span> <span class="o">=</span> <span class="n">parse_file</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+  <span class="n">target_filename</span> <span class="o">=</span> <span class="n">jekyll_filename</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+
+  <span class="nb">puts</span> <span class="s2">"Writing </span><span class="si">#{</span><span class="n">target_filename</span><span class="si">}</span><span class="s2"> ..."</span>
+  <span class="no">File</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="n">target_filename</span><span class="p">,</span> <span class="n">jekyll_content</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="n">body</span><span class="p">))</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>成功迁移！不过发现 Jekyll 编译的速度好慢呀，已经超出了忍受的界限，在编译速度上 Acrylamid 
+处理的还是很赞的，只编译更改的部分，速度会快很多，尤其是在文章比较多的时候，尤为明显。</p>
+
+<p>另外，我还需要移植我目前博客的皮肤，两个工具的模板引擎也不相同，要移植起来也不轻松。
+这时候我突然又想移植到 <a href="http://middlemanapp.com/">Middleman</a> 上面，因为前段时间看到 <a href="http://yedingding.com/">叶玎玎</a> 的博客用的就是这个。</p>
+
+<p>当然，又是一番折腾，结果发现 middleman 配置和移植起来也挺麻烦，静下以来吃个雪糕顺便想一想，
+Acrylamid 已经满足我所有的需要了，我为什么要折腾，不如洗洗睡吧。</p>
+
+<p>No Zuo No Die!</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#story" class="tag">Story</a>
+        
+          <a href="#ruby" class="tag">Ruby</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/181-no-zuo-no-die/';
+  this.page.identifier = '/post/181-no-zuo-no-die/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

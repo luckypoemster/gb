@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>新的短网址小书签应用</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">新的短网址小书签应用</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2016-06-15 00:00:00 +0000">2016年06月15日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>之前发布过一个<a href="https://zh.wikipedia.org/wiki/%E5%B0%8F%E4%B9%A6%E7%AD%BE">小书签</a>应用《<a href="http://ghoulmind.com/2015/02/baidu-dwz-port/">百度短网址应用</a>》，部署在 <a href="https://coding.net/">Coding.net</a> 的演示平台上面的，但后来这个演示平台越来越不靠谱，最早是纯静态页面都整天挂，后来改成一个 PHP 单页，挂得更频繁了，现在干脆收费了，看来演示平台是玩不成了。</p>
+
+<p>自己的 VPS 只是单纯的部署了个博客，有些浪费，于是就把这个短网址服务用 Python 重写，并发布到自己的 VPS 上面了。</p>
+
+<p>访问网站 <a href="http://dwz.ghoulmind.com/">http://dwz.ghoulmind.com/</a> 或者把小书签 <a href="javascript:(function(){window.open('http://dwz.ghoulmind.com?url='+encodeURIComponent(location.href),'_blank','width=450,height=260');})()" class="label label-success">缩短网址</a> 拖动到书签栏使用。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/7991f5ad-15cb-4c8d-9845-7d16ae17b33c" alt="小书签界面" /></p>
+
+<h2 id="更换了短网址的服务">更换了短网址的服务</h2>
+
+<p>之前版本的短网址使用的是百度的 API，但百度的短网址虽然不需要 API_KEY 就能调用，但有很多缺陷，比如一些 https 的网址或者新注册的域名，它便不能转换，谁知道它拿网址干什么了，转换个短链竟然会失败。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/93fb3cc8-b197-460f-939a-f6782f66eb21" alt="百度短网址服务" /></p>
+
+<p>国内开放 API 的短网址服务非常少，有的文档做的很烂，有的限制很多，有的还给你套一层 iframe，找来找去，找到了一个 3023.com 的 API 服务，托管在 百度 <a href="http://apistore.baidu.com/">ApiStore</a> 上面，转换服务应该是代理的的新浪的短网址服务。</p>
+
+<p><a href="http://apistore.baidu.com/apiworks/servicedetail/1466.html">http://apistore.baidu.com/apiworks/servicedetail/1466.html</a></p>
+
+<h2 id="开放源代码">开放源代码</h2>
+
+<p>这次重写，我把这个小书签应用开源在了 Github 上面 ，希望能够得到大家的关注及反馈。</p>
+
+<p><a href="https://github.com/greatghoul/dwz">https://github.com/greatghoul/dwz</a></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#python" class="tag">Python</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+          <a href="#flask" class="tag">Flask</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/9-new-dwz-bookmarklet/';
+  this.page.identifier = '/post/9-new-dwz-bookmarklet/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

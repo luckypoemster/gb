@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>手工维护文章列表并生成 RSS 订阅</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">手工维护文章列表并生成 RSS 订阅</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-06-28 00:00:00 +0000">2022年06月28日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="https://gdgxian.org/">GDG 西安</a>的微信群中，经常会有群友发一下原创技术文章，作为技术社区，我们也是鼓励这样的行为的。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/324cf5a9-b493-456f-a000-43812a3cfb14" alt="微信群分享技术文章" /></p>
+
+<p>正好我最近找到一个不错的 <a href="https://feedreader.com/">RSS 阅读器</a>（有当年 Google Reader 的感觉），于是心血来潮，想着手工整理这些文章，然后输出 RSS 链接，以供同样喜欢使用 RSS 的朋友订阅。</p>
+
+<p>微信群难受一些，但是 Telegram 群组是可以很方便的订阅 RSS 的，这样可以多多少少给文章传播起到一些推动作用。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/3a331045-cf81-43f6-853e-964eef0129db" alt="image" /></p>
+
+<h2 id="rssapp">RSS.APP</h2>
+
+<p>我首先找到的是 <a href="https://rss.app/">RSS.APP</a> 这个服务，操作体验非常棒，甚至可以自定义 RSS 条目的作者和发布时间，</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/011db0b1-63fc-40a7-bf2c-83c92196eb9e" alt="RSS.APP Collection 管理截图" /></p>
+
+<p>本来高兴坏了，太棒了这个服务，但是突然发现我的账号是试用版，于是仔细阅读了下价目表，好家伙，不但不支持 Collection，甚至还不能直接链接到文章原文，试用期过后，我这刚建立的 RSS 就废了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/bb84af1b-a779-4c0c-ba4b-6a784a8cb400" alt="免费版使用限制" /></p>
+
+<p>即使最低档的付费版，Collection 中也只能加 25 个文章，并且开启原文链接功能，那还玩个毛线呀，只能拿来当 Demo。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/6982773e-0911-4436-b5d6-d6d97c47eae5" alt="付费版使用限制" /></p>
+
+<p>这本就是个业余的事情，实在没必要掏这份钱，而且掏了钱也达不到需求，只能寻求其它路子了。</p>
+
+<h2 id="notion-加自建服务">Notion 加自建服务</h2>
+
+<p>于是我考虑到了 Notion，自定义非常方便，无非就是需要有个服务来读取 Notion 内容然后生成 RSS 链接。</p>
+
+<p>我之前有使用过 Notion API 做一些应用，也<a href="https://github.com/liyang5945/liyang5945.github.io/issues/2">使用过 Runkit 服务生成过自定义 RSS</a>，两者结合，一定是能走得通的。</p>
+
+<p>万不得已还可以用这种方式，就在准备尝试一下的时候，发现了一个书签管理服务竟然自带 RSS 功能。</p>
+
+<h2 id="raindrop-io">Raindrop IO</h2>
+
+<p><a href="https://raindrop.io/">Raindrop</a> 这是一个书签管理服务，可以使用 Collection 来整理书签并且分享。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/844c1e39-e4df-4871-91e3-74e7f1024951" alt="Raindrop Collection" /></p>
+
+<p>收集文章也很方便，官方有各种应用以及浏览器 Bookmarklet</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/53a45cfc-f4a7-4288-998f-dea931809659" alt="Bookmarklet 收集文章" /></p>
+
+<p>最方便的是支持生成 RSS，简直零代码有木有，甚至支持生成<a href="https://raindrop.io/greatghoul/a-25593443">开放网页</a>，以及多人协作编辑，以后有想要一起维护列表的朋友了，可以很方便的邀请。这样功能强大的服务，免费版本还没有数量限制，太良心了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/38ad4da5-b428-42ad-9624-efa50b5683ad" alt="分享 Collection" /></p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/38ec44a0-c8c2-4659-aaf6-25e297a6221c" alt="价目表" /></p>
+
+<p>如果你也是西安的开发者，并且喜欢使用 RSS，欢迎订阅。</p>
+
+<p>https://raindrop.io/collection/25593443/feed</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#rss" class="tag">RSS</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/248-manually-picked-articles-to-rss-feed/';
+  this.page.identifier = '/post/248-manually-picked-articles-to-rss-feed/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

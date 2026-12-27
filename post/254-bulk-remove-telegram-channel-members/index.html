@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>使用 Chrome DevTools 批量删除 Telegram 群组成员</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">使用 Chrome DevTools 批量删除 Telegram 群组成员</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2022-10-26 00:00:00 +0000">2022年10月26日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>我有一个<a href="https://t.me/remote_cn">远程工作相关的 Telegram 频道</a>，用于发布一些网上找到的远程工作机会和文章等资源，为了方便讨论，绑定了一个群组作为评论区。</p>
+
+<p>最近一段时间，群组中有大量版聊，而且和主题并没有太大相关，有点头疼。看到 <a href="https://t.me/TGgeek">TG Geek</a> 的频道的评论群组很干净，而且会使用一个自动踢人的 bot 来阻止新成员加入，基本上只是作为一个评论区使用，这正符合我的需求，于是我也在远程工作者的群组中加入了 <code class="language-plaintext highlighter-rouge">@auto_kickout_bot</code> 这个 bot，效果还不错。</p>
+
+<p>然而我的群组已经有 500 多名成员了，爱好版聊的依然在版聊，本想自己做一个 bot 来批量删除所有群组普通成员，但是找了一圈，发现 <a href="https://core.telegram.org/bots/api">Telegram Bot API</a> 并不支持遍历成员、消息以及删除一个已有成员。<a href="https://core.telegram.org/methods">Telegram API</a> 虽然支持，但是本身鉴权略显麻烦，不想那么费事。</p>
+
+<h2 id="批量删除成员">批量删除成员</h2>
+
+<p>因为成员数据其实也不算太大，所以我想到用 JavaScript 模拟点击来实现删除成员的方法，简单实验后，发现可行。</p>
+
+<p>脚本代码如下：</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">(</span><span class="nf">function </span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">function</span> <span class="nf">findFirstMember</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.Management .ListItem</span><span class="dl">'</span><span class="p">);</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">rightClickMember</span><span class="p">(</span><span class="nx">member</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">memberInfo</span> <span class="o">=</span> <span class="nx">member</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.ChatInfo .info</span><span class="dl">'</span><span class="p">)</span>
+      <span class="nx">memberInfo</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span>
+          <span class="k">new</span> <span class="nc">MouseEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">contextmenu</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+              <span class="na">bubbles</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+              <span class="na">cancelable</span><span class="p">:</span> <span class="kc">false</span><span class="p">,</span>
+              <span class="na">view</span><span class="p">:</span> <span class="nb">window</span><span class="p">,</span>
+              <span class="na">button</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+              <span class="na">buttons</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="na">clientX</span><span class="p">:</span> <span class="nx">memberInfo</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">x</span><span class="p">,</span>
+              <span class="na">clientY</span><span class="p">:</span> <span class="nx">memberInfo</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">y</span><span class="p">,</span>
+          <span class="p">})</span>
+      <span class="p">);</span>
+    <span class="p">}</span> <span class="k">catch </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span> <span class="p">{}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">clickRemove</span><span class="p">(</span><span class="nx">member</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">removeBtn</span> <span class="o">=</span> <span class="nx">member</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.icon-stop</span><span class="dl">'</span><span class="p">).</span><span class="nx">parentNode</span><span class="p">;</span>
+      <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span>
+          <span class="k">new</span> <span class="nc">MouseEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">click</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+              <span class="na">bubbles</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+              <span class="na">cancelable</span><span class="p">:</span> <span class="kc">false</span><span class="p">,</span>
+              <span class="na">view</span><span class="p">:</span> <span class="nb">window</span><span class="p">,</span>
+              <span class="na">button</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+              <span class="na">buttons</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="na">clientX</span><span class="p">:</span> <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">x</span><span class="p">,</span>
+              <span class="na">clientY</span><span class="p">:</span> <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">y</span><span class="p">,</span>
+          <span class="p">})</span>
+      <span class="p">);</span>
+    <span class="p">}</span> <span class="k">catch </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span> <span class="p">{}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">confirmRemove</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">removeBtn</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.confirm-dialog-button</span><span class="dl">'</span><span class="p">);</span>
+      <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span>
+          <span class="k">new</span> <span class="nc">MouseEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">click</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+              <span class="na">bubbles</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+              <span class="na">cancelable</span><span class="p">:</span> <span class="kc">false</span><span class="p">,</span>
+              <span class="na">view</span><span class="p">:</span> <span class="nb">window</span><span class="p">,</span>
+              <span class="na">button</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+              <span class="na">buttons</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="na">clientX</span><span class="p">:</span> <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">x</span><span class="p">,</span>
+              <span class="na">clientY</span><span class="p">:</span> <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">y</span><span class="p">,</span>
+          <span class="p">})</span>
+      <span class="p">);</span>
+    <span class="p">}</span> <span class="k">catch </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span> <span class="p">{}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">isReserved</span><span class="p">(</span><span class="nx">member</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">userStatus</span> <span class="o">=</span> <span class="nx">member</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.user-status</span><span class="dl">'</span><span class="p">);</span>
+    <span class="kd">const</span> <span class="nx">fullName</span> <span class="o">=</span> <span class="nx">member</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.fullName</span><span class="dl">'</span><span class="p">);</span>
+
+    <span class="c1">// admin</span>
+    <span class="k">if </span><span class="p">(</span><span class="nx">fullName</span><span class="p">.</span><span class="nx">textContent</span><span class="p">.</span><span class="nf">indexOf</span><span class="p">(</span><span class="dl">'</span><span class="s1">greatghoul</span><span class="dl">'</span><span class="p">)</span> <span class="o">!==</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">return</span> <span class="kc">true</span><span class="p">;</span>
+
+    <span class="c1">// bot user</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="k">if </span><span class="p">(</span><span class="nx">userStatus</span> <span class="o">&amp;&amp;</span> <span class="nx">userStatus</span><span class="p">.</span><span class="nx">textContent</span><span class="p">.</span><span class="nf">indexOf</span><span class="p">(</span><span class="dl">'</span><span class="s1">bot</span><span class="dl">'</span><span class="p">)</span> <span class="o">!==</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">return</span> <span class="kc">true</span><span class="p">;</span>
+
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+      <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">performRemove</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">member</span> <span class="o">=</span> <span class="nf">findFirstMember</span><span class="p">();</span>
+    <span class="c1">// 如果是管理员，则只是简单的删除元素，忽略遍历</span>
+    <span class="k">if </span><span class="p">(</span><span class="nf">isReserved</span><span class="p">(</span><span class="nx">member</span><span class="p">))</span> <span class="p">{</span>
+      <span class="nx">member</span><span class="p">.</span><span class="nf">remove</span><span class="p">();</span>
+      <span class="nf">setTimeout</span><span class="p">(</span><span class="nx">performRemove</span><span class="p">,</span> <span class="mi">1000</span><span class="p">);</span>
+    <span class="c1">// 如果是普通成员，则模拟以后流程</span>
+    <span class="c1">// 鼠标右键 → 点击 Remove From Group → 点击对话框的 Remove 按钮</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+      <span class="nf">rightClickMember</span><span class="p">(</span><span class="nx">member</span><span class="p">);</span>
+      <span class="nf">setTimeout</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="nf">clickRemove</span><span class="p">(</span><span class="nx">member</span><span class="p">);</span>
+        <span class="nf">setTimeout</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+          <span class="nf">confirmRemove</span><span class="p">();</span>
+          <span class="nf">setTimeout</span><span class="p">(</span><span class="nx">performRemove</span><span class="p">,</span> <span class="mi">2000</span><span class="p">);</span>
+        <span class="p">},</span> <span class="mi">2000</span><span class="p">);</span>
+      <span class="p">},</span> <span class="mi">2000</span><span class="p">);</span> 
+    <span class="p">}</span>
+  <span class="p">}</span>
+
+  <span class="nf">performRemove</span><span class="p">();</span>
+<span class="p">})();</span>
+</code></pre></div></div>
+
+<p>要使用这个脚本，需要确保在网页版 Telegram 中打开群组的成员管理页面。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/4c0ad9f9-4ac5-4777-b77c-ebcab0ff66b9" alt="image" /></p>
+
+<p>然后打开 <a href="Open Chrome DevTools - Chrome Developers - https://developer.chrome.com/docs/devtools/open/">Chrome 开发人员工具</a>，将上面的代码粘贴进去（管理员昵称可以根据需要修改），然后提交运行即可。</p>
+
+<p>按下来要做的就是耐心的等待了。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/105aa7a0-6a18-4dbf-80b7-ebc120ddd19a" alt="image" />
+https://youtu.be/vlVNNN6DG-w</p>
+
+<h2 id="批量-unblock-成员">批量 Unblock 成员</h2>
+
+<p>经频道用户反馈，发现即使是从频道进去评论群组，也无法发言。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/ed319db9-376e-4369-a9d9-8a7904855601" alt="image" /></p>
+
+<p>我检查后发现是上面删除脚本的副作用，被 admin 移除的成员相当于被拉黑，不能再发言，需要再写一个脚本批量 unblock.</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/b4107c1a-5005-40a2-b0f8-d25ab8e28fdc" alt="image" /></p>
+
+<p>同样的运行方式，只是页面有所不同，脚本如下。</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">(</span><span class="nf">function </span><span class="p">()</span> <span class="p">{</span>
+
+  <span class="kd">function</span> <span class="nf">findFirstMember</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nb">document</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.Management .ListItem</span><span class="dl">'</span><span class="p">);</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">rightClickMember</span><span class="p">(</span><span class="nx">member</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">memberInfo</span> <span class="o">=</span> <span class="nx">member</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.ChatInfo .info</span><span class="dl">'</span><span class="p">)</span>
+      <span class="nx">memberInfo</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span>
+          <span class="k">new</span> <span class="nc">MouseEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">contextmenu</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+              <span class="na">bubbles</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+              <span class="na">cancelable</span><span class="p">:</span> <span class="kc">false</span><span class="p">,</span>
+              <span class="na">view</span><span class="p">:</span> <span class="nb">window</span><span class="p">,</span>
+              <span class="na">button</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+              <span class="na">buttons</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="na">clientX</span><span class="p">:</span> <span class="nx">memberInfo</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">x</span><span class="p">,</span>
+              <span class="na">clientY</span><span class="p">:</span> <span class="nx">memberInfo</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">y</span><span class="p">,</span>
+          <span class="p">})</span>
+      <span class="p">);</span>
+    <span class="p">}</span> <span class="k">catch </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span> <span class="p">{}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">clickUnblock</span><span class="p">(</span><span class="nx">member</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">removeBtn</span> <span class="o">=</span> <span class="nx">member</span><span class="p">.</span><span class="nf">querySelector</span><span class="p">(</span><span class="dl">'</span><span class="s1">.icon-delete</span><span class="dl">'</span><span class="p">).</span><span class="nx">parentNode</span><span class="p">;</span>
+      <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span>
+          <span class="k">new</span> <span class="nc">MouseEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">click</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+              <span class="na">bubbles</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+              <span class="na">cancelable</span><span class="p">:</span> <span class="kc">false</span><span class="p">,</span>
+              <span class="na">view</span><span class="p">:</span> <span class="nb">window</span><span class="p">,</span>
+              <span class="na">button</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+              <span class="na">buttons</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="na">clientX</span><span class="p">:</span> <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">x</span><span class="p">,</span>
+              <span class="na">clientY</span><span class="p">:</span> <span class="nx">removeBtn</span><span class="p">.</span><span class="nf">getBoundingClientRect</span><span class="p">().</span><span class="nx">y</span><span class="p">,</span>
+          <span class="p">})</span>
+      <span class="p">);</span>
+    <span class="p">}</span> <span class="k">catch </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span> <span class="p">{}</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nf">performUnblock</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">member</span> <span class="o">=</span> <span class="nf">findFirstMember</span><span class="p">();</span>
+    <span class="nf">rightClickMember</span><span class="p">(</span><span class="nx">member</span><span class="p">);</span>
+    <span class="nf">setTimeout</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+      <span class="nf">clickUnblock</span><span class="p">(</span><span class="nx">member</span><span class="p">);</span>
+      <span class="nf">setTimeout</span><span class="p">(</span><span class="nx">performUnblock</span><span class="p">,</span> <span class="mi">1000</span><span class="p">);</span>
+    <span class="p">},</span> <span class="mi">1000</span><span class="p">);</span>
+  <span class="p">}</span>
+
+  <span class="nf">performUnblock</span><span class="p">();</span>
+<span class="p">})();</span>
+</code></pre></div></div>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#javascript" class="tag">JavaScript</a>
+        
+          <a href="#automation" class="tag">Automation</a>
+        
+          <a href="#telegram" class="tag">Telegram</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/254-bulk-remove-telegram-channel-members/';
+  this.page.identifier = '/post/254-bulk-remove-telegram-channel-members/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

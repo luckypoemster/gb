@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Archlinux安装eclipse-jee</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Archlinux安装eclipse-jee</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-02-23 00:00:00 +0000">2012年02月23日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>刚装好的 ArchLinux (Gnome3) ，准备安装个 eclipse，不过官方 extra 里面找不到 eclipse-jee，只有 <code class="language-plaintext highlighter-rouge">eclipse 3.7.1</code>，
+于是我直接在 eclipse 官方网站上下载了个 eclipse-jee，准备安装时，突然发现 aur 里面有一个 <a href="http://aur.archlinux.org/packages.php?ID=18067">eclipse-jee</a> 于是赶紧
+下载了 tarball。</p>
+
+<p>下载后 <code class="language-plaintext highlighter-rouge">makepkg</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tar -zxvf eclipse-jee.tar.gz
+cd eclipse-jee
+makepkg -s
+</code></pre></div></div>
+
+<p>结果下载 <code class="language-plaintext highlighter-rouge">eclipse-jee-indigo-SR1-linux-gtk.tar.gz</code> 时异常的慢，实在不想再下载一次，刚好我下载的和这个是同一个版本，
+所以直接将之前下载的 <code class="language-plaintext highlighter-rouge">eclipse-jee-indigo-SR1-linux-gtk.tar.gz</code> 移动到 <code class="language-plaintext highlighter-rouge">eclipse-jee</code> 解压的目录下，再 <code class="language-plaintext highlighter-rouge">makepkg -s</code> ，
+顺利完成。</p>
+
+<p>然后就是直接安装了 pkg 了。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo pacman -U eclipse-jee.3.7.1.pkg.tar.gz
+</code></pre></div></div>
+
+<p>这样一来，以后更新什么的也方便多了，而且可以直接通过 gnome-shell 运行了。</p>
+
+<p>虽然安装好了，但是启动 eclipse 时还遇到了些小麻烦，刚启动就直接崩溃了，老套路。</p>
+
+<p>修改 <code class="language-plaintext highlighter-rouge">/usr/share/eclipse/usr/share/eclipse/eclipse.ini</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo vim /usr/share/eclipse/usr/share/eclipse/eclipse.ini
+</code></pre></div></div>
+
+<p>将 <code class="language-plaintext highlighter-rouge">-Xms40m</code> 改为 <code class="language-plaintext highlighter-rouge">-Xms256m</code> 启动 eclipse 正常。</p>
+
+<hr />
+
+<p>2012-03-19 update: eclipse 自动完成功能与 xulrunner 冲突问题的解决方法</p>
+
+<p>为此困惑了很久，没有想到官方的wiki上面早都已经有了<a href="https://wiki.archlinux.org/index.php/Eclipse#Autocompletion_and_javadoc_render_crash">解决方法</a>。</p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#linux" class="tag">Linux</a>
+        
+          <a href="#tool" class="tag">Tool</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/107-install-eclipse-jee-in-archlinux/';
+  this.page.identifier = '/post/107-install-eclipse-jee-in-archlinux/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

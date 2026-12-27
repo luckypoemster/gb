@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>另类方法解决windows下git-bash中文输入的乱码问题</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">另类方法解决windows下git-bash中文输入的乱码问题</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2012-04-18 00:00:00 +0000">2012年04月18日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>对于 windows 下的 git 用户来说，<a href="http://code.google.com/p/msysgit/">msysgit</a> 再熟悉不过了，不过它对中文的支持问题也一直困扰着我们。</p>
+
+<p><a href="http://code.google.com/p/msysgit/downloads/detail?name=Git-1.7.10-preview20120409.exe&amp;can=2&amp;q=full+installer+official+git">20120409 1.7.10</a> 这版已经加了 unicode  的 patch，但是按照传统方法进行配置后，在 <code class="language-plaintext highlighter-rouge">git-bash</code> 
+中 <code class="language-plaintext highlighter-rouge">ls </code>可以正常显示中文，但输入中文时却依然乱码。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/02672669-f9e8-4c9a-840d-77ff9e305a82" alt="git-bash" /></p>
+
+<p>我在 中文版的 win7 和 xp 上都出现了这样的问题，本来想找一个 msysgit 的替代方案，结果用一种另类
+的方法解决的中文输入的问题</p>
+
+<p>这里我需要提一下 <a href="http://code.google.com/p/msys-cn/">msys-cn</a> 这个开源项目：MSYS 中国项目，Windows 下程序开发、远程登录、科学计算、
+代码移植的瑞士军刀</p>
+
+<p>这个项目对中文有着较好的支持，而我们需要用的，只是它里面的一部分东西而已。</p>
+
+<p>我们需要下载 <a href="http://code.google.com/p/msys-cn/downloads/detail?name=MSYS-Update.7z&amp;can=2&amp;q=">MSYS-CN 2010-08-19 更新版本</a> ，将里面的 bin 目录解压覆盖 git 中的 bin 目录
+（记得备份原来的 bin目录中的内容）</p>
+
+<p>然后运行 git-bash，很简单，你可以正常输入中文了。</p>
+
+<p>PS: 美中不足的是，删除中文的时候，只能一次删除半个中文，还有就是访问中文目录还是会出问题。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/e5a0fb61-3fc6-4f7e-8996-f5c2cabbca13" alt="git-bash中文目录乱码" /></p>
+
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#windows" class="tag">Windows</a>
+        
+          <a href="#git" class="tag">Git</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/113-window-git-bash/';
+  this.page.identifier = '/post/113-window-git-bash/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

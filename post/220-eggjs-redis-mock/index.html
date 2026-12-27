@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Eggjs 如何在测试中使用 redis mock</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">Eggjs 如何在测试中使用 redis mock</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2019-05-28 00:00:00 +0000">2019年05月28日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p><a href="https://eggjs.org/">eggjs</a> 这个框架对测试的支持还算不错，不过最近在使用 <a href="https://github.com/eggjs/egg-redis/">egg-redis</a> 这个插件时，遇到了一些测试上面的问题。</p>
+
+<p>为避免测试互相影响，我会在每个用例后清一次 redis</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">#</span> <span class="nx">test</span><span class="o">/</span><span class="p">.</span><span class="nx">setup</span><span class="p">.</span><span class="nx">js</span>
+<span class="nf">afterEach</span><span class="p">(</span><span class="k">async</span> <span class="nf">function </span><span class="p">()</span> <span class="p">{</span>
+<span class="err"> </span> <span class="k">await</span> <span class="nx">app</span><span class="p">.</span><span class="nx">redis</span><span class="p">.</span><span class="nf">flushall</span><span class="p">()</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p>这样虽然满足了测试的要求，但会有一些副作用。</p>
+
+<ol>
+  <li>测试时连接的真实的 redis 服务，速度较慢</li>
+  <li>会清掉开发环境的数据（可以配置不同的实例来规避）</li>
+</ol>
+
+<p>其实我们可以使用 redis mock 来解决这两个副作用，egg-redis 这个插件使用的是 ioredis 这个包，我们可以在测试环境的配置文件中覆盖 egg-redis 使用的 ioredis 版本（<a href="https://github.com/eggjs/egg-redis/commit/ee3fda1f95a178a6120fe32141c903d19f7f5ecb">需要 egg-redis 2.1.0 以上的版本</a>）。</p>
+
+<p>ioredis 有一个还算成熟的 mock 实现 <a href="https://github.com/stipsan/ioredis-mock">ioredis-mock</a>，我们可以使用这个库。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// config/config.unittest.js</span>
+<span class="nx">config</span><span class="p">.</span><span class="nx">redis</span> <span class="o">=</span> <span class="p">{</span>
+<span class="err">  </span><span class="na">Redis</span><span class="p">:</span> <span class="nf">require</span><span class="p">(</span><span class="dl">'</span><span class="s1">ioredis-mock</span><span class="dl">'</span><span class="p">),</span>
+<span class="err">  </span><span class="na">client</span><span class="p">:</span> <span class="p">{</span>
+<span class="err"> </span> <span class="err"> </span> <span class="na">data</span><span class="p">:</span> <span class="p">{}</span>
+<span class="err">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>这样测试环境下，redis 就不会去连接真实的 redis 服务了，而是在内存中模拟，速度上就很快了，也不会对开发环境的数据造成影响。</p>
+
+<p>不过在具体测试时，发现了测试无法执行，因为 redis 连接超时。</p>
+
+<p>2019-05-27 23:46:46,441 WARN 37722 [egg:core:ready_timeout] 10 seconds later /path/to/project/node_modules/egg-redis/lib/redis.js:53:7 was still unable to finish.</p>
+
+<p>阅读一下这部分的代码，我们可以发现，应用一直没有收到 redis ready 事件，redis 插件无法初始化。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">#</span> <span class="nx">https</span><span class="p">:</span><span class="c1">//github.com/eggjs/egg-redis/blob/master/lib/redis.js#L53-L57</span>
+<span class="nx">app</span><span class="p">.</span><span class="nf">beforeStart</span><span class="p">(</span><span class="k">async </span><span class="p">()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+<span class="err">  </span><span class="kd">const</span> <span class="nx">index</span> <span class="o">=</span> <span class="nx">count</span><span class="o">++</span><span class="p">;</span>
+<span class="err">  </span><span class="k">await</span> <span class="nf">awaitFirst</span><span class="p">(</span><span class="nx">client</span><span class="p">,</span> <span class="p">[</span> <span class="dl">'</span><span class="s1">ready</span><span class="dl">'</span><span class="p">,</span> <span class="dl">'</span><span class="s1">error</span><span class="dl">'</span> <span class="p">]);</span> <span class="c1">// &lt;------</span>
+<span class="err">  </span><span class="nx">app</span><span class="p">.</span><span class="nx">coreLogger</span><span class="p">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">`[egg-redis] instance[</span><span class="p">${</span><span class="nx">index</span><span class="p">}</span><span class="s2">] status OK, client ready`</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p>我们再去看看 redis-mock 的实现，会发现，它的 Redis 实例在初始化的方法里面，要么立即就推送了 ready 事件，要么压根不推，这与实际情况的 redis 连接是不相符的。</p>
+
+<p>egg-redis 傻傻的在等待一个永远收不到的事件，所以测试就卡壳了。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">#</span> <span class="nx">https</span><span class="p">:</span><span class="c1">//github.com/stipsan/ioredis-mock/blob/master/src/index.js#L44-L47</span>
+<span class="kd">class</span> <span class="nc">RedisMock</span> <span class="kd">extends</span> <span class="nc">EventEmitter</span> <span class="p">{</span>
+<span class="err">  </span><span class="nf">constructor</span><span class="p">(</span><span class="nx">options</span> <span class="o">=</span> <span class="p">{})</span> <span class="p">{</span>
+<span class="err">    </span><span class="c1">// ...</span>
+<span class="err">    </span><span class="k">if </span><span class="p">(</span><span class="nx">optionsWithDefault</span><span class="p">.</span><span class="nx">lazyConnect</span> <span class="o">===</span> <span class="kc">false</span><span class="p">)</span> <span class="p">{</span>
+<span class="err">      </span><span class="k">this</span><span class="p">.</span><span class="nx">connected</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+<span class="err">      </span><span class="nf">emitConnectEvent</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="err">    </span><span class="p">}</span>
+<span class="err">  </span><span class="p">}</span>
+<span class="err">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>等待作者去修改是比较慢的，我们就先自己黑科技解决一下吧，用一个自定义的 Redis Class 继承自 ioredis-mock 的 Redis Class，在初始化的方法中延迟推送一个 ready 事件。这样去跑测试的时候，就可以顺利的走下去了。</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// config/config.unittest.js</span>
+<span class="kd">const</span> <span class="nx">Redis</span> <span class="o">=</span> <span class="nf">require</span><span class="p">(</span><span class="dl">'</span><span class="s1">ioredis-mock</span><span class="dl">'</span><span class="p">)</span>
+<span class="kd">class</span> <span class="nc">RedisMock</span> <span class="kd">extends</span> <span class="nc">Redis</span> <span class="p">{</span>
+<span class="err">  </span><span class="nf">constructor </span><span class="p">(</span><span class="nx">options</span> <span class="o">=</span> <span class="p">{})</span> <span class="p">{</span>
+<span class="err">    </span><span class="k">super</span><span class="p">(</span><span class="nx">options</span><span class="p">)</span>
+<span class="err">    </span><span class="nf">setTimeout</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+<span class="err">      </span><span class="k">this</span><span class="p">.</span><span class="nf">emit</span><span class="p">(</span><span class="dl">'</span><span class="s1">connect</span><span class="dl">'</span><span class="p">)</span>
+<span class="err">      </span><span class="k">this</span><span class="p">.</span><span class="nf">emit</span><span class="p">(</span><span class="dl">'</span><span class="s1">ready</span><span class="dl">'</span><span class="p">)</span>
+<span class="err">    </span><span class="p">},</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="err">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span> <span class="o">=</span> <span class="nx">appInfo</span> <span class="o">=&gt;</span> <span class="p">{</span>
+<span class="err">  </span><span class="kd">const</span> <span class="nx">exports</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="err">  </span><span class="nx">exports</span><span class="p">.</span><span class="nx">redis</span> <span class="o">=</span> <span class="p">{</span>
+<span class="err">    </span><span class="na">Redis</span><span class="p">:</span> <span class="nx">RedisMock</span><span class="p">,</span>
+<span class="err">    </span><span class="na">client</span><span class="p">:</span> <span class="p">{</span>
+<span class="err">      </span><span class="na">data</span><span class="p">:</span> <span class="p">{}</span>
+<span class="err">    </span><span class="p">}</span>
+<span class="err">  </span><span class="p">}</span>
+
+<span class="err">  </span><span class="k">return</span> <span class="nx">exports</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#node-js" class="tag">Node.js</a>
+        
+          <a href="#redis" class="tag">Redis</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/220-eggjs-redis-mock/';
+  this.page.identifier = '/post/220-eggjs-redis-mock/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

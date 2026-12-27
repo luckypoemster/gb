@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>移除复制知乎回答内容时的版权说明</title>
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="">
+
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-19523104-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'UA-19523104-1');
+  </script>
+</head>
+<body>
+  <header>
+  <h1>Ask and Learn</h1>
+  
+  <nav class="navs-main">
+    <a href="/" title="首页">首页</a>
+    <a href="/archive/" title="归档">归档</a>
+    <a href="/feed.xml" title="订阅">订阅</a>
+    <a href="/about/" title="关于">关于</a>
+  </nav>
+
+  <nav class="navs-social">
+    <a href="https://github.com/greatghoul" title="Github"><span class="fa fa-github"></span></a>
+    <a href="https://twitter.com/greatghoul" title="Twitter"><span class="fa fa-twitter"></span></a>
+    <a href="http://weibo.com/greatghoul" title="微博"><span class="fa fa-weibo"></span></a>
+  </nav>
+</header>
+
+
+  <div class="outer">
+    <div class="page-article">
+  <article class="panel panel-default article">
+    <div class="panel-heading">
+      <h1 class="panel-title article-title">移除复制知乎回答内容时的版权说明</h1>
+
+      <div class="article-meta">
+        <div class="pull-right">
+          <div class="meta meta-comment">
+            <a href="#disqus_thread">
+              <i class="fa fa-comment"></i> 发表评论
+            </a>  
+          </div>
+        </div>
+
+        <div class="meta meta-time">
+          <i class="fa fa-clock-o"></i>
+          <time datetime="2016-02-17 00:00:00 +0000">2016年02月17日</time>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="article-content">
+        <p>无聊的时候，经常会在知乎看一些精彩的回答，如果回答太长，就懒得自己看，一般会选中文字然后 <code class="language-plaintext highlighter-rouge">Option+ESC</code> 用 OSX 自带的文本转语音工具来进行朗读，但自从知乎启用了版权说明后，复制时会在复制的文本前添加一些版权信息，OSX 的朗读功能应该是调用的复制功能，所以每次都要把版权信息读很久，极不方便。</p>
+
+<p>说实话这功能真的防君子不防小人，我不晓得自己是君子还是小人，但这个功能真的妨碍到我了，所以我决定干掉它 😈</p>
+
+<p>Google 一番就知道这个功能是<a href="https://www.zhihu.com/question/38685128">如何实现</a>的了，利用的是 <a href="http://www.w3schools.com/jsref/event_oncopy.asp">copy 事件</a>，要注销掉这个事情不太容易，但要避开它却很简单，阻止冒泡就好了。</p>
+
+<p>知乎的这个事件是绑定在回答区域的，那么在回答的子元素上捕获 copy 事件，然后<a href="https://api.jquery.com/event.stoppropagation/">阻止向上冒泡</a>就可以了，这里我用了 jquery，因为我比较懒。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$('.zm-editable-content').on('copy', function(evt) {
+    evt.stopPropagation();
+});
+</code></pre></div></div>
+
+<p>像上面这样，捕获到这个事件不作任何处理，仅阻止冒泡，就可以避开。</p>
+
+<p><img src="https://github.com/greatghoul/greatghoul.github.io/assets/208966/1f09c705-74dc-4f77-893d-7e251dc6393c" alt="说明" /></p>
+
+<p>完整的代码</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// ==UserScript==
+// @name         禁用知乎版权信息
+// @namespace    http://g2w.me/
+// @version      0.1
+// @description  彬知乎版权信息
+// @author       greatghoul
+// @match        https://www.zhihu.com/*
+// @grant        unsafeWindow
+// @require      http://cdn.bootcss.com/jquery/1.12.0/jquery.min.js
+// ==/UserScript==
+/* jshint -W097 */
+'use strict';
+
+$('.zm-editable-content').on('copy', function(evt) {
+    evt.stopPropagation();
+});
+</code></pre></div></div>
+
+<hr />
+
+<p>在 Chrome 中，可以使用 <a href="https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Tampermonkey</a> 来管理 userscripts，我也仅仅在这个平台上测试过。</p>
+
+      </div>
+
+      <div class="article-tags">
+        
+          <a href="#userscript" class="tag">UserScript</a>
+        
+      </div>
+    </div>
+    
+    <div class="panel-footer">
+      <div id="disqus_thread"></div>
+<script>
+var disqus_config = function () {
+  this.page.url = 'https://coral-meadowlark-51.cloudzyro.app/post/11-remove-zhihu-copyright-on-copy-md/';
+  this.page.identifier = '/post/11-remove-zhihu-copyright-on-copy-md/';
+};
+
+(function() { // DON'T EDIT BELOW THIS LINE
+var d = document, s = d.createElement('script');
+s.src = 'https://greatghoul.disqus.com/embed.js';
+s.setAttribute('data-timestamp', +new Date());
+(d.head || d.body).appendChild(s);
+})();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    </div>
+  </article>
+</div>
+
+  </div>
+
+  <footer>
+  Built with <a href="https://jekyllrb.com/">Jekyll</a> and 
+  <a href="http://getbootstrap.com/">Bootstrap3</a><br/>
+</footer>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
