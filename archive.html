@@ -12,7 +12,7 @@ permalink: /archive/
     </div>
     <ul class="list-group">
     {% for post in year.items %}
-      <a href="{{ post.url }}" class="list-group-item">
+      <a href="{{ post.url | relative_url }}" class="list-group-item">
         <span class="badge">{{ post.date | date: "%Y年%m月%d日" }}</span>
         {{ post.title }}
       </a>
