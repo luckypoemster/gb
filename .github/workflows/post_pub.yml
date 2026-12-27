@@ -12,6 +12,8 @@ on:
 jobs:
   post_publish:
     name: Post Publish
+    # Skips other milestones early. This comparison ignores letter case, so issue_to_post.js checks the exact name again
+    if: github.event.issue.milestone.title == 'publish'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +23,7 @@ jobs:
         with:
           node-version: 22
       - name: Issue To Post
+        id: post
         env:
           ISSUE_DATA: ${{ toJson(github.event.issue) }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
@@ -39,6 +42,7 @@ jobs:
           exit 1
       # A push made by this workflow does not start other workflows, so start the site build here
       - name: Build the site
+        if: steps.post.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run cloudzyro.yml --ref master
